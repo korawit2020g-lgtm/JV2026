@@ -60,6 +60,12 @@ void CAutoPotionWindow::CreateSubControl()
 	CBasicLineBox* pBasicLineBox = new CBasicLineBox;
 	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_WHITE", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 	pBasicLineBox->CreateBaseBoxWhite( "AUTO_POTION_WINDOW_REGION" );
+	{
+		const UIRECT rOld = pBasicLineBox->GetLocalPos();
+		const UIRECT rNew( rOld.left, 24.0f, rOld.sizeX, rOld.sizeY - (24.0f - rOld.top) );
+		pBasicLineBox->AlignSubControl( rOld, rNew );
+		pBasicLineBox->SetLocalPos( rNew );
+	}
 	RegisterControl ( pBasicLineBox );
 
 	CUIControl* pUIControl = new CUIControl;
@@ -71,6 +77,12 @@ void CAutoPotionWindow::CreateSubControl()
 	pBasicLineBox = new CBasicLineBox;
 	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 	pBasicLineBox->CreateBaseBoxQuestList( "AUTO_POTION_WINDOW_SETTING" );
+	{
+		const UIRECT rOld = pBasicLineBox->GetLocalPos();
+		const UIRECT rNew( rOld.left, 26.0f, rOld.sizeX, rOld.sizeY - (26.0f - rOld.top) );
+		pBasicLineBox->AlignSubControl( rOld, rNew );
+		pBasicLineBox->SetLocalPos( rNew );
+	}
 	RegisterControl ( pBasicLineBox );
 
 	pBasicLineBox = new CBasicLineBox;
@@ -159,29 +171,52 @@ void CAutoPotionWindow::CreateSubControl()
 
 	m_pApplyButton = new CBasicTextButton;
 	m_pApplyButton->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, AUTO_POTION_APPLY_BUTTON );
-	m_pApplyButton->CreateBaseButton ( "AUTO_POTION_BUTTON_APPLY", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, (char*)ID2GAMEWORD ( "AUTO_POTION_WINDOW", 4 ) );
+	m_pApplyButton->CreateBaseButton ( "AUTO_POTION_BUTTON_APPLY", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, "\xBA\xD1\xB9\xB7\xD6\xA1\xA4\xE8\xD2" );
+	{
+		const UIRECT oldBtn = m_pApplyButton->GetLocalPos(), newBtn(134, 180, 96, 18);
+		m_pApplyButton->AlignSubControl(oldBtn, newBtn);
+		m_pApplyButton->SetLocalPos(newBtn);
+	}
 	RegisterControl ( m_pApplyButton );
-    m_pToggleButton=new CBasicTextButton;
-    m_pToggleButton->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,AUTO_POTION_TOGGLE_BUTTON);
-    m_pToggleButton->CreateBaseButton("AUTO_POTION_BUTTON_APPLY",CBasicTextButton::SIZE18,
-        CBasicButton::CLICK_FLIP,"\xE0\xC3\xD4\xE8\xC1\xBB\xD1\xEA\xC1\xC2\xD2");
-    const UIRECT oldButton=m_pToggleButton->GetLocalPos(), newButton(15,180,120,18);
-    m_pToggleButton->AlignSubControl(oldButton,newButton);
-    m_pToggleButton->SetLocalPos(newButton);
-    RegisterControl(m_pToggleButton);
-    m_pStateText=new CBasicTextBox;
-    m_pStateText->CreateSub(this,"AUTO_POTION_HP_STATIC");
-    m_pStateText->SetFont(pFont);
-    m_pStateText->SetLocalPos(UIRECT(15,145,300,24));
-    m_pStateText->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);
-    m_pStateText->SetNoMessage(TRUE);
-    RegisterControl(m_pStateText);
 
+	m_pToggleButton=new CBasicTextButton;
+	m_pToggleButton->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,AUTO_POTION_TOGGLE_BUTTON);
+	m_pToggleButton->CreateBaseButton("AUTO_POTION_BUTTON_APPLY",CBasicTextButton::SIZE18,
+		CBasicButton::CLICK_FLIP,"\xE0\xC3\xD4\xE8\xC1\xBB\xD1\xEA\xC1\xC2\xD2");
+	{
+		const UIRECT oldButton=m_pToggleButton->GetLocalPos(), newButton(14, 180, 112, 18);
+		m_pToggleButton->AlignSubControl(oldButton,newButton);
+		m_pToggleButton->SetLocalPos(newButton);
+	}
+	RegisterControl(m_pToggleButton);
 
+	pBasicLineBox = new CBasicLineBox;
+	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_OPTION", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	pBasicLineBox->CreateBaseBoxOption ( "AUTO_POTION_HP_LINE" );
+	{
+		const UIRECT sOld = pBasicLineBox->GetLocalPos(), sNew(14, 144, 302, 26);
+		pBasicLineBox->AlignSubControl(sOld, sNew);
+		pBasicLineBox->SetLocalPos(sNew);
+		pBasicLineBox->SetNoMessage(TRUE);
+	}
+	RegisterControl ( pBasicLineBox );
+
+	m_pStateText=new CBasicTextBox;
+	m_pStateText->CreateSub(this,"AUTO_POTION_HP_STATIC");
+	m_pStateText->SetFont(pFont);
+	m_pStateText->SetLocalPos(UIRECT(16, 146, 298, 22));
+	m_pStateText->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);
+	m_pStateText->SetNoMessage(TRUE);
+	RegisterControl(m_pStateText);
 
 	m_pCloseButton = new CBasicTextButton;
 	m_pCloseButton->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, AUTO_POTION_CLOSE_BUTTON );
-	m_pCloseButton->CreateBaseButton ( "AUTO_POTION_BUTTON_CLOSE", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, (char*)ID2GAMEWORD ( "AUTO_POTION_WINDOW", 5 ) );
+	m_pCloseButton->CreateBaseButton ( "AUTO_POTION_BUTTON_CLOSE", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, "\xBB\xD4\xB4" );
+	{
+		const UIRECT oldBtn = m_pCloseButton->GetLocalPos(), newBtn(238, 180, 78, 18);
+		m_pCloseButton->AlignSubControl(oldBtn, newBtn);
+		m_pCloseButton->SetLocalPos(newBtn);
+	}
 	RegisterControl ( m_pCloseButton );
 }
 

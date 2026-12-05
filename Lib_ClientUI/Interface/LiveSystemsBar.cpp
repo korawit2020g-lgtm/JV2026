@@ -2,6 +2,7 @@
 #include "./LiveSystemsBar.h"
 #include "./BasicTextButton.h"
 #include "./BasicButton.h"
+#include "./BasicLineBox.h"
 #include "./BasicTextBox.h"
 #include "./UITextControl.h"
 #include "./GameTextControl.h"
@@ -64,31 +65,49 @@ void CLiveSystemsBar::TranslateUIMessage(UIGUID id,DWORD msg)
 void CBotHudButton::CreateSubControl()
 {
     const UIRECT old=GetLocalPos();
-    SetLocalPos(UIRECT(old.left,old.top,244,52));
+    const float buttonW=54.0f, buttonH=54.0f, gap=6.0f, padX=8.0f, padY=4.0f;
+    const float totalW=padX*2.0f + buttonW*5.0f + gap*4.0f;
+    const float totalH=padY*2.0f + buttonH;
+    SetLocalPos(UIRECT(old.left,old.top,totalW,totalH));
+
+    CBasicLineBox* dock=new CBasicLineBox;
+    dock->CreateSub(this,"BASIC_LINE_BOX_QUEST_LIST",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
+    dock->CreateBaseBoxQuestList("AUTO_POTION_WINDOW_SETTING");
+    const UIRECT dockOld=dock->GetLocalPos(), dockBounds(0,0,totalW,totalH);
+    dock->AlignSubControl(dockOld,dockBounds);
+    dock->SetLocalPos(dockBounds);
+    dock->SetNoMessage(TRUE);
+    RegisterControl(dock);
+
     const char* glyphs[]={"HUD_FEATURE_ICON_BOT","HUD_FEATURE_ICON_GUILD","HUD_FEATURE_ICON_BOSS","HUD_FEATURE_ICON_POTION","HUD_FEATURE_ICON_DUNGEON"};
-    const char* labels[]={ID2GAMEEXTEXT("TH_BAR_BOT"),"\xA1\xD4\xC5\xB4\xEC","\xBA\xCD\xCA","\xC2\xD2","\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9"};
+    const char* labels[]={"\xBA\xCD\xB7","\xA1\xD4\xC5\xB4\xEC","\xBA\xCD\xCA","\xC2\xD2","\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9"};
     for (int i=0;i<5;++i)
     {
         CBasicButton* button=new CBasicButton;
         button->CreateSub(this,"BOT_HUD_BUTTON",UI_FLAG_DEFAULT,BOT_HUD_CLICK+i);
         button->CreateFlip("BOT_HUD_BUTTON_F",CBasicButton::CLICK_FLIP);
         button->CreateMouseOver("BOT_HUD_BUTTON_OVER");
-        button->SetLocalPos(UIRECT(i*50.0f,0,44,52));
+        const UIRECT btnOld=button->GetLocalPos();
+        const UIRECT btnRect(padX+i*(buttonW+gap),padY,buttonW,buttonH);
+        button->AlignSubControl(btnOld,btnRect);
+        button->SetLocalPos(btnRect);
         RegisterControl(button);
         for(int layer=0;layer<2;++layer)
         {
             CUIControl* back=new CUIControl;
             back->CreateSub(button,"BOT_HUD_BUTTON_BACK");
+            back->SetLocalPos(UIRECT(0,0,buttonW,buttonH));
             back->SetNoMessage(TRUE);
             button->RegisterControl(back);
         }
         CUIControl* glyph=new CUIControl;
         glyph->CreateSub(button,glyphs[i]);
-        glyph->SetLocalPos(UIRECT(6,3,32,32));
+        glyph->SetLocalPos(UIRECT((buttonW-32.0f)*0.5f,4.0f,32.0f,32.0f));
         glyph->SetNoMessage(TRUE);
         button->RegisterControl(glyph);
         CBasicTextBox* text=new CBasicTextBox;
         text->CreateSub(button,"BOT_HUD_TEXT");
+        text->SetLocalPos(UIRECT(0,37.0f,buttonW,15.0f));
         text->SetFont(DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,9,_DEFAULT_FONT_SHADOW_FLAG));
         text->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);
         text->SetOneLineText(labels[i],NS_UITEXTCOLOR::WHITE);

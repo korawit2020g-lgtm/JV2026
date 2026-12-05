@@ -72,12 +72,20 @@ void CGameItemShopWindow::CreateSubControl()
         CUIControl* background=new CUIControl;background->CreateSub(m_cartSlots[i],"ITEM_IMAGE_BACK0");
         const UIRECT slot=m_cartSlots[i]->GetLocalPos();background->SetLocalPos(UIRECT(0,0,slot.sizeX,slot.sizeY));
         m_cartSlots[i]->RegisterControl(background);
+        CBasicLineBox* slotBorder=new CBasicLineBox;slotBorder->CreateSub(m_cartSlots[i],"BASIC_LINE_BOX_OPTION",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
+        slotBorder->CreateBaseBoxOption("AUTO_POTION_HP_LINE");
+        const UIRECT sbOld=slotBorder->GetLocalPos(), sbNew(0,0,slot.sizeX,slot.sizeY);
+        slotBorder->AlignSubControl(sbOld,sbNew);slotBorder->SetLocalPos(sbNew);slotBorder->SetNoMessage(TRUE);
+        m_cartSlots[i]->RegisterControl(slotBorder);
         m_cartImages[i]=new CItemImage;m_cartImages[i]->CreateSub(m_cartSlots[i],"LIVE_SHOP_CART_ICON");
         m_cartImages[i]->CreateSubControl();m_cartImages[i]->CreateTextBoxDownRight();m_cartSlots[i]->RegisterControl(m_cartImages[i]);
         RegisterControl(m_cartSlots[i]);
     }
     m_cartHint=new CBasicTextBox;m_cartHint->CreateSub(this,"LIVE_SHOP_CART_HINT");m_cartHint->SetFont(font);m_cartHint->SetNoMessage(TRUE);
-    m_cartHint->SetText("\xA4\xC5\xD4\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xE0\xBE\xD7\xE8\xCD\xB9\xD3\xCD\xCD\xA1\xA8\xD2\xA1\xB5\xD0\xA1\xC3\xE9\xD2\x0A\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xE3\xAA\xE9\xBE\xE9\xCD\xC2\xE0\xB5\xD4\xC1\xE0\xA7\xD4\xB9\xE0\xB7\xE8\xD2\xB9\xD1\xE9\xB9");RegisterControl(m_cartHint);
+    m_cartHint->ClearText();
+    m_cartHint->AddText("\xA4\xC5\xD4\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xE0\xBE\xD7\xE8\xCD\xB9\xD3\xCD\xCD\xA1\xA8\xD2\xA1\xB5\xD0\xA1\xC3\xE9\xD2",NS_UITEXTCOLOR::SILVER);
+    m_cartHint->AddText("\xCA\xE8\xA7\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xE3\xAA\xE9\xBE\xE9\xCD\xC2\xE0\xB5\xD4\xC1\xE0\xA7\xD4\xB9\xE0\xB7\xE8\xD2\xB9\xD1\xE9\xB9",D3DCOLOR_XRGB(230,201,125));
+    RegisterControl(m_cartHint);
     m_buyButton=CreateLiveButton("LIVE_SHOP_SELF","\xAB\xD7\xE9\xCD\xB7\xD1\xE9\xA7\xCB\xC1\xB4\xE3\xCB\xE9\xB5\xD1\xC7\xE0\xCD\xA7",LIVE_SHOP_SELF);
     m_giftButton=CreateLiveButton("LIVE_SHOP_GIFT","\xCA\xE8\xA7\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xE3\xCB\xE9\xE0\xBE\xD7\xE8\xCD\xB9",LIVE_SHOP_GIFT);
     m_confirmButton=CreateLiveButton("LIVE_SHOP_CONFIRM",ID2GAMEEXTEXT("LIVE_SHOP_TH_RETRY_CONFIRM"),LIVE_SHOP_CONFIRM);m_confirmButton->SetVisibleSingle(FALSE);

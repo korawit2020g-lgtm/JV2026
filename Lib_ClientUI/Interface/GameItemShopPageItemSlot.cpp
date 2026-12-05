@@ -43,8 +43,8 @@ void CGameItemShopPageItemSlot::CreateSubControl ()
 	CD3DFontPar* pFontName = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG );
 
 	CBasicLineBox* pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BACK" );
+	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_OPTION", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	pBasicLineBox->CreateBaseBoxOption( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BACK" );
 	RegisterControl ( pBasicLineBox );
 
 	m_pSelectImage = new CUIControl;

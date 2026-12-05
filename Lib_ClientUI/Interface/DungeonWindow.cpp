@@ -3,6 +3,7 @@
 #include "BasicTextBox.h"
 #include "BasicTextButton.h"
 #include "BasicButton.h"
+#include "BasicLineBox.h"
 #include "InnerInterface.h"
 #include "UITextControl.h"
 #include "../../Lib_Client/G-Logic/GLDungeonClient.h"
@@ -39,16 +40,27 @@ void CDungeonWindow::CreateSubControl()
     const UIRECT old=GetLocalPos(),bounds(old.left,old.top,600,392);
     const WORD flags=GetAlignFlag();SetAlignFlag(flags|UI_FLAG_XSIZE|UI_FLAG_YSIZE);
     AlignSubControl(old,bounds);SetAlignFlag(flags);SetLocalPos(bounds);
+    auto addPanel=[this](const UIRECT& rect){
+        CBasicLineBox* box=new CBasicLineBox;
+        box->CreateSub(this,"BASIC_LINE_BOX_OPTION",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
+        box->CreateBaseBoxOption("AUTO_POTION_HP_LINE");
+        const UIRECT bOld=box->GetLocalPos();box->AlignSubControl(bOld,rect);box->SetLocalPos(rect);
+        box->SetNoMessage(TRUE);RegisterControl(box);
+    };
+    addPanel(UIRECT(10,26,580,60));
+    addPanel(UIRECT(10,90,580,56));
+    addPanel(UIRECT(10,152,580,108));
+    addPanel(UIRECT(10,266,580,100));
     CD3DFontPar* font=DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,9,_DEFAULT_FONT_SHADOW_FLAG);
-    Text(font,UIRECT(16,31,568,18))->SetOneLineText("\xE0\xC5\xD7\xCD\xA1\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9\x20\xE1\xC5\xE9\xC7\xA1\xB4\xBB\xD8\xE8\xC1\xB4\xE9\xD2\xB9\xC5\xE8\xD2\xA7\xE0\xBE\xD7\xE8\xCD\xB4\xD3\xE0\xB9\xD4\xB9\xA1\xD2\xC3",NS_UITEXTCOLOR::WHITE);
-    for(DWORD i=0;i<JDungeon::MaxDefinitions;++i) m_definitions[i]=Button("",SelectFirst+i,UIRECT(16+i*290.0f,54,278,26));
-    m_requirements=Text(font,UIRECT(16,92,568,22));m_reward=Text(font,UIRECT(16,118,568,22));
-    m_phase=Text(font,UIRECT(16,158,568,22));m_progress=Text(font,UIRECT(16,186,568,22));
-    m_status=Text(font,UIRECT(16,220,568,42));
-    Text(font,UIRECT(16,269,568,22))->SetOneLineText("\xE0\xA2\xE9\xD2\xE0\xC5\xE8\xB9\x3A\x20\xA8\xCD\xA7\xCA\xD4\xB7\xB8\xD4\xEC\xC7\xD1\xB9\xB9\xD5\xE9\x20\x7C\x20\xA1\xC5\xD1\xBA\xE0\xA2\xE9\xD2\xCB\xE9\xCD\xA7\x3A\x20\xE0\xA2\xE9\xD2\xCB\xE9\xCD\xA7\xE0\xB4\xD4\xC1\xCB\xC5\xD1\xA7\xCB\xC5\xD8\xB4",NS_UITEXTCOLOR::WHITE);
-    Text(font,UIRECT(16,291,568,22))->SetOneLineText("\xCD\xCD\xA1\xA8\xD2\xA1\xCB\xE9\xCD\xA7\x3A\x20\xA1\xC5\xD1\xBA\xE1\xBC\xB9\xB7\xD5\xE8\xBB\xC5\xCD\xB4\xC0\xD1\xC2\x20\x7C\x20\xC3\xD1\xBA\xC3\xD2\xA7\xC7\xD1\xC5\x3A\x20\xC3\xD1\xBA\xBE\xE9\xCD\xC2\xCD\xCD\xB9\xE4\xC5\xB9\xEC\xB7\xD5\xE8\xA4\xE9\xD2\xA7\xC3\xD1\xBA",NS_UITEXTCOLOR::WHITE);
+    Text(font,UIRECT(18,31,564,18))->SetOneLineText("\xE0\xC5\xD7\xCD\xA1\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9\x20\xE1\xC5\xE9\xC7\xA1\xB4\xBB\xD8\xE8\xC1\xB4\xE9\xD2\xB9\xC5\xE8\xD2\xA7\xE0\xBE\xD7\xE8\xCD\xB4\xD3\xE0\xB9\xD4\xB9\xA1\xD2\xC3",NS_UITEXTCOLOR::GOLD);
+    for(DWORD i=0;i<JDungeon::MaxDefinitions;++i) m_definitions[i]=Button("",SelectFirst+i,UIRECT(18+i*288.0f,54,276,24));
+    m_requirements=Text(font,UIRECT(18,95,564,22));m_reward=Text(font,UIRECT(18,120,564,22));
+    m_phase=Text(font,UIRECT(18,158,564,22));m_progress=Text(font,UIRECT(18,184,564,22));
+    m_status=Text(font,UIRECT(18,214,564,38));
+    Text(font,UIRECT(18,272,564,20))->SetOneLineText("\xE0\xA2\xE9\xD2\xE0\xC5\xE8\xB9\x3A\x20\xA8\xCD\xA7\xCA\xD4\xB7\xB8\xD4\xEC\xC7\xD1\xB9\xB9\xD5\xE9\x20\x7C\x20\xA1\xC5\xD1\xBA\xE0\xA2\xE9\xD2\xCB\xE9\xCD\xA7\x3A\x20\xE0\xA2\xE9\xD2\xCB\xE9\xCD\xA7\xE0\xB4\xD4\xC1\xCB\xC5\xD1\xA7\xCB\xC5\xD8\xB4",NS_UITEXTCOLOR::SILVER);
+    Text(font,UIRECT(18,294,564,20))->SetOneLineText("\xCD\xCD\xA1\xA8\xD2\xA1\xCB\xE9\xCD\xA7\x3A\x20\xA1\xC5\xD1\xBA\xE1\xBC\xB9\xB7\xD5\xE8\xBB\xC5\xCD\xB4\xC0\xD1\xC2\x20\x7C\x20\xC3\xD1\xBA\xC3\xD2\xA7\xC7\xD1\xC5\x3A\x20\xC3\xD1\xBA\xBE\xE9\xCD\xC2\xCD\xCD\xB9\xE4\xC5\xB9\xEC\xB7\xD5\xE8\xA4\xE9\xD2\xA7\xC3\xD1\xBA",NS_UITEXTCOLOR::SILVER);
     static const DWORD order[]={JDungeon::Enter,JDungeon::Rejoin,JDungeon::Leave,JDungeon::Claim,JDungeon::Info};
-    for(DWORD i=0;i<5;++i) m_actions[order[i]]=Button(actions[order[i]],ActionFirst+order[i],UIRECT(16+i*114.0f,334,106,24));
+    for(DWORD i=0;i<5;++i) m_actions[order[i]]=Button(actions[order[i]],ActionFirst+order[i],UIRECT(18+i*114.0f,330,106,24));
     Refresh();
 }
 const JDungeon::DefinitionView* CDungeonWindow::Selected() const

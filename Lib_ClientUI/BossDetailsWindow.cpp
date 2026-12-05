@@ -124,14 +124,15 @@ void CBossDetailsWindow::CreateSubControl ()
 	pTextStaticDrop->CreateSub ( this, "BOSS_DETAILS_DROP_STATIC_TEXT" );
 	pTextStaticDrop->SetFont ( pFont10 );
 	pTextStaticDrop->SetTextAlign ( UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pTextStaticDrop->SetText( "LOOTS" );
+	SetTitleName( "\xA2\xE9\xCD\xC1\xD9\xC5\xBA\xCD\xCA" );
+	pTextStaticDrop->SetText( "\xE4\xCD\xE0\xB7\xE7\xC1\xB4\xC3\xCD\xBB", NS_UITEXTCOLOR::GOLD );
 	RegisterControl ( pTextStaticDrop );
 
 	CBasicTextBox* pTextStaticInfo = new CBasicTextBox;
 	pTextStaticInfo->CreateSub ( this, "BOSS_DETAILS_INFO_STATIC_TEXT" );
 	pTextStaticInfo->SetFont ( pFont10 );
 	pTextStaticInfo->SetTextAlign ( UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pTextStaticInfo->SetText( "BOSS INFORMATION" );
+	pTextStaticInfo->SetText( "\xA2\xE9\xCD\xC1\xD9\xC5\xBA\xCD\xCA", NS_UITEXTCOLOR::GOLD );
 	RegisterControl ( pTextStaticInfo );
 
 	//Locations White LineBox
@@ -195,7 +196,7 @@ void CBossDetailsWindow::CreateSubControl ()
 	m_pTextPage->CreateSub ( this, "PARTY_SEARCH_ALLMAP_TEXT" );
 	m_pTextPage->SetFont ( pFont10 );
 	m_pTextPage->SetTextAlign ( UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	m_pTextPage->SetText( "Location" );
+	m_pTextPage->SetText( "\xE1\xBC\xB9\xB7\xD5\xE8", NS_UITEXTCOLOR::GOLD );
 	RegisterControl ( m_pTextPage );
 
 	m_pTextInfoLevel = new CBasicTextBox;
@@ -452,6 +453,7 @@ void CBossDetailsWindow::SelectMapRequest(DWORD dwType)
 void CBossDetailsWindow::SetVisibleSingle ( BOOL bVisible )
 {
 	CUIWindowEx::SetVisibleSingle( bVisible );
+	if ( bVisible ) SetTitleName( "\xA2\xE9\xCD\xC1\xD9\xC5\xBA\xCD\xCA" );
 
 	if( bVisible )
 	{
@@ -596,7 +598,7 @@ void CBossDetailsWindow::SetBossInformation( SCROWDATA* pCROW )
 	if( m_pTextInfoLevel )
 	{
 		CString level;
-		level.Format("Level: %d", pCROW->m_wLevel);
+		level.Format("\xE0\xC5\xE0\xC7\xC5\x3A\x20\x25\x64", pCROW->m_wLevel);
 
 		m_pTextInfoLevel->SetText(level);
 	}
@@ -604,7 +606,7 @@ void CBossDetailsWindow::SetBossInformation( SCROWDATA* pCROW )
 	if( m_pTextInfoHP )
 	{
 		CString hp;
-		hp.Format("HP: %d", pCROW->m_dwHP);
+		hp.Format("\xBE\xC5\xD1\xA7\xAA\xD5\xC7\xD4\xB5\x3A\x20\x25\x75", pCROW->m_dwHP);
 
 		m_pTextInfoHP->SetText(hp);
 	}
@@ -612,7 +614,7 @@ void CBossDetailsWindow::SetBossInformation( SCROWDATA* pCROW )
 	if ( m_pTextInfoAttack )
 	{
 		CString attack;
-		attack.Format("Attack: %d ~ %d", pCROW->m_sCrowAttack->sDamage.wLow, pCROW->m_sCrowAttack->sDamage.wHigh);
+		attack.Format("\xBE\xC5\xD1\xA7\xE2\xA8\xC1\xB5\xD5\x3A\x20\x25\x64\x20\x7E\x20\x25\x64", pCROW->m_sCrowAttack->sDamage.wLow, pCROW->m_sCrowAttack->sDamage.wHigh);
 
 		m_pTextInfoAttack->SetText(attack);
 	}
@@ -620,7 +622,7 @@ void CBossDetailsWindow::SetBossInformation( SCROWDATA* pCROW )
 	if ( m_pTextInfoAvoid )
 	{
 		CString avoid;
-		avoid.Format("Avoid: %d", pCROW->m_wAvoidRate);
+		avoid.Format("\xCB\xC5\xBA\xCB\xC5\xD5\xA1\x3A\x20\x25\x64", pCROW->m_wAvoidRate);
 
 		m_pTextInfoAvoid->SetText(avoid);
 	}
@@ -628,7 +630,7 @@ void CBossDetailsWindow::SetBossInformation( SCROWDATA* pCROW )
 	if ( m_pTextInfoGold )
 	{
 		CString gold;
-		gold.Format("Gold: %d", pCROW->m_sGenerate.m_dwGenMoney);
+		gold.Format("\xE0\xA7\xD4\xB9\xB4\xC3\xCD\xBB\x3A\x20\x25\x75", pCROW->m_sGenerate.m_dwGenMoney);
 
 		m_pTextInfoGold->SetText(gold);
 	}

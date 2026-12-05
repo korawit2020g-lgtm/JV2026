@@ -108,11 +108,12 @@ void CPartyFinderWindow::CreateSubControl ()
 	m_pListScrollBar->CreateSub ( this, "BASIC_SCROLLBAR", UI_FLAG_RIGHT | UI_FLAG_YSIZE, PARTY_FINDER_SELECTION_SCROLLBAR );
 	m_pListScrollBar->CreateBaseScrollBar ( "PARTY_FINDER_SEARCH_REGION_SCROLL_SELECT" );
 	m_pListScrollBar->GetThumbFrame()->SetState ( 1, nTotalLine );
+	if ( m_bGuildMode ) m_pListScrollBar->SetVisibleSingle ( FALSE );
 	RegisterControl ( m_pListScrollBar );
 
 	m_pButtonSearch = new CBasicTextButton;
 	m_pButtonSearch->CreateSub ( this, "BASIC_TEXT_BUTTON40", UI_FLAG_XSIZE, PARTY_FINDER_BUTTON_SEARCH );
-	m_pButtonSearch->CreateBaseButton ( "PARTY_FINDER_SEARCH_BUTTON_SEARCH", CBasicTextButton::SIZE40, CBasicButton::CLICK_FLIP, m_bGuildMode ? ID2GAMEEXTEXT("GUILD_FIND_SEARCH") : ID2GAMEWORD("PARTY_FINDER_TEXT", 2) );
+	m_pButtonSearch->CreateBaseButton ( "PARTY_FINDER_SEARCH_BUTTON_SEARCH", CBasicTextButton::SIZE40, CBasicButton::CLICK_FLIP, m_bGuildMode ? "\xA4\xE9\xB9\xCB\xD2\xA1\xD4\xC5\xB4\xEC" : ID2GAMEWORD("PARTY_FINDER_TEXT", 2) );
 	RegisterControl ( m_pButtonSearch );
 
 
@@ -301,9 +302,10 @@ void CPartyFinderWindow::InitData()
 
     if (m_bGuildMode)
     {
-        m_pListTextBox->AddText(ID2GAMEEXTEXT("GUILD_FIND_HELP_SEARCH"), NS_UITEXTCOLOR::WHITE);
-        m_pListTextBox->AddText(ID2GAMEEXTEXT("GUILD_FIND_HELP_APPLY"), NS_UITEXTCOLOR::WHITE);
-        m_pListTextBox->AddText(ID2GAMEEXTEXT("GUILD_FIND_HELP_ONLINE"), NS_UITEXTCOLOR::WHITE);
+        m_pListTextBox->AddText("\x31\x2E\x20\xA1\xB4\xBB\xD8\xE8\xC1\xA4\xE9\xB9\xCB\xD2\xA1\xD4\xC5\xB4\xEC\xE0\xBE\xD7\xE8\xCD\xE1\xCA\xB4\xA7\xC3\xD2\xC2\xAA\xD7\xE8\xCD\xC5\xE8\xD2\xCA\xD8\xB4", NS_UITEXTCOLOR::WHITE);
+        m_pListTextBox->AddText("\x32\x2E\x20\xA1\xB4\xCA\xC1\xD1\xA4\xC3\xE0\xBE\xD7\xE8\xCD\xCA\xE8\xA7\xA4\xD3\xA2\xCD\xE0\xA2\xE9\xD2\xC3\xE8\xC7\xC1\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::SILVER);
+        m_pListTextBox->AddText("\x33\x2E\x20\xCA\xE8\xA7\xA4\xD3\xA2\xCD\xE4\xB4\xE9\xE0\xA9\xBE\xD2\xD0\xCB\xD1\xC7\xCB\xB9\xE9\xD2\xA1\xD4\xC5\xB4\xEC\xB7\xD5\xE8\xCD\xCD\xB9\xE4\xC5\xB9\xEC", NS_UITEXTCOLOR::SILVER);
+        SearchParty();
         UpdateGuildSearchResult();
         return;
     }
