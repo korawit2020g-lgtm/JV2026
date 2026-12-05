@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "./GLGameItemShopClient.h"
+#include "./GLGaeaClient.h"
 #include "../../Lib_ClientUI/Interface/GameTextControl.h"
 
 namespace
@@ -211,7 +212,13 @@ HRESULT GLGameItemShopClient::MsgProcess(NET_MSG_GENERIC*nmg)
             { SGAME_ITEM_SHOP_DATA_MAP_ITER it=m_mapItemShop.find(m_cart[i].index); if(it!=m_mapItemShop.end()) it->second.wStock=it->second.wStock>=m_cart[i].quantity?it->second.wStock-m_cart[i].quantity:0; }
             m_cart.clear();
         }
-        m_directIndex=0; m_hasQuote=false; ++m_revision; m_recoverRetries=0;m_recoverRetryAt=LiveShopClockMilliseconds()+1000; return S_OK;
+        m_directIndex=0; m_hasQuote=false; ++m_revision; m_recoverRetries=0;m_recoverRetryAt=LiveShopClockMilliseconds()+1000;
+        if (!m.gift)
+        {
+            GLCharacter* pChar = GLGaeaClient::GetInstance().GetCharacter();
+            if (pChar) pChar->ReqItemBankInfo();
+        }
+        return S_OK;
     }
     return E_FAIL;
 }
