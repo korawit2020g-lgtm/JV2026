@@ -6,6 +6,8 @@
 
 class CBasicTextBox;
 class CBasicTextButton;
+class CBasicLineBox;
+class CUIEditBox;
 
 class CLiveAIConsole : public CUIWindowEx
 {
@@ -19,7 +21,7 @@ public:
 private:
     enum { CommandRows = 6, KeyboardKeys = 50,
         LIVE_EXECUTE = ET_CONTROL_NEXT, LIVE_BACK, LIVE_PREVIOUS_PAGE, LIVE_NEXT_PAGE,
-        LIVE_INPUT, LIVE_SKIP, LIVE_TARGET, LIVE_KEY_PAGE, LIVE_KEY_BACKSPACE, LIVE_KEY_CLEAR, LIVE_KEY_ACCEPT, LIVE_PREVIOUS_TEN, LIVE_NEXT_TEN,
+        LIVE_INPUT, LIVE_SKIP, LIVE_TARGET, LIVE_KEY_PAGE, LIVE_KEY_BACKSPACE, LIVE_KEY_CLEAR, LIVE_KEY_ACCEPT, LIVE_PREVIOUS_TEN, LIVE_NEXT_TEN, LIVE_EDIT_BOX,
         LIVE_CATEGORY_0, LIVE_ROW_0 = LIVE_CATEGORY_0 + GMConsole::CategoryCount,
         LIVE_KEY_0 = LIVE_ROW_0 + CommandRows };
     enum Mode { Browse, ChooseParameter, Keyboard };
@@ -46,6 +48,8 @@ private:
     CBasicTextButton *m_previousTen, *m_nextTen;
     CBasicTextButton *m_keyPageButton, *m_keyBackspace, *m_keyClear, *m_keyAccept;
     CBasicTextBox *m_pageLabel, *m_details, *m_status;
+    CBasicLineBox* m_editBack;
+    CUIEditBox* m_editBox;
     GMConsole::Category m_category;
     std::vector<const GMConsole::Command*> m_commands;
     size_t m_page, m_parameter, m_optionPage;

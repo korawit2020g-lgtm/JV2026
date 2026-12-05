@@ -3,6 +3,7 @@
 #include "./BasicTextButton.h"
 #include "./BasicTextBox.h"
 #include "./BasicLineBox.h"
+#include "./UIEditBox.h"
 #include "./GameTextControl.h"
 #include "../../Lib_Engine/DxCommon/DxFontMan.h"
 #include "../../Lib_Client/G-Logic/GLServerBotMsg.h"
@@ -194,7 +195,7 @@ CLiveAIConsole::CLiveAIConsole()
     : m_categories(), m_rows(), m_rowDescriptions(), m_keys(), m_previousPage(NULL), m_nextPage(NULL),
       m_back(NULL), m_input(NULL), m_skip(NULL), m_target(NULL), m_execute(NULL), m_previousTen(NULL), m_nextTen(NULL), m_keyPageButton(NULL),
       m_keyBackspace(NULL), m_keyClear(NULL), m_keyAccept(NULL), m_pageLabel(NULL),
-      m_details(NULL), m_status(NULL), m_category(GMConsole::Movement), m_page(0),
+      m_details(NULL), m_status(NULL), m_editBack(NULL), m_editBox(NULL), m_category(GMConsole::Movement), m_page(0),
       m_parameter(0), m_optionPage(0), m_selected(NULL), m_dataRefresh(0.0f), m_mode(Browse),
       m_keyboardPage(0), m_hasDisplayedTarget(false), m_displayedTargetControlID(0),
       m_displayedTargetCharacterID(0), m_cooldown(0.0f) {}
@@ -272,6 +273,28 @@ void CLiveAIConsole::CreateSubControl()
     m_keyBackspace = CreateButton("LIVE_AI_KEY_DELETE", ID2GAMEEXTEXT("TH_GMC_CHOICE_DELETE"), LIVE_KEY_BACKSPACE);
     m_keyClear = CreateButton("LIVE_AI_KEY_CLEAR", ID2GAMEEXTEXT("TH_GMC_CHOICE_CLEAR"), LIVE_KEY_CLEAR);
     m_keyAccept = CreateButton("LIVE_AI_KEY_ACCEPT", ID2GAMEEXTEXT("TH_GMC_CHOICE_ACCEPT"), LIVE_KEY_ACCEPT);
+    m_keyAccept->SetShortcutKey(DIK_RETURN, DIK_NUMPADENTER);
+
+    m_editBack = new CBasicLineBox;
+    m_editBack->CreateSub(this, "BASIC_LINE_BOX_EDIT", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
+    m_editBack->CreateBaseBoxEditBox("LIVE_AI_EDIT_BACK");
+    {
+        const UIRECT oldR = m_editBack->GetLocalPos(), newR(24, 148, 552, 28);
+        m_editBack->AlignSubControl(oldR, newR);
+        m_editBack->SetLocalPos(newR);
+        m_editBack->SetNoMessage(TRUE);
+    }
+    m_editBack->SetVisibleSingle(FALSE);
+    RegisterControl(m_editBack);
+
+    m_editBox = new CUIEditBox;
+    m_editBox->CreateSub(this, "LIVE_AI_COMMAND", UI_FLAG_XSIZE | UI_FLAG_YSIZE, LIVE_EDIT_BOX);
+    m_editBox->CreateCarrat("LIVE_AI_CARET", TRUE, UINT_MAX);
+    m_editBox->SetLocalPos(UIRECT(32, 153, 536, 18));
+    m_editBox->SetLimitInput(GLSERVERBOT_COMMAND_BYTES - 1);
+    m_editBox->SetFont(font);
+    m_editBox->SetVisibleSingle(FALSE);
+    RegisterControl(m_editBox);
     m_status = CreateText("LIVE_AI_STATUS", font);
     SetReply("\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x3A\x20\xE0\xC5\xD7\xCD\xA1\xCB\xC1\xC7\xB4\xB4\xE9\xD2\xB9\xBA\xB9\x20\xE1\xC5\xE9\xC7\xA4\xC5\xD4\xA1\xA4\xD3\xCA\xD1\xE8\xA7\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\xE0\xBE\xD7\xE8\xCD\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xE1\xC5\xD0\xC3\xD1\xB9", true);
     SelectCategory(GMConsole::Movement);
@@ -284,6 +307,7 @@ void CLiveAIConsole::SetReply(const char* text, bool success)
 }
 void CLiveAIConsole::ClearSensitive()
 {
+    if (m_editBox) { m_editBox->EndEdit(); m_editBox->ClearEdit(); }
     Erase(m_keyboardText);
     m_model.ClearSensitive();
     m_model = GMConsoleChoice::Model();
@@ -314,27 +338,22 @@ void CLiveAIConsole::SelectCommand(const GMConsole::Command* command)
 }
 void CLiveAIConsole::RefreshKeyboard()
 {
-    for (int i = 0; i < KeyboardKeys; ++i)
+    for (int i = 0; i < KeyboardKeys; ++i) m_keys[i]->SetVisibleSingle(FALSE);
+    if (m_keyPageButton) m_keyPageButton->SetVisibleSingle(FALSE);
+    if (m_keyBackspace) m_keyBackspace->SetVisibleSingle(FALSE);
+    if (m_editBack) m_editBack->SetVisibleSingle(TRUE);
+    if (m_editBox)
     {
-        char c = KeyboardCharacter(m_keyboardPage, i);
-        m_keys[i]->SetVisibleSingle(c != 0);
-        if (c)
-        {
-            CString label;
-            if (c == ' ') label = ID2GAMEEXTEXT("TH_GMC_CHOICE_SPACE");
-            else { char s[2] = {c, 0}; label = s; }
-            m_keys[i]->SetOneLineText(label);
-        }
+        const GMConsoleChoice::Param& param = m_model.Get(m_parameter);
+        m_editBox->SetVisibleSingle(TRUE);
+        m_editBox->SetHide(param.secret ? TRUE : FALSE);
+        m_editBox->DoUSE_NUMBER(param.numeric);
+        if (!m_editBox->IsBegin()) m_editBox->BeginEdit();
     }
     CString title;
-    title.Format(ID2GAMEEXTEXT("TH_GMC_CHOICE_KEYBOARD_FMT"), ArgumentLabel(m_model.Get(m_parameter).label), m_keyboardPage + 1);
-    m_pageLabel->SetText(title);
-    std::string shown = m_keyboardText;
-    if (m_model.Get(m_parameter).secret) shown.assign(shown.length(), '*');
-    CString details;
-    details.Format("%s\r\n%s", ID2GAMEEXTEXT("TH_GMC_CHOICE_KEY_HINT"), shown.c_str());
-    m_details->SetText(details);
-    Erase(shown);
+    title.Format("\xA1\xC3\xCD\xA1\x20\x25\x73\x20\x28\xBE\xD4\xC1\xBE\xEC\xB4\xE9\xC7\xC2\xA4\xD5\xC2\xEC\xBA\xCD\xC3\xEC\xB4\x20\xE1\xC5\xE9\xC7\xA1\xB4\x20\x45\x6E\x74\x65\x72\x20\xCB\xC3\xD7\xCD\xBB\xD8\xE8\xC1\x20\xC2\xD7\xB9\xC2\xD1\xB9\xA4\xE8\xD2\x29", ArgumentLabel(m_model.Get(m_parameter).label));
+    m_pageLabel->SetText(title, NS_UITEXTCOLOR::GOLD);
+    m_details->SetText("\xA4\xC5\xD4\xA1\xAA\xE8\xCD\xA7\xA1\xC3\xCD\xA1\xB4\xE9\xD2\xB9\xBA\xB9\x20\xBE\xD4\xC1\xBE\xEC\xA4\xE8\xD2\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\x20\xE1\xC5\xE9\xC7\xA1\xB4\x20\x45\x6E\x74\x65\x72\x20\xCB\xC3\xD7\xCD\xA1\xB4\xBB\xD8\xE8\xC1\x20\xC2\xD7\xB9\xC2\xD1\xB9\xA4\xE8\xD2", NS_UITEXTCOLOR::WHITE);
 }
 void CLiveAIConsole::Refresh()
 {
@@ -353,8 +372,13 @@ void CLiveAIConsole::Refresh()
         }
     }
     for (int i = 0; i < KeyboardKeys; ++i) m_keys[i]->SetVisibleSingle(FALSE);
-    m_keyPageButton->SetVisibleSingle(keyboard); m_keyBackspace->SetVisibleSingle(keyboard);
+    m_keyPageButton->SetVisibleSingle(FALSE); m_keyBackspace->SetVisibleSingle(FALSE);
     m_keyClear->SetVisibleSingle(keyboard); m_keyAccept->SetVisibleSingle(keyboard);
+    if (!keyboard)
+    {
+        if (m_editBack) m_editBack->SetVisibleSingle(FALSE);
+        if (m_editBox) { m_editBox->EndEdit(); m_editBox->ClearEdit(); m_editBox->SetVisibleSingle(FALSE); }
+    }
     m_back->SetVisibleSingle(!browse || m_selected != NULL);
     m_execute->SetVisibleSingle(choosing && !needValue);
     m_input->SetVisibleSingle(needValue && m_model.Get(m_parameter).options.empty());
@@ -607,7 +631,8 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
 {
     if (!GMConsole::HasPermission()) return;
     CUIWindowEx::TranslateUIMessage(id, message);
-    if (!CHECK_MOUSEIN_LBUPLIKE(message)) return;
+    const bool activated = CHECK_MOUSEIN_LBUPLIKE(message) || (id == LIVE_KEY_ACCEPT && CHECK_KEYFOCUSED(message));
+    if (!activated) return;
     if (m_mode != Keyboard && id >= LIVE_CATEGORY_0 && id < LIVE_ROW_0)
         SelectCategory(static_cast<GMConsole::Category>(id - LIVE_CATEGORY_0));
     else if (id >= LIVE_ROW_0 && id < LIVE_ROW_0 + CommandRows)
@@ -627,8 +652,8 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
     else if (id == LIVE_PREVIOUS_TEN && m_mode == ChooseParameter && CurrentDataKind() != NoData) { m_optionPage = m_optionPage > 10 ? m_optionPage - 10 : 0; Refresh(); }
     else if (id == LIVE_NEXT_TEN && m_mode == ChooseParameter && CurrentDataKind() != NoData) { const size_t count=m_dataIndices.size(); if(count) m_optionPage=(std::min)(m_optionPage+10,(count-1)/CommandRows); Refresh(); }
     else if (id == LIVE_NEXT_PAGE) { if (m_mode == Browse && (m_page+1)*CommandRows < m_commands.size()) ++m_page; else if (m_mode == ChooseParameter && m_parameter < m_model.Count()) { const size_t count=CurrentDataKind()!=NoData?m_dataIndices.size():VisibleOptions().size(); if ((m_optionPage+1)*CommandRows<count) ++m_optionPage; } Refresh(); }
-    else if (id == LIVE_BACK) { if (m_mode == Keyboard) { Erase(m_keyboardText); m_mode = ChooseParameter; Refresh(); } else SelectCommand(NULL); }
-    else if (id == LIVE_INPUT && m_mode == ChooseParameter && m_parameter < m_model.Count() && m_model.Get(m_parameter).options.empty()) { Erase(m_keyboardText); m_keyboardPage = m_model.Get(m_parameter).numeric ? 2 : 0; m_mode = Keyboard; Refresh(); }
+    else if (id == LIVE_BACK) { if (m_mode == Keyboard) { if (m_editBox) { m_editBox->EndEdit(); m_editBox->ClearEdit(); } Erase(m_keyboardText); m_mode = ChooseParameter; Refresh(); } else SelectCommand(NULL); }
+    else if (id == LIVE_INPUT && m_mode == ChooseParameter && m_parameter < m_model.Count() && m_model.Get(m_parameter).options.empty()) { Erase(m_keyboardText); if (m_editBox) m_editBox->ClearEdit(); m_mode = Keyboard; Refresh(); }
     else if (id == LIVE_SKIP && m_mode == ChooseParameter && m_parameter < m_model.Count() && !m_model.Required(m_parameter)) AcceptParameter("");
     else if (id == LIVE_TARGET && m_mode == ChooseParameter && m_parameter < m_model.Count())
     {
@@ -645,10 +670,15 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
         if (actor && (arg == "character-name" || arg == "character-name|off")) AcceptParameter(actor->GetName());
         else if (actor && arg == "character-id") { CString idText; idText.Format("%u", actor->GetCharID()); AcceptParameter(idText.GetString()); }
     }
-    else if (id == LIVE_KEY_PAGE && m_mode == Keyboard) { m_keyboardPage = (m_keyboardPage+1)%5; RefreshKeyboard(); }
-    else if (id == LIVE_KEY_BACKSPACE && m_mode == Keyboard) { if (!m_keyboardText.empty()) { m_keyboardText[m_keyboardText.size()-1] = '\0'; m_keyboardText.resize(m_keyboardText.size()-1); } RefreshKeyboard(); }
-    else if (id == LIVE_KEY_CLEAR && m_mode == Keyboard) { Erase(m_keyboardText); RefreshKeyboard(); }
-    else if (id == LIVE_KEY_ACCEPT && m_mode == Keyboard) { std::string value = m_keyboardText; AcceptParameter(value); Erase(value); }
+    else if (id == LIVE_EDIT_BOX && m_mode == Keyboard && m_editBox) { m_editBox->BeginEdit(); }
+    else if (id == LIVE_KEY_CLEAR && m_mode == Keyboard) { Erase(m_keyboardText); if (m_editBox) { m_editBox->ClearEdit(); m_editBox->BeginEdit(); } RefreshKeyboard(); }
+    else if (id == LIVE_KEY_ACCEPT && m_mode == Keyboard)
+    {
+        std::string value;
+        if (m_editBox) { value = m_editBox->GetEditString().GetString(); m_editBox->EndEdit(); m_editBox->ClearEdit(); }
+        AcceptParameter(value);
+        Erase(value);
+    }
     else if (id == LIVE_EXECUTE) ExecuteCommand();
 }
 void CLiveAIConsole::SetVisibleSingle(BOOL visible)
