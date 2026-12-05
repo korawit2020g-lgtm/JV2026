@@ -1,0 +1,50 @@
+# Build outputs & binaries
+/_Build/
+/_Bin/
+/_Backup/
+/_Private/
+
+# Visual Studio cache & user files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sdf
+*.opensdf
+*.ipch
+*.VC.db
+*.VC.VC.opendb
+ipch/
+Browse.VC.db*
+
+# Intermediate build files
+*.obj
+*.tlog
+*.lastbuildstate
+*.idb
+*.pdb
+*.pch
+*.ilk
+*.exp
+*.aps
+*.ncb
+*.opt
+*.plg
+*.bsc
+*.sbr
+*.res
+*.log
+*.tmp
+*.bak
+BuildLog.htm
+
+# Standard VS output directories (excluding _Library)
+**/Debug/
+**/Release/
+!/_Library/**
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

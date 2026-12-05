@@ -1,0 +1,478 @@
+#include "stdafx.h"
+#include "./GLServerBots.h"
+#include "./GLDungeonField.h"
+#include "./GLGaeaServer.h"
+#include "./GLAutoPilotS.h"
+#include "./GLSkill.h"
+#include "./GLItemMan.h"
+#include "./UserTypeDefine.h"
+#include "./GLServerBotEvents.h"
+#include "./GLServerBotMsg.h"
+#include "./GLFieldOfflineState.h"
+#include "./GLAutoPilotClock.h"
+#include "./GLBotCombatDriver.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <memory>
+#include <sstream>
+
+namespace
+{
+    bool Number(const std::string& value, unsigned low, unsigned high, unsigned& result)
+    {
+        if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos) return false;
+        char* end = NULL;
+        const unsigned long n = strtoul(value.c_str(), &end, 10);
+        if (!end || *end || n < low || n > high) return false;
+        result = static_cast<unsigned>(n);
+        return true;
+    }
+    bool Coordinate(const std::string& value, float& result)
+    {
+        char* end = NULL;
+        const double n = strtod(value.c_str(), &end);
+        if (value.empty() || !end || *end || !std::isfinite(n) || fabs(n)>10000000.0) return false;
+        result = static_cast<float>(n);
+        return true;
+    }
+    GLChar* FindActor(DWORD gaea, DWORD character)
+    {
+        GLChar* actor = GLGaeaServer::GetInstance().GetChar(gaea);
+        return actor && actor->m_dwCharID == character ? actor : NULL;
+    }
+    void MirrorGuild(const GLCLUB& guild, bool active)
+    {
+        GLMSG::SNET_FAKEAI_GUILD_STATE message;
+        message.guildID=guild.m_dwID; message.masterCharID=guild.m_dwMasterID;
+        message.rank=guild.m_dwRank; message.markVersion=guild.m_dwMarkVER;
+        StringCchCopy(message.name,CHAR_SZNAME,guild.m_szName);
+        StringCchCopy(message.masterName,CHAR_SZNAME,guild.m_szMasterName);
+        message.active=active?1:0;
+        GLGaeaServer::GetInstance().SENDTOAGENT(&message);
+    }
+}
+
+GLServerBots::GLServerBots() : m_nameSequence(0) {}
+GLServerBots& GLServerBots::GetInstance() { static GLServerBots value; return value; }
+bool GLServerBots::IsSyntheticCharacterID(DWORD id) { return (id & 0xf0000000u)==SYNTHETIC_CHARACTER_BASE; }
+bool GLServerBots::IsDetachedClientID(DWORD id) { return (id & 0xf0000000u)==DETACHED_CLIENT_BASE; }
+size_t GLServerBots::BotCount() const
+{
+    size_t count=0;
+    for (std::map<DWORD,Actor>::const_iterator i=m_actors.begin();i!=m_actors.end();++i)
+        if (i->second.synthetic) ++count;
+    return count;
+}
+bool GLServerBots::IsSyntheticGaea(DWORD gaea) const
+{
+    GLChar* actor=GLGaeaServer::GetInstance().GetChar(gaea);
+    return actor && IsSyntheticCharacterID(actor->m_dwCharID);
+}
+bool GLServerBots::IsOffline(DWORD gaea) const
+{
+    GLFieldOfflineState::State state;
+    if (GLFieldOfflineState::GetRegistry().Get(gaea, state) && state.disconnected &&
+        FindActor(gaea,state.character)!=NULL)
+        return true;
+    std::map<DWORD,Actor>::const_iterator i=m_actors.find(gaea);
+    return i!=m_actors.end() && i->second.detached && !i->second.synthetic &&
+        FindActor(gaea,i->second.characterID)!=NULL;
+}
+GLChar* GLServerBots::FindOffline(DWORD user, DWORD character)
+{
+    for (std::map<DWORD,Actor>::iterator i=m_actors.begin();i!=m_actors.end();++i)
+        if (!i->second.synthetic && i->second.detached && i->second.userID==user &&
+            (!character || i->second.characterID==character)) return FindActor(i->first,i->second.characterID);
+    return NULL;
+}
+bool GLServerBots::ArmOffline(GLChar* actor, bool hunting, DWORD request, std::string& error)
+{
+    if(actor&&GLDungeonField::Get().Owns(actor->m_sMapID)){error="Leave the dungeon before using offline mode.";return false;}
+    if (!request || !actor || !actor->GetUserID() || IsSyntheticCharacterID(actor->m_dwCharID) || !actor->IsValidBody() ||
+        !actor->m_pLandMan || actor->m_sPMarket.IsOpen()) { error="Offline mode unavailable in the current character state."; return false; }
+    if (!actor->m_pAutoPilot || (hunting && !actor->m_pAutoPilot->CanContinueOfflineHunt()))
+    { error="Enable AutoBot with remaining hunting quota before selecting offline hunt."; return false; }
+    if (m_actors.find(actor->m_dwGaeaID) != m_actors.end())
+    { error="An offline request is already pending. Cancel it first."; return false; }
+    Actor state;
+    state.request=request; state.armedAt=GLAutoBotClock::Milliseconds();
+    state.gaeaID=actor->m_dwGaeaID; state.characterID=actor->m_dwCharID; state.userID=actor->GetUserID();
+    state.offlineArmed=false; state.hunting=hunting;
+    m_actors[state.gaeaID]=state;
+    GLMSG::SNET_OFFLINE_AGENT_STATE update;
+    update.dwGaeaID=actor->m_dwGaeaID; update.dwUserID=actor->GetUserID(); update.dwCharID=actor->m_dwCharID;
+    update.mode=hunting?1:2; update.request=request;
+    GLGaeaServer::GetInstance().SENDTOAGENT(actor->m_dwClientID,&update);
+    error=hunting?"Offline hunting armed; it starts when your connection closes.":"Offline AFK armed; your character will stand after disconnect.";
+    return true;
+}
+bool GLServerBots::ConfirmOfflineArm(GLChar* actor, BYTE mode, DWORD request)
+{
+    if (!actor || (mode != 1 && mode != 2)) return false;
+    auto found=m_actors.find(actor->m_dwGaeaID);
+    if (found==m_actors.end() || found->second.synthetic ||
+        found->second.characterID!=actor->m_dwCharID || found->second.userID!=actor->GetUserID() ||
+        found->second.request!=request || found->second.hunting!=(mode==1)) return false;
+    if (found->second.offlineArmed) return true;
+    if (found->second.detached || GLAutoBotClock::Milliseconds()-found->second.armedAt>=15000) return false;
+    if (mode==1 && (!actor->m_pAutoPilot || !actor->m_pAutoPilot->CanContinueOfflineHunt())) return false;
+
+    GLFieldOfflineState::State state;
+    state.gaea=actor->m_dwGaeaID; state.client=actor->m_dwClientID;
+    state.user=actor->GetUserID(); state.character=actor->m_dwCharID;
+    state.request=request; state.mode=mode;
+    if (!GLFieldOfflineState::GetRegistry().Confirm(state)) return false;
+    found->second.offlineArmed=true;
+    if (mode==2) actor->m_pAutoPilot->StopForOfflineAFK();
+    return true;
+}
+bool GLServerBots::CancelOffline(GLChar* actor, DWORD request)
+{
+    if (!actor || IsSyntheticCharacterID(actor->m_dwCharID)) return false;
+    std::map<DWORD,Actor>::iterator i=m_actors.find(actor->m_dwGaeaID);
+    if (i==m_actors.end() || i->second.characterID!=actor->m_dwCharID) return true;
+    if (request && request!=i->second.request) return false;
+    GLFieldOfflineState::GetRegistry().Clear(actor->m_dwGaeaID,actor->GetUserID(),actor->m_dwCharID,i->second.request);
+    GLMSG::SNET_OFFLINE_AGENT_STATE update;
+    update.dwGaeaID=actor->m_dwGaeaID; update.dwUserID=actor->GetUserID(); update.dwCharID=actor->m_dwCharID;
+    update.request=i->second.request;
+    GLGaeaServer::GetInstance().SENDTOAGENT(actor->m_dwClientID,&update);
+    if (actor->m_pAutoPilot) actor->m_pAutoPilot->SetOfflineHunt(false);
+    m_actors.erase(i);
+    return true;
+}
+bool GLServerBots::OnClientDisconnected(GLChar* actor)
+{
+    if (!actor) return false;
+    std::map<DWORD,Actor>::iterator i=m_actors.find(actor->m_dwGaeaID);
+    if (i==m_actors.end() || i->second.characterID!=actor->m_dwCharID ||
+        !i->second.offlineArmed || i->second.synthetic) return false;
+    if (i->second.detached) return true;
+    if (!GLFieldOfflineState::GetRegistry().Retain(actor->m_dwGaeaID,actor->m_dwClientID,
+        actor->GetUserID(),actor->m_dwCharID)) return false;
+    if (!GLGaeaServer::GetInstance().DetachOfflinePC(actor)) return false;
+    i->second.detached=true;
+    if (i->second.hunting && actor->m_pAutoPilot->CanContinueOfflineHunt()) actor->m_pAutoPilot->SetOfflineHunt(true);
+    else
+    {
+        i->second.hunting=false;
+        actor->m_pAutoPilot->StopForOfflineAFK();
+        actor->ResetAction();
+        GLMSG::SNETPC_GOTO stop;
+        stop.vCurPos=actor->GetPosition(); stop.vTarPos=actor->GetPosition(); stop.dwActState=0;
+        actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&stop));
+    }
+    return true;
+}
+void GLServerBots::SetMode(GLChar* actor, Mode mode)
+{
+    if (!actor || !actor->m_pAutoPilot || !IsSyntheticCharacterID(actor->m_dwCharID)) return;
+    actor->m_pAutoPilot->SetServerControlled(mode!=STANDING,mode==EVENT_PVP,100.0f);
+    if (mode==STANDING)
+    {
+        actor->ResetAction();
+        GLMSG::SNETPC_GOTO stop; stop.vCurPos=actor->GetPosition(); stop.vTarPos=actor->GetPosition(); stop.dwActState=0;
+        actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&stop));
+    }
+}
+void GLServerBots::OnActorRemoved(GLChar* actor)
+{
+    if (!actor) return;
+    GLBotCombatDriver::Forget(actor->m_dwGaeaID);
+    if (!IsSyntheticCharacterID(actor->m_dwCharID)) CancelOffline(actor);
+    std::map<DWORD,Actor>::iterator found=m_actors.find(actor->m_dwGaeaID);
+    if (found!=m_actors.end() && found->second.characterID==actor->m_dwCharID) m_actors.erase(found);
+    if (!IsSyntheticCharacterID(actor->m_dwCharID)) return;
+    GLGaeaServer& server=GLGaeaServer::GetInstance();
+    GLPARTY_FIELD* party=server.GetParty(actor->m_dwPartyID);
+    if (party)
+    {
+        const DWORD id=actor->m_dwPartyID;
+        // These parties contain server-owned bots only. Dissolve through the
+        // real manager and clear each live member's combat membership.
+        for (GLPARTY_FIELD::MEMBER_ITER i=party->m_cMEMBER.begin();i!=party->m_cMEMBER.end();++i)
+        { GLChar* member=server.GetChar(i->first); if (member) member->ReSetPartyID(); }
+        server.GetPartyMan().DelParty(id);
+    }
+    GLCLUB* guild=server.GetClubMan().GetClub(actor->m_dwGuild);
+    if (guild && IsSyntheticCharacterID(guild->m_dwID))
+    {
+        guild->DelMember(actor->m_dwCharID);
+        if (guild->m_mapMembers.empty())
+        { MirrorGuild(*guild,false); server.GetClubMan().DelClub(guild->m_dwID); }
+    }
+}
+void GLServerBots::FrameMove(float elapsed)
+{
+    if (!std::isfinite(elapsed) || elapsed<0) return;
+    for (std::map<DWORD,Actor>::iterator i=m_actors.begin();i!=m_actors.end();)
+    {
+        if (!FindActor(i->first,i->second.characterID))
+        {
+            GLFieldOfflineState::GetRegistry().Clear(i->first,i->second.userID,i->second.characterID,i->second.request);
+            i=m_actors.erase(i);
+            continue;
+        }
+        GLChar* actor=FindActor(i->first,i->second.characterID);
+        GLFieldOfflineState::State retained;
+        const bool closing=GLFieldOfflineState::GetRegistry().Get(i->first,retained) && retained.disconnected;
+        if (!i->second.synthetic && !i->second.detached && !closing &&
+            GLAutoBotClock::Milliseconds()-i->second.armedAt>=15000)
+        {
+            const DWORD request=i->second.request;
+            ++i;
+            CancelOffline(actor,request);
+            continue;
+        }
+        if (i->second.detached && i->second.hunting && !actor->m_pAutoPilot->CanContinueOfflineHunt())
+        {
+            i->second.hunting=false;
+            actor->m_pAutoPilot->StopForOfflineAFK();
+            // Remain as standing AFK after the hunting quota expires.
+            actor->ResetAction();
+        }
+        ++i;
+    }
+}
+void GLServerBots::Reset() { GLFieldOfflineState::GetRegistry().Reset(); m_actors.clear(); m_presets.clear(); m_ownedGuilds.clear(); }
+
+bool GLServerBots::MakeParties(const std::vector<DWORD>& actors, unsigned size, std::string& error)
+{
+    if (size<1 || size>MAXPARTY) { error="Party size must be 1..8."; return false; }
+    if (size==1) return true;
+    GLGaeaServer& server=GLGaeaServer::GetInstance();
+    for (size_t offset=0; offset<actors.size(); offset+=size)
+    {
+        GLChar* leader=server.GetChar(actors[offset]);
+        if (!leader || leader->m_dwPartyID!=PARTY_NULL || server.GetParty(leader->m_dwGaeaID))
+        { error="A selected bot already belongs to a party."; return false; }
+        GLMSG::SNET_PARTY_FNEW message;
+        message.SETINFO(leader->m_dwGaeaID,leader->m_dwGaeaID);
+        for (size_t n=offset; n<actors.size() && n<offset+size; ++n)
+        {
+            GLChar* member=server.GetChar(actors[n]);
+            if (!member || !IsSyntheticCharacterID(member->m_dwCharID) || member->m_dwPartyID!=PARTY_NULL)
+            { error="Only ungrouped server bots may be grouped."; return false; }
+            GLPARTY_FNET info(member->m_dwGaeaID,member->m_szName,member->m_emClass,member->m_wSchool,member->m_sMapID);
+            message.ADDMEMBER(info);
+        }
+        if (FAILED(server.GetPartyMan().MsgProcess(reinterpret_cast<NET_MSG_GENERIC*>(&message),leader->m_dwClientID,leader->m_dwGaeaID)))
+        { error="The native party manager rejected the bot party."; return false; }
+        GLPARTY_FIELD* party=server.GetParty(leader->m_dwGaeaID);
+        if (!party || party->GETNUMBER()!=message.dwPartyNum)
+        { error="Native party membership did not match the requested group."; return false; }
+    }
+    return true;
+}
+bool GLServerBots::MakeGuild(const std::vector<DWORD>& actors, const std::string& name, unsigned rank, std::string& error)
+{
+    if (actors.empty() || name.empty()) return true;
+    if (name.size()>10 || name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")!=std::string::npos)
+    { error="Bot guild name must contain letters, digits or underscore."; return false; }
+    if (rank>=GLCONST_CHAR::dwMAX_CLUBRANK || rank>=MAX_CLUBRANK ||
+        actors.size()>GLCONST_CHAR::sCLUBRANK[rank].m_dwMember)
+    { error="Bot count exceeds the configured native guild-rank membership limit."; return false; }
+    GLGaeaServer& server=GLGaeaServer::GetInstance();
+    if (server.GetClubMan().FindClub(name)!=CLUB_NULL) { error="That guild name already exists."; return false; }
+    GLChar* leader=server.GetChar(actors.front());
+    if (!leader) return false;
+    GLCLUB club;
+    club.m_dwID=leader->m_dwCharID;
+    club.m_dwMasterID=leader->m_dwCharID;
+    club.m_dwRank=rank;
+    StringCchCopy(club.m_szName,CHAR_SZNAME,name.c_str());
+    StringCchCopy(club.m_szMasterName,CHAR_SZNAME,leader->m_szName);
+    for (size_t n=0;n<actors.size();++n)
+    {
+        GLChar* actor=server.GetChar(actors[n]);
+        if (!actor || !IsSyntheticCharacterID(actor->m_dwCharID) || !club.AddMember(actor->m_dwCharID,actor->m_szName,0))
+        { error="Native guild membership rejected a bot."; return false; }
+    }
+    server.GetClubMan().AddClub(club);
+    GLCLUB* installed=server.GetClubMan().GetClub(club.m_dwID);
+    if (!installed) { error="Native guild registration failed."; return false; }
+    for (size_t n=0;n<actors.size();++n)
+    {
+        GLChar* actor=server.GetChar(actors[n]);
+        actor->m_dwGuild=installed->m_dwID;
+        installed->SetMemberState(actor->m_dwCharID,true,server.GetServerChannel(),actor->m_sMapID);
+    }
+    m_ownedGuilds.push_back(club.m_dwID);
+    MirrorGuild(*installed,true);
+    return true;
+}
+
+bool GLServerBots::Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned classIndex,
+    unsigned level, unsigned school, std::string& reply)
+{
+    if (!count || count>MAX_BOTS || BotCount()+count>MAX_BOTS || classIndex>=GLCI_NUM_8CLASS ||
+        !level || level>GLCONST_CHAR::wMAX_LEVEL || school>=GLCONST_CHAR::wSCHOOLNUM ||
+        !GLCONST_CHAR::VAID_CHAR_DATA2(static_cast<WORD>(school),static_cast<EMCHARINDEX>(classIndex)))
+    { reply="Invalid bot count/class/level/school, or global 100-bot capacity reached."; return false; }
+    GLGaeaServer& server=GLGaeaServer::GetInstance();
+    SNATIVEID map=preset.hasPoint?preset.map:gm->m_sMapID;
+    const D3DXVECTOR3 position=preset.hasPoint?preset.position:gm->GetPosition();
+    if (!server.GetByMapID(map)) { reply="Spawn map is not loaded on this Field server."; return false; }
+    std::vector<DWORD> spawned;
+    for (std::map<DWORD,WORD>::const_iterator i=preset.skills.begin();i!=preset.skills.end();++i)
+    {
+        SNATIVEID id; id.dwID=i->first; PGLSKILL skill=GLSkillMan::GetInstance().GetData(id);
+        if (!skill || !(skill->m_sLEARN.dwCLASS & CharIndexToClass(static_cast<EMCHARINDEX>(classIndex))))
+        { reply="Configured skill does not support this bot class."; return false; }
+    }
+    for (unsigned n=0;n<count;++n)
+    {
+        std::unique_ptr<SCHARDATA2> data(new SCHARDATA2);
+        data->Assign(GLCONST_CHAR::GET_CHAR_DATA2(static_cast<WORD>(school),static_cast<EMCHARINDEX>(classIndex)));
+        data->m_emClass=CharIndexToClass(static_cast<EMCHARINDEX>(classIndex));
+        data->m_wSchool=static_cast<WORD>(school); data->m_wLevel=static_cast<WORD>(level);
+        data->m_wSex=static_cast<WORD>(CharIndexToSex(static_cast<EMCHARINDEX>(classIndex)));
+        data->m_dwServerID=gm->m_dwServerID;
+        data->m_dwGuild=CLUB_NULL; data->m_dwUserLvl=NSUSER_TYPE::USER_TYPE_COMMON;
+        data->m_wCaptureTheFlagTeam=static_cast<WORD>(preset.team);
+        data->m_sStartMapID=map; data->m_dwStartGate=UINT_MAX;
+        _snprintf_s(data->m_szName,CHAR_SZNAME,_TRUNCATE,"BOT_%02X_%02X_%08u",
+            server.GetServerChannel(),server.GetFieldSvrID(),++m_nameSequence);
+        StringCchCopy(data->m_szUID,USR_ID_LENGTH+1,data->m_szName);
+        for (std::map<unsigned,SNATIVEID>::const_iterator i=preset.equipment.begin();i!=preset.equipment.end();++i)
+        { data->m_PutOnItems[i->first]=SITEMCUSTOM(); data->m_PutOnItems[i->first].sNativeID=i->second; }
+        for (std::map<DWORD,WORD>::const_iterator i=preset.skills.begin();i!=preset.skills.end();++i)
+        {
+            SNATIVEID id; id.dwID=i->first;
+            data->m_ExpSkills[id.dwID]=SCHARSKILL(id,i->second,NATIVEID_NULL(),0);
+        }
+        if (!preset.equipment.empty())
+        {
+            std::unique_ptr<GLCHARLOGIC_SERVER> validator(new GLCHARLOGIC_SERVER);
+            validator->SCHARDATA2::Assign(*data); validator->INIT_DATA(TRUE,TRUE);
+            bool valid=true;
+            for (std::map<unsigned,SNATIVEID>::const_iterator i=preset.equipment.begin();i!=preset.equipment.end();++i)
+                if (!validator->CHECKSLOT_ITEM(i->second,static_cast<EMSLOT>(i->first)) ||
+                    !validator->SIMPLE_CHECK_ITEM(i->second,true)) { valid=false; break; }
+            if (!valid) { reply="Configured equipment fails native class/level/slot requirements."; break; }
+        }
+        GLChar* actor=server.CreateServerBot(data.get(),map,position);
+        if (!actor) { reply="Native CreatePC failed; check server initialization/map logs."; break; }
+        Actor state; state.gaeaID=actor->m_dwGaeaID; state.characterID=actor->m_dwCharID;
+        state.userID=actor->GetUserID(); state.synthetic=true;
+        m_actors[state.gaeaID]=state;
+        SetMode(actor,preset.mode);
+        spawned.push_back(state.gaeaID);
+    }
+    if (spawned.size()!=count)
+    {
+        for (size_t n=0;n<spawned.size();++n) server.ReserveDropOutPC(spawned[n]);
+        if (reply.empty()) reply="Spawn stopped; partial bot group scheduled for removal.";
+        return false;
+    }
+    if (!MakeParties(spawned,preset.partySize,reply) || !MakeGuild(spawned,preset.guild,preset.guildRank,reply))
+    {
+        for (size_t n=0;n<spawned.size();++n) server.ReserveDropOutPC(spawned[n]);
+        return false;
+    }
+    std::ostringstream answer; answer<<"Spawned "<<spawned.size()<<" native server characters; active bots "<<BotCount()<<"/100.";
+    reply=answer.str(); return true;
+}
+
+bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string& reply)
+{
+    if (!text || strnlen_s(text,257)>256) { reply="Bot command is too long."; return false; }
+    if (!gm || IsSyntheticCharacterID(gm->m_dwCharID) || gm->m_dwUserLvl != NSUSER_TYPE::USER_TYPE_MASTER)
+    { reply="Fake AI requires GM level 30."; return false; }
+    std::istringstream input(text); std::vector<std::string> args; std::string word;
+    while (input>>word) { if (args.size()==16) { reply="Too many command arguments."; return false; } args.push_back(word); }
+    if (args.empty()) return false;
+    if (args[0]=="bot" || args[0]=="/bot" || args[0]=="fakeai") args.erase(args.begin());
+    if (args.empty() || args[0]=="help")
+    { reply="bot spawn <1..100> <class0..15> <level> <school>; point here|<map> <sub> <x> <y> <z>; party <1..8>; guild <name|off> [rank]; team <0|1>; attackpoint here|<x> <y> <z>; item <slot> <main> <sub>; skill <main> <sub> <level0based>; hunt|pvp|stand; event <name>; clear; status"; return true; }
+    Preset& preset=m_presets[gm->m_dwCharID];
+    unsigned a=0,b=0,c=0,d=0;
+    D3DXVECTOR3 point(0,0,0);
+    if (args[0]=="status" && args.size()==1)
+    { std::ostringstream s; s<<"Native bots "<<BotCount()<<"/100; party size "<<preset.partySize<<"; mode "<<preset.mode; reply=s.str(); return true; }
+    if (args[0]=="spawn" && args.size()==5 && Number(args[1],1,MAX_BOTS,a) && Number(args[2],0,GLCI_NUM_8CLASS-1,b) &&
+        Number(args[3],1,GLCONST_CHAR::wMAX_LEVEL,c) && Number(args[4],0,GLCONST_CHAR::wSCHOOLNUM-1,d))
+        return Spawn(gm,preset,a,b,c,d,reply);
+    if (args[0]=="party" && args.size()==2 && Number(args[1],1,8,a))
+    { preset.partySize=a; reply="Party size saved for the next bot spawn."; return true; }
+    if (args[0]=="team" && args.size()==2 && Number(args[1],0,1,a))
+    {
+        preset.team=a;
+        reply="CTF team saved for the next spawn; existing bots keep their assigned team."; return true;
+    }
+    if (args[0]=="reset" && args.size()==1)
+    { preset=Preset(); reply="Your next-spawn settings have been reset."; return true; }
+    if (args[0]=="guild" && (args.size()==2 || args.size()==3))
+    {
+        if (args[1]!="off" && (args[1].size()>10 || args[1].find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")!=std::string::npos))
+        { reply="Invalid guild name."; return false; }
+        if (args.size()==3 && (!GLCONST_CHAR::dwMAX_CLUBRANK || !Number(args[2],0,(std::min)(GLCONST_CHAR::dwMAX_CLUBRANK,static_cast<DWORD>(MAX_CLUBRANK))-1,a)))
+        { reply="Invalid native guild rank."; return false; }
+        preset.guild=args[1]=="off"?std::string():args[1]; preset.guildRank=args.size()==3?a:0;
+        reply="Guild saved for the next bot spawn."; return true;
+    }
+    if (args[0]=="point" && args.size()==2 && args[1]=="here")
+    { preset.map=gm->m_sMapID; preset.position=gm->GetPosition(); preset.hasPoint=true; reply="Spawn point set to your current map and position."; return true; }
+    if (args[0]=="point" && args.size()==6 && Number(args[1],0,65534,a) && Number(args[2],0,65534,b) &&
+        Coordinate(args[3],point.x) && Coordinate(args[4],point.y) && Coordinate(args[5],point.z))
+    {
+        SNATIVEID map(static_cast<WORD>(a),static_cast<WORD>(b));
+        if (!GLGaeaServer::GetInstance().GetByMapID(map)) { reply="Map is not loaded on this Field server."; return false; }
+        preset.map=map; preset.position=point; preset.hasPoint=true; reply="Spawn point saved."; return true;
+    }
+    if (args[0]=="attackpoint" && ((args.size()==2 && args[1]=="here") ||
+        (args.size()==4 && Coordinate(args[1],point.x) && Coordinate(args[2],point.y) && Coordinate(args[3],point.z))))
+    {
+        if (args.size()==2) point=gm->GetPosition();
+        unsigned moved=0;
+        for (std::map<DWORD,Actor>::const_iterator i=m_actors.begin();i!=m_actors.end();++i)
+            if (i->second.synthetic)
+            {
+                GLChar* actor=FindActor(i->first,i->second.characterID);
+                if (!actor || actor->m_sMapID!=gm->m_sMapID) continue;
+                GLMSG::SNETPC_GOTO message; message.vCurPos=actor->GetPosition(); message.vTarPos=point; message.dwActState=EM_ACT_RUN;
+                if (SUCCEEDED(actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&message))))
+                { actor->m_pAutoPilot->m_vPos=point; ++moved; }
+            }
+        std::ostringstream s; s<<moved<<" bot navigation requests accepted toward the attack point."; reply=s.str(); return moved!=0;
+    }
+    if (args[0]=="item" && args.size()==4 && Number(args[1],0,SLOT_NSIZE_S_2-1,a) && Number(args[2],0,65534,b) && Number(args[3],0,65534,c))
+    {
+        SNATIVEID id(static_cast<WORD>(b),static_cast<WORD>(c));
+        if (!GLItemMan::GetInstance().GetItem(id)) { reply="Item definition is missing."; return false; }
+        preset.equipment[a]=id; reply="Equipment saved for the next bot spawn."; return true;
+    }
+    if (args[0]=="skill" && args.size()==4 && Number(args[1],0,65534,a) && Number(args[2],0,65534,b) && Number(args[3],0,SKILL::MAX_SKILL_LEVEL-1,c))
+    {
+        SNATIVEID id(static_cast<WORD>(a),static_cast<WORD>(b)); PGLSKILL skill=GLSkillMan::GetInstance().GetData(id);
+        if (!skill || c>=skill->m_sBASIC.dwMAXLEVEL) { reply="Skill definition/level is invalid."; return false; }
+        preset.skills[id.dwID]=static_cast<WORD>(c); reply="Learned skill saved for the next bot spawn."; return true;
+    }
+    if ((args[0]=="hunt" || args[0]=="pvp" || args[0]=="stand") && args.size()==1)
+    {
+        preset.mode=args[0]=="hunt"?HUNTING:args[0]=="pvp"?EVENT_PVP:STANDING;
+        for (std::map<DWORD,Actor>::iterator i=m_actors.begin();i!=m_actors.end();++i)
+            if (i->second.synthetic) SetMode(FindActor(i->first,i->second.characterID),preset.mode);
+        reply="Bot mode updated; combat uses normal server action validation."; return true;
+    }
+    if (args[0]=="event" && args.size()==2)
+    {
+        unsigned joined=0;
+        for (std::map<DWORD,Actor>::iterator i=m_actors.begin();i!=m_actors.end();++i)
+            if (i->second.synthetic)
+            {
+                GLChar* actor=FindActor(i->first,i->second.characterID);
+                if (actor && GLServerBotEvents::Join(actor,args[1].c_str(),reply)) { SetMode(actor,EVENT_PVP); ++joined; }
+            }
+        if (!joined) { if (reply.empty()) reply="No eligible bot joined this event."; return false; }
+        std::ostringstream s; s<<joined<<" bots accepted by native event registration."; reply=s.str(); return true;
+    }
+    if (args[0]=="clear" && args.size()==1)
+    {
+        for (std::map<DWORD,Actor>::const_iterator i=m_actors.begin();i!=m_actors.end();++i)
+            if (i->second.synthetic) GLGaeaServer::GetInstance().ReserveDropOutPC(i->first);
+        reply="All server bots scheduled for native world removal."; return true;
+    }
+    reply="Invalid bot command; use bot help."; return false;
+}

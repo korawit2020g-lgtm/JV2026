@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<INTERFACE>
+  <CONTROL Local="Common" Id="LIVE_SYSTEMS_BAR"><WINDOW_POS X="234" Y="738" W="556" H="26" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_BOT"><WINDOW_POS X="240" Y="2" W="76" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_HUNT"><WINDOW_POS X="80" Y="2" W="76" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_AFK"><WINDOW_POS X="160" Y="2" W="76" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_SHOP"><WINDOW_POS X="400" Y="2" W="76" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_GM"><WINDOW_POS X="480" Y="2" W="76" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_SERVER_AI_CONSOLE"><WINDOW_POS X="220" Y="140" W="600" H="500" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_HELP"><WINDOW_POS X="15" Y="32" W="570" H="17" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_0"><WINDOW_POS X="15" Y="51" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_1"><WINDOW_POS X="159" Y="51" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_2"><WINDOW_POS X="303" Y="51" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_3"><WINDOW_POS X="447" Y="51" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_4"><WINDOW_POS X="15" Y="77" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_5"><WINDOW_POS X="159" Y="77" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_6"><WINDOW_POS X="303" Y="77" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CATEGORY_7"><WINDOW_POS X="447" Y="77" W="138" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_0"><WINDOW_POS X="15" Y="106" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_1"><WINDOW_POS X="15" Y="130" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_2"><WINDOW_POS X="15" Y="154" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_3"><WINDOW_POS X="15" Y="178" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_4"><WINDOW_POS X="15" Y="202" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_ROW_5"><WINDOW_POS X="15" Y="226" W="570" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_PREVIOUS"><WINDOW_POS X="15" Y="253" W="92" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_NEXT"><WINDOW_POS X="493" Y="253" W="92" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_PAGE"><WINDOW_POS X="111" Y="253" W="378" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_DETAILS"><WINDOW_POS X="15" Y="280" W="454" H="42" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_USE_TEMPLATE"><WINDOW_POS X="475" Y="280" W="110" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_EDIT_BACK"><WINDOW_POS X="15" Y="328" W="475" H="26" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_COMMAND"><WINDOW_POS X="21" Y="332" W="460" H="20" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_CARET"><WINDOW_POS X="0" Y="0" W="1" H="16" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_EXECUTE"><WINDOW_POS X="497" Y="330" W="88" H="22" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_AI_STATUS"><WINDOW_POS X="15" Y="365" W="570" H="122" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_ICON_0"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE><TEXTURE_POS X="68" Y="278" W="24" H="24" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_ICON_1"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE><TEXTURE_POS X="43" Y="278" W="24" H="24" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_ICON_2"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE><TEXTURE_POS X="93" Y="278" W="24" H="24" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_ICON_3"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">game_item_shop.dds</TEXTURE><TEXTURE_POS X="0" Y="0" W="35" H="35" /></CONTROL>
+  <CONTROL Local="Common" Id="LIVE_BAR_ICON_4"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE><TEXTURE_POS X="118" Y="278" W="24" H="24" /></CONTROL>
+<CONTROL Local="Common" Id="LIVE_BAR_GUILD"><WINDOW_POS X="320" Y="2" W="76" H="22" /></CONTROL>
+<CONTROL Local="Common" Id="LIVE_BAR_ICON_5"><WINDOW_POS X="2" Y="2" W="18" H="18" /><TEXTURE SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE><TEXTURE_POS X="118" Y="278" W="24" H="24" /></CONTROL>
+</INTERFACE>

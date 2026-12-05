@@ -1,0 +1,29 @@
+Build: powershell -File BuildTools\Build-LauncherConfigTool-x64.ps1
+Output: Source\_Build\x64\LauncherConfigTool\LauncherConfigTool.exe
+
+LauncherConfigTool --source-root existing-runtime --output-root staged-client
+
+Reads existing-runtime\param.ini through the real encrypted CIniLoader entirely
+in memory. Writes a NEW staged-client\rlauncher.ini in the current normal text
+encryption format (version 11), then reads it through the genuine launcher's
+rlauncher_setting::load_file implementation and checks the exact values.
+
+The resulting launcher starts GameClient.exe with the matching existing launch
+token and /use_rcc. Native Launcher code supplies the initial slash. No plaintext
+launch token file, command-line token argument, decoded INI or operator credential
+file is generated. The utility never runs Launcher, GameClient or a network/SQL
+operation. Only success/failure and the cipher version are printed.
+
+Patch downloads are disabled, news is about:blank, minimize-other-windows is off.
+Data\GUI\launcher.xml must exist in the source and must be copied byte-exact into
+the client. Launcher bitmaps/icons are embedded; optional game.ico falls back to
+the embedded icon when absent. This utility configures a packaged copy; it does
+not update the source runtime's launcher settings or change its parameter file.
+
+Output directories must exist. Existing rlauncher.ini is never overwritten.
+The source root itself is refused. A direct client._stage-GUID child is allowed
+for the coordinator's explicitly owned staging workflow; other descendants of
+the source runtime are refused. Rebuild the helper after changing engine keys.
+
+Successful native config round trip proves the encrypted settings and current
+token/RCC switch, not browser rendering, login connectivity or gameplay.

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Keep x64 build products separate from the original Win32 outputs. -->
+  <PropertyGroup Condition="'$(Platform)'=='x64'">
+    <RanSdkRoot>$(MSBuildThisFileDirectory)..\..\RanSDK\</RanSdkRoot>
+    <RanX64SdkLib>$(RanSdkRoot)_Lib\x64\$(Configuration)\</RanX64SdkLib>
+    <RanGameGuardX64Library>$(SolutionDir)_Library\x64\$(Configuration)\ggsrvlib.lib</RanGameGuardX64Library>
+    <IntDir>$(SolutionDir)_Build\x64\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(ConfigurationType)'=='StaticLibrary'">$(IntDir)</OutDir>
+    <OutDir Condition="'$(ConfigurationType)'!='StaticLibrary'">$(SolutionDir)_Bin\x64\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(SolutionDir)_Include\VS2026\;$(WindowsSDK_IncludePath);$(SolutionDir)_Build\x64\$(Configuration)\Lib_Import\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/source-charset:.949 /execution-charset:.949 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>BOOST_ALL_NO_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <TargetMachine>MachineX64</TargetMachine>
+      <!-- Fully replace the legacy dependency list, which names x86 archives.
+           GameGuard requires the vendor's matching x64 SDK when used. -->
+      <AdditionalDependencies>winmm.lib;imm32.lib;legacy_stdio_definitions.lib;DbgHelp.lib;version.lib;$(RanSdkRoot)DirectX\Lib\x64\dsound.lib;$(RanSdkRoot)DirectX\Lib\x64\dinput8.lib;$(RanSdkRoot)DirectX\Lib\x64\DxErr.lib;$(RanSdkRoot)DirectX\Lib\x64\d3dx9.lib;$(RanSdkRoot)DirectX\Lib\x64\d3d9.lib;$(RanSdkRoot)DirectX\Lib\x64\dxguid.lib;$(RanSdkRoot)ETC\lib64\fci.lib;$(RanSdkRoot)ETC\lib64\fdi.lib;$(RanX64SdkLib)BugTrap.lib;$(RanX64SdkLib)libogg_static.lib;$(RanX64SdkLib)libvorbis_static.lib;$(RanX64SdkLib)libvorbisfile_static.lib;$(RanX64SdkLib)lzolib.lib;$(RanX64SdkLib)zlibstatic.lib;$(RanX64SdkLib)luaplus.lib;$(RanX64SdkLib)libcpuid.lib;$(RanX64SdkLib)freetype.lib;$(RanX64SdkLib)cryptlib.lib;$(RanBoostX64Libraries);$(RanSdkRoot)CV\Lib\COFF\VirtualizerSDK64.lib;$(RanGameGuardX64Library)</AdditionalDependencies>
+    </Link>
+    <Midl>
+      <TargetEnvironment>X64</TargetEnvironment>
+    </Midl>
+  </ItemDefinitionGroup>
+  <PropertyGroup Condition="'$(Platform)'=='x64' and '$(Configuration)'=='Release'">
+    <RanBoostX64Libraries>$(RanX64SdkLib)libboost_filesystem-vc145-mt-s-x64-1_70.lib;$(RanX64SdkLib)libboost_chrono-vc145-mt-s-x64-1_70.lib</RanBoostX64Libraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Platform)'=='x64' and '$(Configuration)'=='Debug'">
+    <RanBoostX64Libraries>$(RanX64SdkLib)libboost_filesystem-vc145-mt-sgd-x64-1_70.lib;$(RanX64SdkLib)libboost_chrono-vc145-mt-sgd-x64-1_70.lib</RanBoostX64Libraries>
+  </PropertyGroup>
+  <Target Name="CopyRanX64Runtime" AfterTargets="Link" Condition="'$(Platform)'=='x64' and '$(ConfigurationType)'!='StaticLibrary'">
+    <ItemGroup>
+      <RanX64Runtime Include="$(RanX64SdkLib)BugTrap.dll;$(RanSdkRoot)DirectX\Bin\x64\D3DX9_43.dll;$(RanSdkRoot)DirectX\Bin\x64\D3DCompiler_43.dll;$(RanSdkRoot)CV\Lib\VirtualizerSDK64.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RanX64Runtime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

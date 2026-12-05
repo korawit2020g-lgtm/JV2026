@@ -1,0 +1,60 @@
+Build: powershell -File BuildTools\Build-RccNativeTool-x64.ps1
+Output: Source\_Build\x64\RccNativeTool\RccNativeTool.exe
+Build current Release x64 Lib_Engine first. This helper is not an app/server and
+does not connect to SQL or a network service.
+
+RccNativeTool --wrap-batch input.tsv new-report.jsonl
+UTF-8 TSV, no header, exactly 2 or 3 columns:
+  loose-source-path TAB new-staged-output-path [TAB pinned-source-SHA256]
+Output must not already exist. Every input byte is preserved as the payload of
+the current authenticated AssetKeyEnvelope family 3 (RccEntry). The native
+decoder streams it back and compares every byte and both SHA256 hashes.
+
+RccNativeTool --verify-batch verify.tsv new-report.jsonl
+UTF-8 TSV, no header, exactly 3 or 4 columns:
+  archive-path TAB exact-member-name TAB loose-source-path [TAB pinned-SHA256]
+This runs the actual engine CUnzipper::LOADFILE_RCC and UnzipToMemory. Every
+decoded member byte/hash must equal its current loose counterpart. New member
+physical size must be loose size + 128, so legacy raw ZIP members do not pass.
+
+RccNativeTool --name-batch members-utf8.txt new-report.jsonl
+One UTF-8 member name per row. Uses the REAL Windows CP_ACP with no best-fit or
+default-character substitution and requires an exact Unicode reverse conversion.
+JSONL returns member, ansiNameHex, codePage and roundTrip. The ZIP writer must use
+those exact raw ANSI name bytes, with UTF-8 flag bit 11 OFF. The actual verified
+machine uses ACP 874; both required Thai filenames were tested through the real
+reader. Unrepresentable names fail instead of being silently renamed or replaced.
+
+Both modes stop at the FIRST failure with exit 1; usage errors return 2. Exit 0
+requires all rows to pass. JSONL contains paths, status, byte count,
+rawSourceSHA256 and packedDecodedSHA256; no asset contents or encryption keys.
+Input manifest must not contain blank rows or embedded tab/newline paths. The
+optional pinned hash must be supplied when checking an immutable coordinator
+inventory. A failed stage can remain for diagnosis; never promote it on failure.
+
+Current runtime compatibility rules:
+  - Each archive is an ordinary single-volume ZIP (STORED is efficient because
+    authenticated ciphertext does not compress), with no ZIP password/flag bit 0.
+  - Member bytes are family-3 ciphertext over the EXACT current loose bytes.
+    Never reproduce the obsolete affine layer found in the old archives.
+  - Member names and archive paths must losslessly round trip in CP_ACP. Names
+    are relative, backslash separated, <260 ANSI bytes, without a Data/root prefix,
+    traversal, drive letters or directory entries. Duplicate/case-colliding
+    names are rejected. Text loaders commonly request a basename only.
+  - Existing engine indexing uses 32bit ZIP positions: each archive must be
+    <4GiB and contain <65535 files. Every loose member is capped at 256MiB here.
+    Malformed/oversized ZIP metadata is rejected before the runtime allocates it.
+  - CUnzipper's static path index is populated during startup. Restart the game
+    after changing RCC files. Archive replacement while a client is using the
+    old index is not supported.
+
+The coordinator owns directory selection, file exclusion, deterministic member
+mapping, pinned inventory, ZIP generation, all-entry coverage and final atomic
+promotion. This helper never deletes or changes the loose source files.
+
+Supported source routes are GLogic/Quest/Level/NpcTalk, animation CFG metadata,
+effect metadata, SkinObject metadata, map MMP text and GLogicServer metadata.
+World WLDs, animation BINs, MXF/MTF geometry/textures and GUI still have direct
+filesystem readers. Keep those loose. Enabling use_rcc is a client launch switch;
+the supported metadata readers do not fall back to loose files for missing ZIP
+members. Byte equivalence proves the packer, not gameplay validity of old data.

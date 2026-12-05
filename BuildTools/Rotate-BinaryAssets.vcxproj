@@ -1,0 +1,11 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<ItemGroup Label="ProjectConfigurations"><ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration></ItemGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+<PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion><UseOfMfc>Static</UseOfMfc><CharacterSet>MultiByte</CharacterSet></PropertyGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+<Import Project="D:\Juver2010\Source\_Props\vs2026_x64.props" />
+<PropertyGroup><TargetName>RotateBinaryAssets</TargetName><OutDir>D:\Juver2010\Source\_Build\x64\KeyRotation\Binary\</OutDir><IntDir>D:\Juver2010\Source\_Build\x64\KeyRotation\Binary\obj\</IntDir></PropertyGroup>
+<ItemDefinitionGroup><ClCompile><PrecompiledHeader>NotUsing</PrecompiledHeader><AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);D:\Juver2010\Source\Lib_Engine;D:\Juver2010\Source\_Include;D:\Juver2010\Source\..\RanSDK\BugTrap;D:\Juver2010\Source\..\RanSDK\Boost;D:\Juver2010\Source\..\RanSDK\DirectX\Packages\Microsoft.DXSDK.D3DX.9.29.952.8\build\native\include;D:\Juver2010\Source\..\RanSDK\DirectX\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories><PreprocessorDefinitions>WIN32;NDEBUG;KR_PARAM;BUILD_BASE;_MBCS;%(PreprocessorDefinitions)</PreprocessorDefinitions><RuntimeLibrary>MultiThreaded</RuntimeLibrary><ExceptionHandling>Sync</ExceptionHandling><FunctionLevelLinking>true</FunctionLevelLinking></ClCompile><Link><AdditionalDependencies>D:\Juver2010\Source\_Build\x64\Release\Lib_Engine\Lib_Engine.lib;D:\Juver2010\Source\_Build\x64\Release\Lib_Helper\Lib_Helper.lib;%(AdditionalDependencies)</AdditionalDependencies><SubSystem>Console</SubSystem></Link></ItemDefinitionGroup>
+<ItemGroup><ClCompile Include="D:\Juver2010\Source\BuildTools\Rotate-BinaryAssets.cpp"/><ClCompile Include="D:\Juver2010\Source\Lib_Engine\DxCommon\MemoryXFile.cpp"/><ClCompile Include="D:\Juver2010\Source\Lib_Engine\DxCommon\MemoryTexture.cpp"/></ItemGroup>
+<Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

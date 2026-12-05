@@ -1,0 +1,78 @@
+Live Itemshop first playable setup
+
+The build does not create databases, install procedures, start SQL or launch any
+game/server. Review and run Install-LiveShop.sql manually before enabling the shop.
+The Shop DSN in ServerSetting must select the shop catalog containing these procs.
+User, Game and Shop catalogs must be on the SAME SQL Server instance. Cross-server
+linked databases are not supported for purchases.
+
+SQL Server 2005 (9.x) or later is supported. The installer uses datetime,
+GETUTCDATE, guarded CONVERT and RAISERROR/TRY-CATCH; no 2012-only syntax.
+Use sqlcmd -b or the provided PowerShell wrapper so a migration error stops
+subsequent batches. Do not continue manually after an error.
+
+The existing private setup uses these names (check ServerSetting before use):
+  Juver2026X64_RanUser / Juver2026X64_RanGame / Juver2026X64_RanShop
+SQLCMD example, Windows authentication, operator initiated only:
+  sqlcmd -S .\SQLEXPRESS -E -b -i Install-LiveShop.sql -v UserDatabase="Juver2026X64_RanUser" GameDatabase="Juver2026X64_RanGame" ShopDatabase="Juver2026X64_RanShop"
+For another machine, supply ITS instance/catalog names explicitly. No passwords
+are embedded in this migration. Do not run the example against the wrong server.
+
+The runtime login needs EXECUTE on dbo.LiveShop_Catalog, LiveShop_Quote,
+LiveShop_Commit and LiveShop_AwardOnline, plus access to their referenced tables
+and the two configured local catalog synonyms. Existing server login permissions
+may already provide this. Review the login's permissions; do not grant public or
+unrelated accounts access to the award/commit procedures. This migration does not
+turn on cross-database ownership chaining or grant a broad server role.
+
+Catalog prerequisites:
+  dbo.GameItemShop and dbo.ShopPurchase (genuine existing shop schema)
+  dbo.ShopItemMap with ProductNum -> ItemMain/ItemSub matching GameItemShop exactly
+  ShopType=1: Topup Points, UserInfo.UserPoint
+  ShopType=2: Online Points, UserInfo.UserPoint2
+  Nonnegative integer prices/stock; at most 1000 catalog rows in this prototype.
+Bad product mappings are not offered and cannot be bought. Install the original
+GameItemShop schema first if this catalog does not yet contain it. No products,
+prices, balances or test accounts are fabricated by this migration.
+
+UserPoint2 keeps its existing balance. The new trusted Agent timer awards it
+1 point per 60 eligible play seconds by default, including authenticated Offline
+Hunt/AFK characters. Fake AI is excluded. ConfigureOnlineAwards(seconds,points) accepts 30..3600 seconds and
+1..100 points. This does not rewrite old vote/website balances or rotate account
+passwords. Legacy internal Vote naming is retained only for compatibility.
+
+Enable the existing bGameItemShop runtime parameter on the matching client/server.
+The shared authenticated GUI config must include uiitemshop_live.xml controls;
+uilivesystems.xml adds the bottom toolbar and GM console. Root integration merges
+these controls into the encrypted runtime GUI config. Keep client/server EXEs
+from the SAME build; LiveShop protocol version is 1.
+
+Purchase behavior:
+  - Cart is at most 10 total product units, with up to 10 distinct lines.
+  - Item button adds to cart; click a cart line to remove it.
+  - Buy self may mix Topup and Online items.
+  - Gift requires a currently online character on another account. All gift
+    lines must be Topup Points items. Retained offline/fake characters do not count.
+  - Check price/recipient fetches a 120-second server quote. It displays the
+    canonical character name and both exact costs. Confirm is a separate click.
+  - Price, stock, item mapping, wallet, recipient identity and online status are
+    checked again. Wallet debit, stock decrement, ShopPurchase delivery and the
+    persisted order receipt commit in ONE local SQL transaction.
+  - Delivery goes to the actual recipient ACCOUNT's existing charged-item bank.
+    The success receipt displays the actual canonical character name. Open the
+    charged-item bank to claim; this is not a direct inventory insertion.
+  - If the reply is uncertain, Retry confirmation resends the SAME order GUID.
+    The persisted committed receipt is returned without charging/delivering again.
+    The cart is locked until that same order resolves. Do not manufacture a new
+    purchase to retry an uncertain result. A completed receipt can be replayed
+    even if its recipient has since disconnected.
+
+Validation performed without SQL/game launch:
+  Native compilation of actual feature/UI code; captured-transport native client
+  state/cart/protocol fixture; offline SQL ScriptDom TSql90Parser (SQL Server 2005) syntax parsing.
+Still required on an operator test database/server:
+  concurrent last-stock purchases; concurrent shared-wallet spenders; insufficient
+  funds; changed prices/mappings; gift recipient logout/rename; server restart and
+  repeated commit GUID; failed delivery INSERT rollback; both normal charged-bank
+  retrieval and online-award accrual/exclusion. No live transaction or combat test
+  is claimed by the CPU fixture. Keep schema and order receipts backed up.

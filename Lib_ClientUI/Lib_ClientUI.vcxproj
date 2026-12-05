@@ -1,0 +1,2736 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="CHY_Debug_EP7|Win32">
+      <Configuration>CHY_Debug_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="CH_Debug_EP7|Win32">
+      <Configuration>CH_Debug_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="CH_Debug_EP9|Win32">
+      <Configuration>CH_Debug_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="CHY_Release_EP7|Win32">
+      <Configuration>CHY_Release_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="CH_Release_EP7|Win32">
+      <Configuration>CH_Release_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="CH_Release_EP9|Win32">
+      <Configuration>CH_Release_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Debug_EP4|Win32">
+      <Configuration>X_Debug_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Debug_EP6|Win32">
+      <Configuration>X_Debug_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Debug_EP7|Win32">
+      <Configuration>X_Debug_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Debug_EP9|Win32">
+      <Configuration>X_Debug_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_EP4|Win32">
+      <Configuration>Debug_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_EP9|Win32">
+      <Configuration>Debug_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Release_EP4|Win32">
+      <Configuration>X_Release_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Release_EP6|Win32">
+      <Configuration>X_Release_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Release_EP7|Win32">
+      <Configuration>X_Release_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="X_Release_EP9|Win32">
+      <Configuration>X_Release_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_EP4|Win32">
+      <Configuration>Release_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_EP9|Win32">
+      <Configuration>Release_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_EP6|Win32">
+      <Configuration>Debug_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug_EP7|Win32">
+      <Configuration>Debug_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration><ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_EP6|Win32">
+      <Configuration>Release_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_EP7|Win32">
+      <Configuration>Release_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration><ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Debug_EP4|Win32">
+      <Configuration>Z_Debug_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Debug_EP6|Win32">
+      <Configuration>Z_Debug_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Debug_EP7|Win32">
+      <Configuration>Z_Debug_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Debug_EP9|Win32">
+      <Configuration>Z_Debug_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Release_EP4|Win32">
+      <Configuration>Z_Release_EP4</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Release_EP6|Win32">
+      <Configuration>Z_Release_EP6</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Release_EP7|Win32">
+      <Configuration>Z_Release_EP7</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Z_Release_EP9|Win32">
+      <Configuration>Z_Release_EP9</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{07CE590D-8516-4147-87D1-8E1CCD79E73E}</ProjectGuid>
+    <RootNamespace>Lib_ClientUI</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup><PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  <PlatformToolset>v145</PlatformToolset><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup><PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  <PlatformToolset>v145</PlatformToolset><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup><ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_release.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup><ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC71.props" />
+    <Import Project="..\_Props\common_debug.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.40219.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir><OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir><IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir><OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir><IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'">$(SolutionDir)_Build\$(Configuration)\$(ProjectName)\</IntDir>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</CodeAnalysisRuleSet><CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" /><CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" /><CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">AllRules.ruleset</CodeAnalysisRuleSet><CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" /><CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" /><CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_BASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup><ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_BASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_BASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup><ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_BASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP7;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_CH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_CHY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP9;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_CH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP6;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP6;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP6;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP4;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP4;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;KR_PARAM;BUILD_EP4;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP7;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_CH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_CHY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP7;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP9;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_CH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP9;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP6;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP6;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP6;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP4;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP4;BUILD_X;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <OmitFramePointers>true</OmitFramePointers>
+      <EnableFiberSafeOptimizations>true</EnableFiberSafeOptimizations>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;KR_PARAM;BUILD_EP4;BUILD_Z;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AdditionalIncludeDirectories>.\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0412</Culture>
+    </ResourceCompile>
+    <Lib>
+      <AdditionalOptions>/ignore:4221 %(AdditionalOptions)</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Lib_Import\Lib_Import.vcxproj">
+      <Project>{794b5833-3d4e-425f-b2ee-1e29274a6fd4}</Project>
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BossDetailsWindow.cpp" />
+    <ClCompile Include="BossListSlot.cpp" />
+    <ClCompile Include="BossViewerButton.cpp" />
+    <ClCompile Include="Interface\Announcement.cpp" />
+    <ClCompile Include="Interface\AutoPilotWindow.cpp" />
+    <ClCompile Include="Interface\AutoPotionWindow.cpp" />
+    <ClCompile Include="Interface\BasicAnimationBox.cpp" />
+    <ClCompile Include="Interface\BasicButton.cpp" />
+    <ClCompile Include="Interface\BasicCarrat.cpp" />
+    <ClCompile Include="Interface\BasicComboBox.cpp" />
+    <ClCompile Include="Interface\BasicComboBoxRollOver.cpp" />
+    <ClCompile Include="Interface\BasicLineBox.cpp" />
+    <ClCompile Include="Interface\BasicLineBoxEx.cpp" />
+    <ClCompile Include="Interface\BasicLineBoxButton.cpp" />
+    <ClCompile Include="Interface\BasicLineBoxSmart.cpp" />
+    <ClCompile Include="Interface\BasicProgressBar.cpp" />
+    <ClCompile Include="Interface\BasicQuickSkillSlot2.cpp" />
+    <ClCompile Include="Interface\BasicQuickSkillSlot2Ex.cpp" />
+    <ClCompile Include="Interface\BasicRebornDisplay.cpp" />
+    <ClCompile Include="Interface\BasicScrollBar.cpp" />
+    <ClCompile Include="Interface\BasicScrollBarEx.cpp" />
+    <ClCompile Include="Interface\BasicScrollThumbFrame.cpp" />
+    <ClCompile Include="Interface\BasicScrollThumbFrameUpdate.cpp" />
+    <ClCompile Include="Interface\BasicScrollThumb.cpp" />
+    <ClCompile Include="Interface\BasicSkillTrayEx.cpp" />
+    <ClCompile Include="Interface\BasicTreeEx.cpp" />
+    <ClCompile Include="Interface\BasicTextBox.cpp" />
+    <ClCompile Include="Interface\BasicTextBoxEtc.cpp" />
+    <ClCompile Include="Interface\BasicTextBoxSimple.cpp" />
+    <ClCompile Include="Interface\BasicTextBoxEx.cpp" />
+    <ClCompile Include="Interface\BasicTextButton.cpp" />
+    <ClCompile Include="Interface\BasicTextButtonEx.cpp" />
+    <ClCompile Include="Interface\BasicTextButtonImage.cpp" />
+    <ClCompile Include="Interface\BasicVarTextBox.cpp" />
+    <ClCompile Include="Interface\BasicTree.cpp" />
+    <ClCompile Include="Interface\BasicTreeNode.cpp" />
+    <ClCompile Include="Interface\BasicVarTextBoxEx.cpp" />
+    <ClCompile Include="Interface\BasicVarTextBoxExIcon.cpp" />
+    <ClCompile Include="Interface\BasicVarTextBoxExItemLink.cpp" />
+    <ClCompile Include="Interface\BattlePassList.cpp" />
+    <ClCompile Include="Interface\BattlePassListSlot.cpp" />
+    <ClCompile Include="Interface\BattlePassPage.cpp" />
+    <ClCompile Include="Interface\BattlePassReward.cpp" />
+    <ClCompile Include="Interface\BattlePassRewardSlot.cpp" />
+    <ClCompile Include="Interface\BattleRankingDisplay.cpp" />
+    <ClCompile Include="Interface\CaptchaWindow.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexItemList.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexItemListSlot.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexItemWindow.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexPage.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexPageMain.cpp" />
+    <ClCompile Include="Interface\CodexWindow\CodexPageMainSlot.cpp" />
+    <ClCompile Include="Interface\CodexWindow\StudentCodexWindow.cpp" />
+    <ClCompile Include="Interface\DailyLoginCalendar.cpp" />
+    <ClCompile Include="Interface\DailyLoginList.cpp" />
+    <ClCompile Include="Interface\DailyLoginListSlot.cpp" />
+    <ClCompile Include="Interface\DailyLoginPage.cpp" />
+    <ClCompile Include="Interface\EP7ExchangeItemInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7ExchangeItemInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ExchangeItemInventoryPage.cpp" />
+    <ClCompile Include="Interface\ExchangeItemInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ExchangeItemWindow.cpp" />
+    <ClCompile Include="Interface\ChaosMachineInventoryPage.cpp" />
+    <ClCompile Include="Interface\ChaosMachineInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ChaosMachineWindow.cpp" />
+    <ClCompile Include="Interface\CharacterRebornAWindow.cpp" />
+    <ClCompile Include="Interface\CharViewOptionEP6.cpp" />
+    <ClCompile Include="Interface\CharViewOptionEP9.cpp" />
+    <ClCompile Include="Interface\CurrencyShopSlot.cpp" />
+    <ClCompile Include="Interface\CurrencyShopWindow.cpp" />
+    <ClCompile Include="Interface\EP7ChaosMachineInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7ChaosMachineInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7GarbageInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7GarbageInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7InventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7InventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7ItemMixInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7ItemMixInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7ItemRandomOptionRebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7ItemRandomOptionRebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7ItemTransferInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7ItemTransferInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7RebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7RebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\EP7TradeInventoryPage.cpp" />
+    <ClCompile Include="Interface\EP7TradeInventoryWindow.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaButton.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaPage.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaPageRewardSlot.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaPreviewWindow.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaPreviewWindowRender.cpp" />
+    <ClCompile Include="Interface\GachaSystem\GachaWindow.cpp" />
+    <ClCompile Include="Interface\GameItemShopPagePreview.cpp" />
+    <ClCompile Include="Interface\GameItemShopPageRender.cpp" />
+    <ClCompile Include="Interface\GameTextControl.cpp" />
+    <ClCompile Include="Interface\GlobalRankingWindow\GlobalRankingPage.cpp" />
+    <ClCompile Include="Interface\GlobalRankingWindow\GlobalRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\GlobalRankingWindow\GlobalRankingWindow.cpp" />
+    <ClCompile Include="Interface\InfoWindow.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\ForgotPassChangePage.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\ForgotPassPage.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\GameTimeConvertUI.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\SelectCharacterChangeMail.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\SelectCharacterChangePass.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\SelectCharacterChangePin.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\SelectCharacterResetPin.cpp" />
+    <ClCompile Include="Interface\IngameUserPanel\SelectCharacterTopUp.cpp" />
+    <ClCompile Include="Interface\InnerInterfaceInfoDisplay.cpp" />
+    <ClCompile Include="Interface\InnerInterfaceQuestNpcTalk.cpp" />
+    <ClCompile Include="Interface\ItemBoxSpecificSelectionWindow.cpp" />
+    <ClCompile Include="Interface\ItemRandomOptionRebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\ItemRandomOptionRebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ItemRandomOptionRebuildWindow.cpp" />
+    <ClCompile Include="Interface\ItemShop\ItemShopButton.cpp" />
+    <ClCompile Include="Interface\ItemShop\ItemShopItemSlot.cpp" />
+    <ClCompile Include="Interface\ItemShop\ItemShopWindow.cpp" />
+    <ClCompile Include="Interface\LargeMapWindowMark.cpp" />
+    <ClCompile Include="Interface\LoginDeviceCheckVerifyPage.cpp" />
+    <ClCompile Include="Interface\MaxRvPreviewPage.cpp" />
+    <ClCompile Include="Interface\MaxRvPreviewPageSlot.cpp" />
+    <ClCompile Include="Interface\MaxRvPreviewWindow.cpp" />
+    <ClCompile Include="Interface\MMRWindow\MMRPage.cpp" />
+    <ClCompile Include="Interface\MMRWindow\MMRWindow.cpp" />
+    <ClCompile Include="Interface\MMRWindow\MMRWindowButton.cpp" />
+    <ClCompile Include="Interface\ModernChaosMachineInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernChaosMachineInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernExchangeItemInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernExchangeItemInventoryWindow.cpp" />
+    <ClCompile Include="Interface\MultiMapMoveDisplay.cpp" />
+    <ClCompile Include="Interface\NPCContributionShopItemSlot.cpp" />
+    <ClCompile Include="Interface\NPCContributionShopWindow.cpp" />
+    <ClCompile Include="Interface\PandoraBox\PandoraBoxButton.cpp" />
+    <ClCompile Include="Interface\PandoraBox\PandoraBoxItemSlot.cpp" />
+    <ClCompile Include="Interface\PandoraBox\PandoraBoxResultsItemSlot.cpp" />
+    <ClCompile Include="Interface\PandoraBox\PandoraBoxWindow.cpp" />
+    <ClCompile Include="Interface\PKMarkDisplay.cpp" />
+    <ClCompile Include="Interface\PKMarkSlot.cpp" />
+    <ClCompile Include="Interface\PKStreakKillNotice.cpp" />
+    <ClCompile Include="Interface\PKStreakShutdownNotice.cpp" />
+    <ClCompile Include="Interface\PlatinumBuff\PlatinumBuffBonus.cpp" />
+    <ClCompile Include="Interface\PlatinumBuff\PlatinumBuffWindow.cpp" />
+    <ClCompile Include="Interface\PlayStatsPage.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchBattleNotice.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchDoublePointDisplay.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchDoublePointImage.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchRankings.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchRewardInfo.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchScore.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchTopRankings.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchTopRankingsSlot.cpp" />
+    <ClCompile Include="Interface\PVPNextBattleAndWinner.cpp" />
+    <ClCompile Include="Interface\PVPPartyBattleGroundsPage.cpp" />
+    <ClCompile Include="Interface\PVPPartyBattleGroundsPageBattle.cpp" />
+    <ClCompile Include="Interface\PVPPBGRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPPBGRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPPBGRankings.cpp" />
+    <ClCompile Include="Interface\PVPPBGRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPPBGScore.cpp" />
+    <ClCompile Include="Interface\PVPPBGTopRankings.cpp" />
+    <ClCompile Include="Interface\PVPPBGTopRankingsSlot.cpp" />
+    <ClCompile Include="Interface\PVPWoePage.cpp" />
+    <ClCompile Include="Interface\PVPWoePageBattle.cpp" />
+    <ClCompile Include="Interface\PVPWoePageHistory.cpp" />
+    <ClCompile Include="Interface\PVPWoeRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPWoeTowerCapture.cpp" />
+    <ClCompile Include="Interface\PVPWoeTowerProgress.cpp" />
+    <ClCompile Include="Interface\SwapImage.cpp" />
+    <ClCompile Include="Interface\TGRankingDisplay.cpp" />
+    <ClCompile Include="Interface\TGRankingDisplaySlot.cpp" />
+    <ClCompile Include="Interface\UserAccountPage.cpp" />
+    <ClCompile Include="Interface\MapWindowMark.cpp" />
+    <ClCompile Include="Interface\ModalWindow.cpp" />
+    <ClCompile Include="Interface\ModernCharacterEquip.cpp" />
+    <ClCompile Include="Interface\ModernCharacterEquipEx.cpp" />
+    <ClCompile Include="Interface\ModernCharacterEquipRender.cpp" />
+    <ClCompile Include="Interface\ModernCharacterStat.cpp" />
+    <ClCompile Include="Interface\ModernCharacterStat2.cpp" />
+    <ClCompile Include="Interface\ModernCharacterStatMark.cpp" />
+    <ClCompile Include="Interface\ModernCharacterStatOver.cpp" />
+    <ClCompile Include="Interface\ModernCharacterWindow.cpp" />
+    <ClCompile Include="Interface\ModernDialogueWindow.cpp" />
+    <ClCompile Include="Interface\ModernFriendWindow.cpp" />
+    <ClCompile Include="Interface\ModernFriendWindowBlockPage.cpp" />
+    <ClCompile Include="Interface\ModernFriendWindowNormalPage.cpp" />
+    <ClCompile Include="Interface\ModernGarbageInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernGarbageInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernInventoryWindowInven.cpp" />
+    <ClCompile Include="Interface\ModernItemMixInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernItemMixInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernItemRandomOptionRebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernItemRandomOptionRebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernItemTransferInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernItemTransferInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernMarketPage.cpp" />
+    <ClCompile Include="Interface\ModernMarketPageItemSlot.cpp" />
+    <ClCompile Include="Interface\ModernMarketWindow.cpp" />
+    <ClCompile Include="Interface\ModernMiniPartyExpeditionPage.cpp" />
+    <ClCompile Include="Interface\ModernMiniPartySlot.cpp" />
+    <ClCompile Include="Interface\ModernMiniPartyWindow.cpp" />
+    <ClCompile Include="Interface\ModernPartySlot.cpp" />
+    <ClCompile Include="Interface\ModernPartySlotText.cpp" />
+    <ClCompile Include="Interface\ModernPartyState.cpp" />
+    <ClCompile Include="Interface\ModernPartyStateClassIcon.cpp" />
+    <ClCompile Include="Interface\ModernPartyStateInfo.cpp" />
+    <ClCompile Include="Interface\ModernPartyStateSkillEffect.cpp" />
+    <ClCompile Include="Interface\ModernPartyStateSlot.cpp" />
+    <ClCompile Include="Interface\ModernPartyWindow.cpp" />
+    <ClCompile Include="Interface\ModernPartyWindowPageParty.cpp" />
+    <ClCompile Include="Interface\ModernRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\ModernRebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernRebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ModernSkillPage.cpp" />
+    <ClCompile Include="Interface\ModernSkillSlot.cpp" />
+    <ClCompile Include="Interface\ModernSkillWindow.cpp" />
+    <ClCompile Include="Interface\ModernTradeInventoryPage.cpp" />
+    <ClCompile Include="Interface\ModernTradeInventoryWindow.cpp" />
+    <ClCompile Include="Interface\PartyFinderIcon.cpp" />
+    <ClCompile Include="Interface\PartyFinderQuestion.cpp" />
+    <ClCompile Include="Interface\PartyFinderSlot.cpp" />
+    <ClCompile Include="Interface\PartyFinderWindow.cpp" />
+    <ClCompile Include="Interface\PersonalLockImage.cpp" />
+    <ClCompile Include="Interface\PersonalLockInfo.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinChange.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinCreate.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinInput.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinRecover.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinRecoverResult.cpp" />
+    <ClCompile Include="Interface\PersonalLockPinReset.cpp" />
+    <ClCompile Include="Interface\PKComboDisplay.cpp" />
+    <ClCompile Include="Interface\PKComboImageType.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagRewardInfo.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchPage.cpp" />
+    <ClCompile Include="Interface\PVPClubDeathMatchPageBattle.cpp" />
+    <ClCompile Include="Interface\PVPClubWarRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPClubWarRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPClubWarRankingWindow.cpp" />
+    <ClCompile Include="Interface\PVPCompetitionButton.cpp" />
+    <ClCompile Include="Interface\PVPCompetitionNotice.cpp" />
+    <ClCompile Include="Interface\PVPCompetitionNotify.cpp" />
+    <ClCompile Include="Interface\PVPCompetitionWindow.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsRewardInfo.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyRewardInfo.cpp" />
+    <ClCompile Include="Interface\SkillTrayTabEx.cpp" />
+    <ClCompile Include="Interface\SkillTrayTabExMini.cpp" />
+    <ClCompile Include="Interface\SkillTrayTabMini.cpp" />
+    <ClCompile Include="Interface\UIEditBoxMan.cpp" />
+    <ClCompile Include="Interface\UIEditBox.cpp" />
+    <ClCompile Include="Interface\UIItemInfoLoaderEx.cpp" />
+    <ClCompile Include="Interface\UIMultiEditBox.cpp" />
+    <ClCompile Include="Interface\UIModal.cpp" />
+    <ClCompile Include="Interface\UIOuterWindow.cpp" />
+    <ClCompile Include="Interface\UISKillInfoLoaderEx.cpp" />
+    <ClCompile Include="Interface\UITextControl.cpp" />
+    <ClCompile Include="Interface\UIWindow.cpp" />
+    <ClCompile Include="Interface\UIWindowTitle.cpp" />
+    <ClCompile Include="Interface\UIWindowBody.cpp" />
+    <ClCompile Include="Interface\UIWindowEx.cpp" />
+    <ClCompile Include="Interface\BasicMiniBarGauge.cpp" />
+    <ClCompile Include="Interface\MultiModeButton.cpp" />
+    <ClCompile Include="Interface\MultiModeButtonImage.cpp" />
+    <ClCompile Include="Interface\BasicVarTextBoxItemLink.cpp" />
+    <ClCompile Include="Interface\HelpDataMan.cpp" />
+    <ClCompile Include="Interface\LoadingMapThread.cpp" />
+    <ClCompile Include="Interface\LoadingThread.cpp" />
+    <ClCompile Include="Interface\OuterInterface.cpp" />
+    <ClCompile Include="Interface\OuterInterfaceModalMsg.cpp" />
+    <ClCompile Include="Interface\OuterInterfaceMsg.cpp" />
+    <ClCompile Include="Interface\OuterInterfaceSimple.cpp" />
+    <ClCompile Include="Interface\CharacterCreateInfo.cpp" />
+    <ClCompile Include="Interface\CharacterCreateInfoClass.cpp" />
+    <ClCompile Include="Interface\CharacterCreateInfoSchool.cpp" />
+    <ClCompile Include="Interface\CharacterCreateInfoSex.cpp" />
+    <ClCompile Include="Interface\CharacterCreatePage.cpp" />
+    <ClCompile Include="Interface\CharacterCreatePageSet.cpp" />
+    <ClCompile Include="Interface\CharacterCreatePageStyle.cpp" />
+    <ClCompile Include="Interface\CharacterCreateRotate.cpp" />
+    <ClCompile Include="Interface\LoginPage.cpp" />
+    <ClCompile Include="Interface\MessageWindow.cpp" />
+    <ClCompile Include="Interface\PassKeyboard.cpp" />
+    <ClCompile Include="Interface\SecPassCheckPage.cpp" />
+    <ClCompile Include="Interface\SecPassSetPage.cpp" />
+    <ClCompile Include="Interface\SelectCharacterPage.cpp" />
+    <ClCompile Include="Interface\SelectCharacterInfoPage.cpp" />
+    <ClCompile Include="Interface\SelectCharacterButton.cpp" />
+    <ClCompile Include="Interface\SelectCharacterList.cpp" />
+    <ClCompile Include="Interface\SelectCharacterListItem.cpp" />
+    <ClCompile Include="Interface\SelectChinaAreaPage.cpp" />
+    <ClCompile Include="Interface\SelectServerPage.cpp" />
+    <ClCompile Include="Interface\SelectServerPageTw.cpp" />
+    <ClCompile Include="Interface\SelectServerChannel.cpp" />
+    <ClCompile Include="Interface\Util\CheckBox.cpp" />
+    <ClCompile Include="Interface\VoidmainNews.cpp" />
+    <ClCompile Include="Interface\WaitDialogue.cpp" />
+    <ClCompile Include="Interface\LobbyTitle.cpp" />
+    <ClCompile Include="Interface\RegisterPage.cpp" />
+    <ClCompile Include="Interface\InnerInterface.cpp" />
+    <ClCompile Include="Interface\InnerInterfaceModalMsg.cpp" />
+    <ClCompile Include="Interface\InnerInterfaceMsg.cpp" />
+    <ClCompile Include="Interface\InnerInterfaceSimple.cpp" />
+    <ClCompile Include="Interface\AcademyConftDisplay.cpp" />
+    <ClCompile Include="Interface\BlockProgramAlarm.cpp" />
+    <ClCompile Include="Interface\BonusTimeDisplay.cpp" />
+    <ClCompile Include="Interface\BonusTimeType.cpp" />
+    <ClCompile Include="Interface\BonusTimeGauge.cpp" />
+    <ClCompile Include="Interface\ClubMake.cpp" />
+    <ClCompile Include="Interface\ConftConfirm.cpp" />
+    <ClCompile Include="Interface\ConftDisplayMan.cpp" />
+    <ClCompile Include="Interface\CountMsg.cpp" />
+    <ClCompile Include="Interface\DamageDisplay.cpp" />
+    <ClCompile Include="Interface\DamageDisplayMan.cpp" />
+    <ClCompile Include="Interface\HeadChatDisplay.cpp" />
+    <ClCompile Include="Interface\HeadChatDisplayMan.cpp" />
+    <ClCompile Include="Interface\ItemImage.cpp" />
+    <ClCompile Include="Interface\ItemMove.cpp" />
+    <ClCompile Include="Interface\ItemShopIcon.cpp" />
+    <ClCompile Include="Interface\ItemShopIconMan.cpp" />
+    <ClCompile Include="Interface\ItemSlot.cpp" />
+    <ClCompile Include="Interface\ItemSlotEx.cpp" />
+    <ClCompile Include="Interface\ItemSlotPrivateMarket.cpp" />
+    <ClCompile Include="Interface\MapMoveDisplay.cpp" />
+    <ClCompile Include="Interface\MapRequireCheck.cpp" />
+    <ClCompile Include="Interface\NameDisplay.cpp" />
+    <ClCompile Include="Interface\NameDisplayMan.cpp" />
+    <ClCompile Include="Interface\PartyModalWindow.cpp" />
+    <ClCompile Include="Interface\PartyModalWindowMsg.cpp" />
+    <ClCompile Include="Interface\PtoPWindow.cpp" />
+    <ClCompile Include="Interface\QuestHelper.cpp" />
+    <ClCompile Include="Interface\QuestionItemDisplay.cpp" />
+    <ClCompile Include="Interface\QuestionItemType.cpp" />
+    <ClCompile Include="Interface\SimpleHP.cpp" />
+    <ClCompile Include="Interface\SkillFunc.cpp" />
+    <ClCompile Include="Interface\SkillImage.cpp" />
+    <ClCompile Include="Interface\SkillImage33.cpp" />
+    <ClCompile Include="Interface\SkillSlot.cpp" />
+    <ClCompile Include="Interface\SkillWindowToTray.cpp" />
+    <ClCompile Include="Interface\SystemMessageWindow.cpp" />
+    <ClCompile Include="Interface\TargetInfoDisplay.cpp" />
+    <ClCompile Include="Interface\ThaiCCafeMark.cpp" />
+    <ClCompile Include="Interface\UIItemInfoLoader.cpp" />
+    <ClCompile Include="Interface\UISkillInfoLoader.cpp" />
+    <ClCompile Include="Interface\VNGainSysGauge.cpp" />
+    <ClCompile Include="Interface\VNGainSysInventory.cpp" />
+    <ClCompile Include="Interface\VNGainSysPage.cpp" />
+    <ClCompile Include="Interface\WaitServerDialogue.cpp" />
+    <ClCompile Include="Interface\WarningMsg.cpp" />
+    <ClCompile Include="Interface\BasicEscMenu.cpp" />
+    <ClCompile Include="Interface\BasicChat.cpp" />
+    <ClCompile Include="Interface\BasicChatLeftBar.cpp" />
+    <ClCompile Include="Interface\BasicChatRightBody.cpp" />
+    <ClCompile Include="Interface\BasicChatRightBodyEx.cpp" />
+    <ClCompile Include="Interface\ChatShowFlag.cpp" />
+    <ClCompile Include="Interface\SystemMessageDisplay.cpp" />
+    <ClCompile Include="Interface\BasicGameMenu.cpp" />
+    <ClCompile Include="Interface\EscMenuOpen.cpp" />
+    <ClCompile Include="Interface\QBoxButton.cpp" />
+    <ClCompile Include="Interface\QBoxButtonIcon.cpp" />
+    <ClCompile Include="Interface\QuestAlarm.cpp" />
+    <ClCompile Include="Interface\PetStatus.cpp" />
+    <ClCompile Include="Interface\VehicleStatus.cpp" />
+    <ClCompile Include="Interface\VehicleBoosterDisplay.cpp" />
+    <ClCompile Include="Interface\ProductButton.cpp" />
+    <ClCompile Include="Interface\StudentRecordButton.cpp" />
+    <ClCompile Include="Interface\SimpleMessageMan.cpp" />
+    <ClCompile Include="Interface\GameStats.cpp" />
+    <ClCompile Include="Interface\UILeftTopGroup.cpp" />
+    <ClCompile Include="Interface\AdminMessageDisplay.cpp" />
+    <ClCompile Include="Interface\BasicInfoView.cpp" />
+    <ClCompile Include="Interface\BasicLevelDisplay.cpp" />
+    <ClCompile Include="Interface\BasicPotionTray.cpp" />
+    <ClCompile Include="Interface\BasicQuickPotionSlot.cpp" />
+    <ClCompile Include="Interface\BasicQuickPotionSlotEx.cpp" />
+    <ClCompile Include="Interface\SkillTimeDisplay.cpp" />
+    <ClCompile Include="Interface\SkillTimeUnit.cpp" />
+    <ClCompile Include="Interface\SkillTrayTab.cpp" />
+    <ClCompile Include="Interface\BasicSkillTray.cpp" />
+    <ClCompile Include="Interface\BasicQuickSkillSlot.cpp" />
+    <ClCompile Include="Interface\BasicQuickSkillSlotEx.cpp" />
+    <ClCompile Include="Interface\WeaponDisplay.cpp" />
+    <ClCompile Include="Interface\PetSkillInfoDisplay.cpp" />
+    <ClCompile Include="Interface\PetSkillInfoDisplay2.cpp" />
+    <ClCompile Include="Interface\MiniMap.cpp" />
+    <ClCompile Include="Interface\MiniMapInfo.cpp" />
+    <ClCompile Include="Interface\FItemFactTimeDisplay.cpp" />
+    <ClCompile Include="Interface\SystemBuffTimeDisplay.cpp" />
+    <ClCompile Include="Interface\AttendanceBookWindow.cpp" />
+    <ClCompile Include="Interface\DayBox.cpp" />
+    <ClCompile Include="Interface\Calendar.cpp" />
+    <ClCompile Include="Interface\BasicHWOptionWindow.cpp" />
+    <ClCompile Include="Interface\AudioOption.cpp" />
+    <ClCompile Include="Interface\GamePlayOption.cpp" />
+    <ClCompile Include="Interface\GamePlayOptionMsg.cpp" />
+    <ClCompile Include="Interface\VideoOption.cpp" />
+    <ClCompile Include="Interface\VideoOptionMsg.cpp" />
+    <ClCompile Include="Interface\BusWindow.cpp" />
+    <ClCompile Include="Interface\CdmRankingDisplay.cpp" />
+    <ClCompile Include="Interface\CdmRankingDisplaySlot.cpp" />
+    <ClCompile Include="Interface\CharacterWindow.cpp" />
+    <ClCompile Include="Interface\CharacterWindowEx.cpp" />
+    <ClCompile Include="Interface\CharacterWindowMsg.cpp" />
+    <ClCompile Include="Interface\CharacterWindowUpdate.cpp" />
+    <ClCompile Include="Interface\ChatMacroWindow.cpp" />
+    <ClCompile Include="Interface\ClubBattleModalWindow.cpp" />
+    <ClCompile Include="Interface\ClubWindow.cpp" />
+    <ClCompile Include="Interface\ClubAnnounce.cpp" />
+    <ClCompile Include="Interface\ClubBattle.cpp" />
+    <ClCompile Include="Interface\ClubMember.cpp" />
+    <ClCompile Include="Interface\SubMasterSet.cpp" />
+    <ClCompile Include="Interface\ClubUnion.cpp" />
+    <ClCompile Include="Interface\ConftModalWindow.cpp" />
+    <ClCompile Include="Interface\ConftModalWindowMsg.cpp" />
+    <ClCompile Include="Interface\DialogueWindow.cpp" />
+    <ClCompile Include="Interface\FaceStyleCard.cpp" />
+    <ClCompile Include="Interface\FriendWindow.cpp" />
+    <ClCompile Include="Interface\FriendWindowBlockPage.cpp" />
+    <ClCompile Include="Interface\FriendWindowNormalPage.cpp" />
+    <ClCompile Include="Interface\InBoxWindow.cpp" />
+    <ClCompile Include="Interface\ReceiveNoteWindow.cpp" />
+    <ClCompile Include="Interface\SentWindow.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRanking.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingGuildPage.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingGuildPageSlot.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingPlayerPage.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingPlayerPageSlot.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingResuPage.cpp" />
+    <ClCompile Include="Interface\WoeRanking\WoeRankingResuPageSlot.cpp" />
+    <ClCompile Include="Interface\WriteNoteWindow.cpp" />
+    <ClCompile Include="Interface\SMSSendWindow.cpp" />
+    <ClCompile Include="Interface\GambleAgainBox.cpp" />
+    <ClCompile Include="Interface\GambleAnimationBox.cpp" />
+    <ClCompile Include="Interface\GambleBox.cpp" />
+    <ClCompile Include="Interface\GambleResultBox.cpp" />
+    <ClCompile Include="Interface\GambleResultEvenBox.cpp" />
+    <ClCompile Include="Interface\GambleResultOddBox.cpp" />
+    <ClCompile Include="Interface\GambleSelectBox.cpp" />
+    <ClCompile Include="Interface\GarbageInventoryWindow.cpp" />
+    <ClCompile Include="Interface\GarbageInventoryPage.cpp" />
+    <ClCompile Include="Interface\GatherGauge.cpp" />
+    <ClCompile Include="Interface\GenderChangeWindow.cpp" />
+    <ClCompile Include="Interface\HairColorCard.cpp" />
+    <ClCompile Include="Interface\HairStyleCard.cpp" />
+    <ClCompile Include="Interface\HelpWindow.cpp" />
+    <ClCompile Include="Interface\HelpWindowWeb.cpp" />
+    <ClCompile Include="Interface\InventoryWindow.cpp" />
+    <ClCompile Include="Interface\InventoryPage.cpp" />
+    <ClCompile Include="Interface\InventoryPageWear.cpp" />
+    <ClCompile Include="Interface\InventoryPageWearEx.cpp" />
+    <ClCompile Include="Interface\ItemBankWindow.cpp" />
+    <ClCompile Include="Interface\ItemBankPage.cpp" />
+    <ClCompile Include="Interface\ItemGarbage.cpp" />
+    <ClCompile Include="Interface\ItemMixInventoryWindow.cpp" />
+    <ClCompile Include="Interface\ItemMixInventoryPage.cpp" />
+    <ClCompile Include="Interface\ItemMixWindow.cpp" />
+    <ClCompile Include="Interface\ItemRebuild.cpp" />
+    <ClCompile Include="Interface\ShopItemSearchWindow.cpp" />
+    <ClCompile Include="Interface\ItemSearchResultWindow.cpp" />
+    <ClCompile Include="Interface\ItemShopWindowWeb.cpp" />
+    <ClCompile Include="Interface\KeySettingWindow.cpp" />
+    <ClCompile Include="Interface\ShotCutBox.cpp" />
+    <ClCompile Include="Interface\LargeMapWindow.cpp" />
+    <ClCompile Include="Interface\LargeMapWindowEx.cpp" />
+    <ClCompile Include="Interface\MarketWindow.cpp" />
+    <ClCompile Include="Interface\MarketPage.cpp" />
+    <ClCompile Include="Interface\MiniPartyWindow.cpp" />
+    <ClCompile Include="Interface\MiniPartySlot.cpp" />
+    <ClCompile Include="Interface\PartyBuffInfo.cpp" />
+    <ClCompile Include="Interface\PartyBuffInfoUnit.cpp" />
+    <ClCompile Include="Interface\PartyWindow.cpp" />
+    <ClCompile Include="Interface\PartySlot.cpp" />
+    <ClCompile Include="Interface\PetColorCard.cpp" />
+    <ClCompile Include="Interface\PetRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PetSkillWindow.cpp" />
+    <ClCompile Include="Interface\PetSkillImage.cpp" />
+    <ClCompile Include="Interface\PetSkillPage.cpp" />
+    <ClCompile Include="Interface\PetSkillSlot.cpp" />
+    <ClCompile Include="Interface\PetskinMixImage.cpp" />
+    <ClCompile Include="Interface\PetStyleCard.cpp" />
+    <ClCompile Include="Interface\PetWindow.cpp" />
+    <ClCompile Include="Interface\PetWindowRender.cpp" />
+    <ClCompile Include="Interface\PetQuickSkillSlot.cpp" />
+    <ClCompile Include="Interface\PetQuickSkillSlot2.cpp" />
+    <ClCompile Include="Interface\PrivateMarketWindow.cpp" />
+    <ClCompile Include="Interface\PrivateMarketMake.cpp" />
+    <ClCompile Include="Interface\PrivateMarketPage.cpp" />
+    <ClCompile Include="Interface\PrivateMarketSellWindow.cpp" />
+    <ClCompile Include="Interface\PrivateMarketShow.cpp" />
+    <ClCompile Include="Interface\PrivateMarketShowMan.cpp" />
+    <ClCompile Include="Interface\ModernQuestInfoDone.cpp" />
+    <ClCompile Include="Interface\ModernQuestInfoProg.cpp" />
+    <ClCompile Include="Interface\ModernQuestListDone.cpp" />
+    <ClCompile Include="Interface\ModernQuestListProg.cpp" />
+    <ClCompile Include="Interface\ModernQuestWindow.cpp" />
+    <ClCompile Include="Interface\QuestWindow.cpp" />
+    <ClCompile Include="Interface\QuestStep.cpp" />
+    <ClCompile Include="Interface\QuestList.cpp" />
+    <ClCompile Include="Interface\QuestMain.cpp" />
+    <ClCompile Include="Interface\QuestGiftView.cpp" />
+    <ClCompile Include="Interface\RebirthDialogue.cpp" />
+    <ClCompile Include="Interface\TradeWindow.cpp" />
+    <ClCompile Include="Interface\TradeControlPage.cpp" />
+    <ClCompile Include="Interface\TradePage.cpp" />
+    <ClCompile Include="Interface\RebuildInventoryWindow.cpp" />
+    <ClCompile Include="Interface\RebuildInventoryPage.cpp" />
+    <ClCompile Include="Interface\SkillWindow.cpp" />
+    <ClCompile Include="Interface\SkillPage.cpp" />
+    <ClCompile Include="Interface\StorageChargeCard.cpp" />
+    <ClCompile Include="Interface\StorageWindow.cpp" />
+    <ClCompile Include="Interface\StoragePage.cpp" />
+    <ClCompile Include="Interface\TaxiWindow.cpp" />
+    <ClCompile Include="Interface\TradeInventoryWindow.cpp" />
+    <ClCompile Include="Interface\TradeInventoryPage.cpp" />
+    <ClCompile Include="Interface\VehicleWindow.cpp" />
+    <ClCompile Include="Interface\VehicleWindowRender.cpp" />
+    <ClCompile Include="Interface\NPCShopItemSlot.cpp" />
+    <ClCompile Include="Interface\NPCShopWindow.cpp" />
+    <ClCompile Include="Interface\ItemPreviewWindow.cpp" />
+    <ClCompile Include="Interface\ItemPreviewWindowRender.cpp" />
+    <ClCompile Include="Interface\InfoBoxContents.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyPage.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyPageBattle.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyPageHistory.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyPageHistoryBuff.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsPage.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsPageBattle.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsPageHistory.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagPage.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagPageBattle.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagPageHistory.cpp" />
+    <ClCompile Include="Interface\NPCItemExchangeSlot.cpp" />
+    <ClCompile Include="Interface\NPCItemExchangeWindow.cpp" />
+    <ClCompile Include="Interface\ProductWindow.cpp" />
+    <ClCompile Include="Interface\ProductWindowList.cpp" />
+    <ClCompile Include="Interface\ProductWindowProduct.cpp" />
+    <ClCompile Include="Interface\ProductWindowType.cpp" />
+    <ClCompile Include="Interface\ProductWindowTypeBase.cpp" />
+    <ClCompile Include="Interface\StudentRecordWindow.cpp" />
+    <ClCompile Include="Interface\ActivityPage.cpp" />
+    <ClCompile Include="Interface\ActivityPageMain.cpp" />
+    <ClCompile Include="Interface\ActivityPageMainSlot.cpp" />
+    <ClCompile Include="Interface\ActivityItemList.cpp" />
+    <ClCompile Include="Interface\ActivityItemListSlot.cpp" />
+    <ClCompile Include="Interface\ActivityItemWindow.cpp" />
+    <ClCompile Include="Interface\CharacterInfoViewPageStats.cpp" />
+    <ClCompile Include="Interface\CharacterInfoViewPageStatsMark.cpp" />
+    <ClCompile Include="Interface\CharacterInfoViewPageStatsRender.cpp" />
+    <ClCompile Include="Interface\CharacterInfoViewWindow.cpp" />
+    <ClCompile Include="Interface\BikeColorSelect.cpp" />
+    <ClCompile Include="Interface\BikeColorSelectSlot.cpp" />
+    <ClCompile Include="Interface\BikeColorWindow.cpp" />
+    <ClCompile Include="Interface\ChangeScaleWindow.cpp" />
+    <ClCompile Include="Interface\ItemColorSelectSlot.cpp" />
+    <ClCompile Include="Interface\ItemColorWindow.cpp" />
+    <ClCompile Include="Interface\ChangeSchoolWindow.cpp" />
+    <ClCompile Include="Interface\ItemTransferWindow.cpp" />
+    <ClCompile Include="Interface\ItemTransferInventoryPage.cpp" />
+    <ClCompile Include="Interface\ItemTransferInventoryWindow.cpp" />
+    <ClCompile Include="Interface\CarColorSelectSlot.cpp" />
+    <ClCompile Include="Interface\CarColorWindow.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyRankings.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyTopRankings.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyTopRankingsSlot.cpp" />
+    <ClCompile Include="Interface\PVPTyranny2CaptureNotice.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyBattleNotice.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyCaptureNotice.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyTowerCapture.cpp" />
+    <ClCompile Include="Interface\PVPTyrannyTowerProgress.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsScore.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsBattleNotice.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsTopRankings.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsTopRankingsSlot.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPSchoolWarsRankings.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagTopRankings.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagTopRankingsSlot.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagRebirthDialogue.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagBattleNotice.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagScore.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagRankingPage.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagRankingPageSlot.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagRankings.cpp" />
+    <ClCompile Include="Interface\PVPCaptureTheFlagHoldIcon.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplay.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuild.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuildSlot.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuildSlotSelf.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayMain.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResu.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResuSlot.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResuSlotSelf.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplaySlot.cpp" />
+    <ClCompile Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplaySlotSelf.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplay.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuild.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuildSlot.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuildSlotSelf.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayMain.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResu.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResuSlot.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResuSlotSelf.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplaySlot.cpp" />
+    <ClCompile Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplaySlotSelf.cpp" />
+    <ClCompile Include="MobPreviewWindowRender.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CHY_Debug_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CH_Debug_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Debug_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Debug_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader><PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CHY_Release_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Release_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP7|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='CH_Release_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Release_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP9|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Release_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP6|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='X_Release_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Z_Release_EP4|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader><PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BossDetailsWindow.h" />
+    <ClInclude Include="BossListSlot.h" />
+    <ClInclude Include="BossViewerButton.h" />
+    <ClInclude Include="Interface\Announcement.h" />
+    <ClInclude Include="Interface\AutoPilotWindow.h" />
+    <ClInclude Include="Interface\AutoPotionWindow.h" />
+    <ClInclude Include="Interface\BasicAnimationBox.h" />
+    <ClInclude Include="Interface\BasicButton.h" />
+    <ClInclude Include="Interface\BasicCarrat.h" />
+    <ClInclude Include="Interface\BasicComboBox.h" />
+    <ClInclude Include="Interface\BasicComboBoxRollOver.h" />
+    <ClInclude Include="Interface\BasicLineBox.h" />
+    <ClInclude Include="Interface\BasicLineBoxEx.h" />
+    <ClInclude Include="Interface\BasicLineBoxButton.h" />
+    <ClInclude Include="Interface\BasicLineBoxSmart.h" />
+    <ClInclude Include="Interface\BasicProgressBar.h" />
+    <ClInclude Include="Interface\BasicQuickSkillSlot2.h" />
+    <ClInclude Include="Interface\BasicQuickSkillSlot2Ex.h" />
+    <ClInclude Include="Interface\BasicRebornDisplay.h" />
+    <ClInclude Include="Interface\BasicScrollBar.h" />
+    <ClInclude Include="Interface\BasicScrollBarEx.h" />
+    <ClInclude Include="Interface\BasicScrollThumbFrame.h" />
+    <ClInclude Include="Interface\BasicScrollThumb.h" />
+    <ClInclude Include="Interface\BasicSkillTrayEx.h" />
+    <ClInclude Include="Interface\BasicTreeEx.h" />
+    <ClInclude Include="Interface\BasicTextBox.h" />
+    <ClInclude Include="Interface\BasicTextBoxEx.h" />
+    <ClInclude Include="Interface\BasicTextButton.h" />
+    <ClInclude Include="Interface\BasicTextButtonImage.h" />
+    <ClInclude Include="Interface\BasicVarTextBox.h" />
+    <ClInclude Include="Interface\BasicTree.h" />
+    <ClInclude Include="Interface\BasicTreeNode.h" />
+    <ClInclude Include="Interface\BasicVarTextBoxEx.h" />
+    <ClInclude Include="Interface\BasicVarTextBoxExIcon.h" />
+    <ClInclude Include="Interface\BasicVarTextBoxExItemLink.h" />
+    <ClInclude Include="Interface\BattlePassList.h" />
+    <ClInclude Include="Interface\BattlePassListSlot.h" />
+    <ClInclude Include="Interface\BattlePassPage.h" />
+    <ClInclude Include="Interface\BattlePassReward.h" />
+    <ClInclude Include="Interface\BattlePassRewardSlot.h" />
+    <ClInclude Include="Interface\BattleRankingDisplay.h" />
+    <ClInclude Include="Interface\CaptchaWindow.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexItemList.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexItemListSlot.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexItemWindow.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexPage.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexPageMain.h" />
+    <ClInclude Include="Interface\CodexWindow\CodexPageMainSlot.h" />
+    <ClInclude Include="Interface\CodexWindow\StudentCodexWindow.h" />
+    <ClInclude Include="Interface\DailyLoginCalendar.h" />
+    <ClInclude Include="Interface\DailyLoginList.h" />
+    <ClInclude Include="Interface\DailyLoginListSlot.h" />
+    <ClInclude Include="Interface\DailyLoginPage.h" />
+    <ClInclude Include="Interface\EP7ExchangeItemInventoryPage.h" />
+    <ClInclude Include="Interface\EP7ExchangeItemInventoryWindow.h" />
+    <ClInclude Include="Interface\ExchangeItemInventoryPage.h" />
+    <ClInclude Include="Interface\ExchangeItemInventoryWindow.h" />
+    <ClInclude Include="Interface\ExchangeItemWindow.h" />
+    <ClInclude Include="Interface\ChaosMachineInventoryPage.h" />
+    <ClInclude Include="Interface\ChaosMachineInventoryWindow.h" />
+    <ClInclude Include="Interface\ChaosMachineWindow.h" />
+    <ClInclude Include="Interface\CharacterRebornAWindow.h" />
+    <ClInclude Include="Interface\CharViewOptionEP6.h" />
+    <ClInclude Include="Interface\CharViewOptionEP9.h" />
+    <ClInclude Include="Interface\CurrencyShopSlot.h" />
+    <ClInclude Include="Interface\CurrencyShopWindow.h" />
+    <ClInclude Include="Interface\EP7ChaosMachineInventoryPage.h" />
+    <ClInclude Include="Interface\EP7ChaosMachineInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7GarbageInventoryPage.h" />
+    <ClInclude Include="Interface\EP7GarbageInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7InventoryPage.h" />
+    <ClInclude Include="Interface\EP7InventoryWindow.h" />
+    <ClInclude Include="Interface\EP7ItemMixInventoryPage.h" />
+    <ClInclude Include="Interface\EP7ItemMixInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7ItemRandomOptionRebuildInventoryPage.h" />
+    <ClInclude Include="Interface\EP7ItemRandomOptionRebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7ItemTransferInventoryPage.h" />
+    <ClInclude Include="Interface\EP7ItemTransferInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7RebuildInventoryPage.h" />
+    <ClInclude Include="Interface\EP7RebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\EP7TradeInventoryPage.h" />
+    <ClInclude Include="Interface\EP7TradeInventoryWindow.h" />
+    <ClInclude Include="Interface\FriendWindowDef.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaButton.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaPage.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaPageRewardSlot.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaPreviewWindow.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaPreviewWindowRender.h" />
+    <ClInclude Include="Interface\GachaSystem\GachaWindow.h" />
+    <ClInclude Include="Interface\GameItemShopPagePreview.h" />
+    <ClInclude Include="Interface\GameItemShopPageRender.h" />
+    <ClInclude Include="Interface\GameTextControl.h" />
+    <ClInclude Include="Interface\GlobalRankingWindow\GlobalRankingPage.h" />
+    <ClInclude Include="Interface\GlobalRankingWindow\GlobalRankingPageSlot.h" />
+    <ClInclude Include="Interface\GlobalRankingWindow\GlobalRankingWindow.h" />
+    <ClInclude Include="Interface\InfoWindow.h" />
+    <ClInclude Include="Interface\IngameUserPanel\ForgotPassChangePage.h" />
+    <ClInclude Include="Interface\IngameUserPanel\ForgotPassPage.h" />
+    <ClInclude Include="Interface\IngameUserPanel\GameTimeConvertUI.h" />
+    <ClInclude Include="Interface\IngameUserPanel\SelectCharacterChangeMail.h" />
+    <ClInclude Include="Interface\IngameUserPanel\SelectCharacterChangePass.h" />
+    <ClInclude Include="Interface\IngameUserPanel\SelectCharacterChangePin.h" />
+    <ClInclude Include="Interface\IngameUserPanel\SelectCharacterResetPin.h" />
+    <ClInclude Include="Interface\IngameUserPanel\SelectCharacterTopUp.h" />
+    <ClInclude Include="Interface\ItemBoxSpecificSelectionWindow.h" />
+    <ClInclude Include="Interface\ItemRandomOptionRebuildInventoryPage.h" />
+    <ClInclude Include="Interface\ItemRandomOptionRebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\ItemRandomOptionRebuildWindow.h" />
+    <ClInclude Include="Interface\ItemShop\ItemShopButton.h" />
+    <ClInclude Include="Interface\ItemShop\ItemShopItemSlot.h" />
+    <ClInclude Include="Interface\ItemShop\ItemShopWindow.h" />
+    <ClInclude Include="Interface\LoginDeviceCheckVerifyPage.h" />
+    <ClInclude Include="Interface\MaxRvPreviewPage.h" />
+    <ClInclude Include="Interface\MaxRvPreviewPageSlot.h" />
+    <ClInclude Include="Interface\MaxRvPreviewWindow.h" />
+    <ClInclude Include="Interface\MMRWindow\MMRPage.h" />
+    <ClInclude Include="Interface\MMRWindow\MMRWindow.h" />
+    <ClInclude Include="Interface\MMRWindow\MMRWindowButton.h" />
+    <ClInclude Include="Interface\ModernChaosMachineInventoryPage.h" />
+    <ClInclude Include="Interface\ModernChaosMachineInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernExchangeItemInventoryPage.h" />
+    <ClInclude Include="Interface\ModernExchangeItemInventoryWindow.h" />
+    <ClInclude Include="Interface\MultiMapMoveDisplay.h" />
+    <ClInclude Include="Interface\NPCContributionShopItemSlot.h" />
+    <ClInclude Include="Interface\NPCContributionShopWindow.h" />
+    <ClInclude Include="Interface\PandoraBox\PandoraBoxButton.h" />
+    <ClInclude Include="Interface\PandoraBox\PandoraBoxItemSlot.h" />
+    <ClInclude Include="Interface\PandoraBox\PandoraBoxResultsItemSlot.h" />
+    <ClInclude Include="Interface\PandoraBox\PandoraBoxWindow.h" />
+    <ClInclude Include="Interface\PKMarkDisplay.h" />
+    <ClInclude Include="Interface\PKMarkSlot.h" />
+    <ClInclude Include="Interface\PKStreakKillNotice.h" />
+    <ClInclude Include="Interface\PKStreakShutdownNotice.h" />
+    <ClInclude Include="Interface\PlatinumBuff\PlatinumBuffBonus.h" />
+    <ClInclude Include="Interface\PlatinumBuff\PlatinumBuffWindow.h" />
+    <ClInclude Include="Interface\PlayStatsPage.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchBattleNotice.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchDoublePointDisplay.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchDoublePointImage.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchRankingPage.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchRankings.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchRewardInfo.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchScore.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchTopRankings.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchTopRankingsSlot.h" />
+    <ClInclude Include="Interface\PVPNextBattleAndWinner.h" />
+    <ClInclude Include="Interface\PVPPartyBattleGroundsPage.h" />
+    <ClInclude Include="Interface\PVPPartyBattleGroundsPageBattle.h" />
+    <ClInclude Include="Interface\PVPPBGRankingPage.h" />
+    <ClInclude Include="Interface\PVPPBGRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPPBGRankings.h" />
+    <ClInclude Include="Interface\PVPPBGRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPPBGScore.h" />
+    <ClInclude Include="Interface\PVPPBGTopRankings.h" />
+    <ClInclude Include="Interface\PVPPBGTopRankingsSlot.h" />
+    <ClInclude Include="Interface\PVPWoePage.h" />
+    <ClInclude Include="Interface\PVPWoePageBattle.h" />
+    <ClInclude Include="Interface\PVPWoePageHistory.h" />
+    <ClInclude Include="Interface\PVPWoeRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPWoeTowerCapture.h" />
+    <ClInclude Include="Interface\PVPWoeTowerProgress.h" />
+    <ClInclude Include="Interface\SwapImage.h" />
+    <ClInclude Include="Interface\TGRankingDisplay.h" />
+    <ClInclude Include="Interface\TGRankingDisplaySlot.h" />
+    <ClInclude Include="Interface\UserAccountPage.h" />
+    <ClInclude Include="Interface\MapWindowMark.h" />
+    <ClInclude Include="Interface\ModalWindow.h" />
+    <ClInclude Include="Interface\ModernCharacterEquip.h" />
+    <ClInclude Include="Interface\ModernCharacterEquipEx.h" />
+    <ClInclude Include="Interface\ModernCharacterEquipRender.h" />
+    <ClInclude Include="Interface\ModernCharacterStat.h" />
+    <ClInclude Include="Interface\ModernCharacterStat2.h" />
+    <ClInclude Include="Interface\ModernCharacterStatMark.h" />
+    <ClInclude Include="Interface\ModernCharacterStatOver.h" />
+    <ClInclude Include="Interface\ModernCharacterWindow.h" />
+    <ClInclude Include="Interface\ModernDialogueWindow.h" />
+    <ClInclude Include="Interface\ModernFriendWindow.h" />
+    <ClInclude Include="Interface\ModernFriendWindowBlockPage.h" />
+    <ClInclude Include="Interface\ModernFriendWindowNormalPage.h" />
+    <ClInclude Include="Interface\ModernGarbageInventoryPage.h" />
+    <ClInclude Include="Interface\ModernGarbageInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernInventoryWindowInven.h" />
+    <ClInclude Include="Interface\ModernItemMixInventoryPage.h" />
+    <ClInclude Include="Interface\ModernItemMixInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernItemRandomOptionRebuildInventoryPage.h" />
+    <ClInclude Include="Interface\ModernItemRandomOptionRebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernItemTransferInventoryPage.h" />
+    <ClInclude Include="Interface\ModernItemTransferInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernMarketPage.h" />
+    <ClInclude Include="Interface\ModernMarketPageItemSlot.h" />
+    <ClInclude Include="Interface\ModernMarketWindow.h" />
+    <ClInclude Include="Interface\ModernMiniPartyExpeditionPage.h" />
+    <ClInclude Include="Interface\ModernMiniPartySlot.h" />
+    <ClInclude Include="Interface\ModernMiniPartyWindow.h" />
+    <ClInclude Include="Interface\ModernPartySlot.h" />
+    <ClInclude Include="Interface\ModernPartySlotText.h" />
+    <ClInclude Include="Interface\ModernPartyState.h" />
+    <ClInclude Include="Interface\ModernPartyStateClassIcon.h" />
+    <ClInclude Include="Interface\ModernPartyStateInfo.h" />
+    <ClInclude Include="Interface\ModernPartyStateSkillEffect.h" />
+    <ClInclude Include="Interface\ModernPartyStateSlot.h" />
+    <ClInclude Include="Interface\ModernPartyWindow.h" />
+    <ClInclude Include="Interface\ModernPartyWindowPageParty.h" />
+    <ClInclude Include="Interface\ModernRebirthDialogue.h" />
+    <ClInclude Include="Interface\ModernRebuildInventoryPage.h" />
+    <ClInclude Include="Interface\ModernRebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\ModernSkillPage.h" />
+    <ClInclude Include="Interface\ModernSkillSlot.h" />
+    <ClInclude Include="Interface\ModernSkillWindow.h" />
+    <ClInclude Include="Interface\ModernTradeInventoryPage.h" />
+    <ClInclude Include="Interface\ModernTradeInventoryWindow.h" />
+    <ClInclude Include="Interface\OuterInterfaceGuid.h" />
+    <ClInclude Include="Interface\OuterInterfaceModalCallerID.h" />
+    <ClInclude Include="Interface\PartyFinderIcon.h" />
+    <ClInclude Include="Interface\PartyFinderQuestion.h" />
+    <ClInclude Include="Interface\PartyFinderSlot.h" />
+    <ClInclude Include="Interface\PartyFinderWindow.h" />
+    <ClInclude Include="Interface\PersonalLockImage.h" />
+    <ClInclude Include="Interface\PersonalLockInfo.h" />
+    <ClInclude Include="Interface\PersonalLockPinChange.h" />
+    <ClInclude Include="Interface\PersonalLockPinCreate.h" />
+    <ClInclude Include="Interface\PersonalLockPinInput.h" />
+    <ClInclude Include="Interface\PersonalLockPinRecover.h" />
+    <ClInclude Include="Interface\PersonalLockPinRecoverResult.h" />
+    <ClInclude Include="Interface\PersonalLockPinReset.h" />
+    <ClInclude Include="Interface\PKComboDisplay.h" />
+    <ClInclude Include="Interface\PKComboImageType.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagRewardInfo.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchPage.h" />
+    <ClInclude Include="Interface\PVPClubDeathMatchPageBattle.h" />
+    <ClInclude Include="Interface\PVPClubWarRankingPage.h" />
+    <ClInclude Include="Interface\PVPClubWarRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPClubWarRankingWindow.h" />
+    <ClInclude Include="Interface\PVPCompetitionButton.h" />
+    <ClInclude Include="Interface\PVPCompetitionNotice.h" />
+    <ClInclude Include="Interface\PVPCompetitionNotify.h" />
+    <ClInclude Include="Interface\PVPCompetitionWindow.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsRewardInfo.h" />
+    <ClInclude Include="Interface\PVPTyrannyRewardInfo.h" />
+    <ClInclude Include="Interface\SkillTrayTabDefine.h" />
+    <ClInclude Include="Interface\SkillTrayTabEx.h" />
+    <ClInclude Include="Interface\SkillTrayTabExMini.h" />
+    <ClInclude Include="Interface\SkillTrayTabMini.h" />
+    <ClInclude Include="Interface\UIEditBoxMan.h" />
+    <ClInclude Include="Interface\UIEditBox.h" />
+    <ClInclude Include="Interface\UIInfoLoaderDefine.h" />
+    <ClInclude Include="Interface\UIMultiEditBox.h" />
+    <ClInclude Include="Interface\UIModal.h" />
+    <ClInclude Include="Interface\UIOuterWindow.h" />
+    <ClInclude Include="Interface\UITextControl.h" />
+    <ClInclude Include="Interface\UIWindow.h" />
+    <ClInclude Include="Interface\UIWindowTitle.h" />
+    <ClInclude Include="Interface\UIWindowBody.h" />
+    <ClInclude Include="Interface\UIWindowEx.h" />
+    <ClInclude Include="Interface\BasicMiniBarGauge.h" />
+    <ClInclude Include="Interface\MultiModeButton.h" />
+    <ClInclude Include="Interface\MultiModeButtonImage.h" />
+    <ClInclude Include="Interface\BasicVarTextBoxItemLink.h" />
+    <ClInclude Include="Interface\HelpDataMan.h" />
+    <ClInclude Include="Interface\LoadingMapThread.h" />
+    <ClInclude Include="Interface\LoadingThread.h" />
+    <ClInclude Include="Interface\OuterInterface.h" />
+    <ClInclude Include="Interface\CharacterCreateInfo.h" />
+    <ClInclude Include="Interface\CharacterCreateInfoClass.h" />
+    <ClInclude Include="Interface\CharacterCreateInfoSchool.h" />
+    <ClInclude Include="Interface\CharacterCreateInfoSex.h" />
+    <ClInclude Include="Interface\CharacterCreatePage.h" />
+    <ClInclude Include="Interface\CharacterCreatePageSet.h" />
+    <ClInclude Include="Interface\CharacterCreatePageStyle.h" />
+    <ClInclude Include="Interface\CharacterCreateRotate.h" />
+    <ClInclude Include="Interface\LoginPage.h" />
+    <ClInclude Include="Interface\MessageWindow.h" />
+    <ClInclude Include="Interface\PassKeyboard.h" />
+    <ClInclude Include="Interface\SecPassCheckPage.h" />
+    <ClInclude Include="Interface\SecPassSetPage.h" />
+    <ClInclude Include="Interface\SelectCharacterPage.h" />
+    <ClInclude Include="Interface\SelectCharacterInfoPage.h" />
+    <ClInclude Include="Interface\SelectCharacterButton.h" />
+    <ClInclude Include="Interface\SelectCharacterList.h" />
+    <ClInclude Include="Interface\SelectCharacterListItem.h" />
+    <ClInclude Include="Interface\SelectChinaAreaPage.h" />
+    <ClInclude Include="Interface\SelectServerPage.h" />
+    <ClInclude Include="Interface\SelectServerChannel.h" />
+    <ClInclude Include="Interface\Util\CheckBox.h" />
+    <ClInclude Include="Interface\VoidMainNews.h" />
+    <ClInclude Include="Interface\WaitDialogue.h" />
+    <ClInclude Include="Interface\LobbyTitle.h" />
+    <ClInclude Include="Interface\RegisterPage.h" />
+    <ClInclude Include="Interface\InnerInterface.h" />
+    <ClInclude Include="Interface\InnerInterfaceGuid.h" />
+    <ClInclude Include="Interface\ModalCallerID.h" />
+    <ClInclude Include="Interface\AcademyConftDisplay.h" />
+    <ClInclude Include="Interface\BlockProgramAlarm.h" />
+    <ClInclude Include="Interface\BonusTimeDisplay.h" />
+    <ClInclude Include="Interface\BonusTimeType.h" />
+    <ClInclude Include="Interface\BonusTimeGauge.h" />
+    <ClInclude Include="Interface\ClubMake.h" />
+    <ClInclude Include="Interface\ConftConfirm.h" />
+    <ClInclude Include="Interface\ConftDisplayMan.h" />
+    <ClInclude Include="Interface\CountMsg.h" />
+    <ClInclude Include="Interface\DamageDisplay.h" />
+    <ClInclude Include="Interface\DamageDisplayMan.h" />
+    <ClInclude Include="Interface\HeadChatDisplay.h" />
+    <ClInclude Include="Interface\HeadChatDisplayMan.h" />
+    <ClInclude Include="Interface\ItemImage.h" />
+    <ClInclude Include="Interface\ItemMove.h" />
+    <ClInclude Include="Interface\ItemShopIcon.h" />
+    <ClInclude Include="Interface\ItemShopIconMan.h" />
+    <ClInclude Include="Interface\ItemSlot.h" />
+    <ClInclude Include="Interface\ItemSlotEx.h" />
+    <ClInclude Include="Interface\ItemSlotPrivateMarket.h" />
+    <ClInclude Include="Interface\MapMoveDisplay.h" />
+    <ClInclude Include="Interface\MapRequireCheck.h" />
+    <ClInclude Include="Interface\NameDisplay.h" />
+    <ClInclude Include="Interface\NameDisplayMan.h" />
+    <ClInclude Include="Interface\PartyModalWindow.h" />
+    <ClInclude Include="Interface\PtoPWindow.h" />
+    <ClInclude Include="Interface\QuestHelper.h" />
+    <ClInclude Include="Interface\QuestionItemDisplay.h" />
+    <ClInclude Include="Interface\QuestionItemType.h" />
+    <ClInclude Include="Interface\SimpleHP.h" />
+    <ClInclude Include="Interface\SkillFunc.h" />
+    <ClInclude Include="Interface\SkillImage.h" />
+    <ClInclude Include="Interface\SkillImage33.h" />
+    <ClInclude Include="Interface\SkillSlot.h" />
+    <ClInclude Include="Interface\SkillWindowToTray.h" />
+    <ClInclude Include="Interface\SystemMessageWindow.h" />
+    <ClInclude Include="Interface\TargetInfoDisplay.h" />
+    <ClInclude Include="Interface\ThaiCCafeMark.h" />
+    <ClInclude Include="Interface\UIInfoLoader.h" />
+    <ClInclude Include="Interface\VNGainSysGauge.h" />
+    <ClInclude Include="Interface\VNGainSysInventory.h" />
+    <ClInclude Include="Interface\VNGainSysPage.h" />
+    <ClInclude Include="Interface\WaitServerDialogue.h" />
+    <ClInclude Include="Interface\WarningMsg.h" />
+    <ClInclude Include="Interface\BasicEscMenu.h" />
+    <ClInclude Include="Interface\BasicChat.h" />
+    <ClInclude Include="Interface\BasicChatLeftBar.h" />
+    <ClInclude Include="Interface\BasicChatRightBody.h" />
+    <ClInclude Include="Interface\ChatShowFlag.h" />
+    <ClInclude Include="Interface\SystemMessageDisplay.h" />
+    <ClInclude Include="Interface\BasicGameMenu.h" />
+    <ClInclude Include="Interface\EscMenuOpen.h" />
+    <ClInclude Include="Interface\QBoxButton.h" />
+    <ClInclude Include="Interface\QBoxButtonIcon.h" />
+    <ClInclude Include="Interface\QuestAlarm.h" />
+    <ClInclude Include="Interface\PetStatus.h" />
+    <ClInclude Include="Interface\VehicleStatus.h" />
+    <ClInclude Include="Interface\VehicleBoosterDisplay.h" />
+    <ClInclude Include="Interface\ProductButton.h" />
+    <ClInclude Include="Interface\StudentRecordButton.h" />
+    <ClInclude Include="Interface\SimpleMessageMan.h" />
+    <ClInclude Include="Interface\GameStats.h" />
+    <ClInclude Include="Interface\UILeftTopGroup.h" />
+    <ClInclude Include="Interface\AdminMessageDisplay.h" />
+    <ClInclude Include="Interface\BasicInfoView.h" />
+    <ClInclude Include="Interface\BasicLevelDisplay.h" />
+    <ClInclude Include="Interface\BasicPotionTray.h" />
+    <ClInclude Include="Interface\BasicQuickPotionSlot.h" />
+    <ClInclude Include="Interface\BasicQuickPotionSlotEx.h" />
+    <ClInclude Include="Interface\SkillTimeDisplay.h" />
+    <ClInclude Include="Interface\SkillTimeUnit.h" />
+    <ClInclude Include="Interface\SkillTrayTab.h" />
+    <ClInclude Include="Interface\BasicSkillTray.h" />
+    <ClInclude Include="Interface\BasicQuickSkillSlot.h" />
+    <ClInclude Include="Interface\BasicQuickSkillSlotEx.h" />
+    <ClInclude Include="Interface\WeaponDisplay.h" />
+    <ClInclude Include="Interface\PetSkillInfoDisplay.h" />
+    <ClInclude Include="Interface\PetSkillInfoDisplay2.h" />
+    <ClInclude Include="Interface\MiniMap.h" />
+    <ClInclude Include="Interface\MiniMapInfo.h" />
+    <ClInclude Include="Interface\FItemFactTimeDisplay.h" />
+    <ClInclude Include="Interface\SystemBuffTimeDisplay.h" />
+    <ClInclude Include="Interface\AttendanceBookWindow.h" />
+    <ClInclude Include="Interface\DayBox.h" />
+    <ClInclude Include="Interface\Calendar.h" />
+    <ClInclude Include="Interface\BasicHWOptionWindow.h" />
+    <ClInclude Include="Interface\AudioOption.h" />
+    <ClInclude Include="Interface\GamePlayOption.h" />
+    <ClInclude Include="Interface\VideoOption.h" />
+    <ClInclude Include="Interface\BusWindow.h" />
+    <ClInclude Include="Interface\CdmRankingDisplay.h" />
+    <ClInclude Include="Interface\CdmRankingDisplaySlot.h" />
+    <ClInclude Include="Interface\CharacterWindow.h" />
+    <ClInclude Include="Interface\ChatMacroWindow.h" />
+    <ClInclude Include="Interface\ClubBattleModalWindow.h" />
+    <ClInclude Include="Interface\ClubWindow.h" />
+    <ClInclude Include="Interface\ClubAnnounce.h" />
+    <ClInclude Include="Interface\ClubBattle.h" />
+    <ClInclude Include="Interface\ClubMember.h" />
+    <ClInclude Include="Interface\SubMasterSet.h" />
+    <ClInclude Include="Interface\ClubUnion.h" />
+    <ClInclude Include="Interface\ConftModalWindow.h" />
+    <ClInclude Include="Interface\DialogueWindow.h" />
+    <ClInclude Include="Interface\FaceStyleCard.h" />
+    <ClInclude Include="Interface\FriendWindow.h" />
+    <ClInclude Include="Interface\FriendWindowBlockPage.h" />
+    <ClInclude Include="Interface\FriendWindowNormalPage.h" />
+    <ClInclude Include="Interface\InBoxWindow.h" />
+    <ClInclude Include="Interface\ReceiveNoteWindow.h" />
+    <ClInclude Include="Interface\SentWindow.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRanking.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingGuildPage.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingGuildPageSlot.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingPlayerPage.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingPlayerPageSlot.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingResuPage.h" />
+    <ClInclude Include="Interface\WoeRanking\WoeRankingResuPageSlot.h" />
+    <ClInclude Include="Interface\WriteNoteWindow.h" />
+    <ClInclude Include="Interface\SMSSendWindow.h" />
+    <ClInclude Include="Interface\GambleAgainBox.h" />
+    <ClInclude Include="Interface\GambleAnimationBox.h" />
+    <ClInclude Include="Interface\GambleBox.h" />
+    <ClInclude Include="Interface\GambleResultBox.h" />
+    <ClInclude Include="Interface\GambleResultEvenBox.h" />
+    <ClInclude Include="Interface\GambleResultOddBox.h" />
+    <ClInclude Include="Interface\GambleSelectBox.h" />
+    <ClInclude Include="Interface\GarbageInventoryWindow.h" />
+    <ClInclude Include="Interface\GarbageInventoryPage.h" />
+    <ClInclude Include="Interface\GatherGauge.h" />
+    <ClInclude Include="Interface\GenderChangeWindow.h" />
+    <ClInclude Include="Interface\HairColorCard.h" />
+    <ClInclude Include="Interface\HairStyleCard.h" />
+    <ClInclude Include="Interface\HelpWindow.h" />
+    <ClInclude Include="Interface\HelpWindowWeb.h" />
+    <ClInclude Include="Interface\InventoryWindow.h" />
+    <ClInclude Include="Interface\InventoryPage.h" />
+    <ClInclude Include="Interface\InventoryPageWear.h" />
+    <ClInclude Include="Interface\InventoryPageWearEx.h" />
+    <ClInclude Include="Interface\ItemBankWindow.h" />
+    <ClInclude Include="Interface\ItemBankPage.h" />
+    <ClInclude Include="Interface\ItemGarbage.h" />
+    <ClInclude Include="Interface\ItemMixInventoryWindow.h" />
+    <ClInclude Include="Interface\ItemMixInventoryPage.h" />
+    <ClInclude Include="Interface\ItemMixWindow.h" />
+    <ClInclude Include="Interface\ItemRebuild.h" />
+    <ClInclude Include="Interface\ShopItemSearchWindow.h" />
+    <ClInclude Include="Interface\ItemSearchResultWindow.h" />
+    <ClInclude Include="Interface\ItemShopWindowWeb.h" />
+    <ClInclude Include="Interface\KeySettingWindow.h" />
+    <ClInclude Include="Interface\ShotCutBox.h" />
+    <ClInclude Include="Interface\LargeMapWindow.h" />
+    <ClInclude Include="Interface\MarketWindow.h" />
+    <ClInclude Include="Interface\MarketPage.h" />
+    <ClInclude Include="Interface\MiniPartyWindow.h" />
+    <ClInclude Include="Interface\MiniPartySlot.h" />
+    <ClInclude Include="Interface\PartyBuffInfo.h" />
+    <ClInclude Include="Interface\PartyBuffInfoUnit.h" />
+    <ClInclude Include="Interface\PartyWindow.h" />
+    <ClInclude Include="Interface\PartySlot.h" />
+    <ClInclude Include="Interface\PetColorCard.h" />
+    <ClInclude Include="Interface\PetRebirthDialogue.h" />
+    <ClInclude Include="Interface\PetSkillWindow.h" />
+    <ClInclude Include="Interface\PetSkillImage.h" />
+    <ClInclude Include="Interface\PetSkillPage.h" />
+    <ClInclude Include="Interface\PetSkillSlot.h" />
+    <ClInclude Include="Interface\PetskinMixImage.h" />
+    <ClInclude Include="Interface\PetStyleCard.h" />
+    <ClInclude Include="Interface\PetWindow.h" />
+    <ClInclude Include="Interface\PetWindowRender.h" />
+    <ClInclude Include="Interface\PetQuickSkillSlot.h" />
+    <ClInclude Include="Interface\PetQuickSkillSlot2.h" />
+    <ClInclude Include="Interface\PrivateMarketWindow.h" />
+    <ClInclude Include="Interface\PrivateMarketMake.h" />
+    <ClInclude Include="Interface\PrivateMarketPage.h" />
+    <ClInclude Include="Interface\PrivateMarketSellWindow.h" />
+    <ClInclude Include="Interface\PrivateMarketShow.h" />
+    <ClInclude Include="Interface\PrivateMarketShowMan.h" />
+    <ClInclude Include="Interface\ModernQuestInfoDone.h" />
+    <ClInclude Include="Interface\ModernQuestInfoProg.h" />
+    <ClInclude Include="Interface\ModernQuestListDone.h" />
+    <ClInclude Include="Interface\ModernQuestListProg.h" />
+    <ClInclude Include="Interface\ModernQuestWindow.h" />
+    <ClInclude Include="Interface\QuestWindow.h" />
+    <ClInclude Include="Interface\QuestStep.h" />
+    <ClInclude Include="Interface\QuestList.h" />
+    <ClInclude Include="Interface\QuestMain.h" />
+    <ClInclude Include="Interface\QuestGiftView.h" />
+    <ClInclude Include="Interface\RebirthDialogue.h" />
+    <ClInclude Include="Interface\TradeWindow.h" />
+    <ClInclude Include="Interface\TradeControlPage.h" />
+    <ClInclude Include="Interface\TradePage.h" />
+    <ClInclude Include="Interface\RebuildInventoryWindow.h" />
+    <ClInclude Include="Interface\RebuildInventoryPage.h" />
+    <ClInclude Include="Interface\SkillWindow.h" />
+    <ClInclude Include="Interface\SkillPage.h" />
+    <ClInclude Include="Interface\StorageChargeCard.h" />
+    <ClInclude Include="Interface\StorageWindow.h" />
+    <ClInclude Include="Interface\StoragePage.h" />
+    <ClInclude Include="Interface\TaxiWindow.h" />
+    <ClInclude Include="Interface\TradeInventoryWindow.h" />
+    <ClInclude Include="Interface\TradeInventoryPage.h" />
+    <ClInclude Include="Interface\VehicleWindow.h" />
+    <ClInclude Include="Interface\VehicleWindowRender.h" />
+    <ClInclude Include="Interface\NPCShopItemSlot.h" />
+    <ClInclude Include="Interface\NPCShopWindow.h" />
+    <ClInclude Include="Interface\ItemPreviewWindow.h" />
+    <ClInclude Include="Interface\ItemPreviewWindowRender.h" />
+    <ClInclude Include="Interface\InfoBoxContents.h" />
+    <ClInclude Include="Interface\PVPTyrannyPage.h" />
+    <ClInclude Include="Interface\PVPTyrannyPageBattle.h" />
+    <ClInclude Include="Interface\PVPTyrannyPageHistory.h" />
+    <ClInclude Include="Interface\PVPTyrannyPageHistoryBuff.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsPage.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsPageBattle.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsPageHistory.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagPage.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagPageBattle.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagPageHistory.h" />
+    <ClInclude Include="Interface\NPCItemExchangeSlot.h" />
+    <ClInclude Include="Interface\NPCItemExchangeWindow.h" />
+    <ClInclude Include="Interface\ProductWindow.h" />
+    <ClInclude Include="Interface\ProductWindowList.h" />
+    <ClInclude Include="Interface\ProductWindowProduct.h" />
+    <ClInclude Include="Interface\ProductWindowType.h" />
+    <ClInclude Include="Interface\ProductWindowTypeBase.h" />
+    <ClInclude Include="Interface\StudentRecordWindow.h" />
+    <ClInclude Include="Interface\ActivityPage.h" />
+    <ClInclude Include="Interface\ActivityPageMain.h" />
+    <ClInclude Include="Interface\ActivityPageMainSlot.h" />
+    <ClInclude Include="Interface\ActivityItemList.h" />
+    <ClInclude Include="Interface\ActivityItemListSlot.h" />
+    <ClInclude Include="Interface\ActivityItemWindow.h" />
+    <ClInclude Include="Interface\CharacterInfoViewPageStats.h" />
+    <ClInclude Include="Interface\CharacterInfoViewPageStatsMark.h" />
+    <ClInclude Include="Interface\CharacterInfoViewPageStatsRender.h" />
+    <ClInclude Include="Interface\CharacterInfoViewWindow.h" />
+    <ClInclude Include="Interface\BikeColorSelect.h" />
+    <ClInclude Include="Interface\BikeColorSelectSlot.h" />
+    <ClInclude Include="Interface\BikeColorWindow.h" />
+    <ClInclude Include="Interface\ChangeScaleWindow.h" />
+    <ClInclude Include="Interface\ItemColorSelectSlot.h" />
+    <ClInclude Include="Interface\ItemColorWindow.h" />
+    <ClInclude Include="Interface\ChangeSchoolWindow.h" />
+    <ClInclude Include="Interface\ItemTransferWindow.h" />
+    <ClInclude Include="Interface\ItemTransferInventoryPage.h" />
+    <ClInclude Include="Interface\ItemTransferInventoryWindow.h" />
+    <ClInclude Include="Interface\CarColorSelectSlot.h" />
+    <ClInclude Include="Interface\CarColorWindow.h" />
+    <ClInclude Include="Interface\PVPTyrannyRankingPage.h" />
+    <ClInclude Include="Interface\PVPTyrannyRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPTyrannyRankings.h" />
+    <ClInclude Include="Interface\PVPTyrannyTopRankings.h" />
+    <ClInclude Include="Interface\PVPTyrannyTopRankingsSlot.h" />
+    <ClInclude Include="Interface\PVPTyranny2CaptureNotice.h" />
+    <ClInclude Include="Interface\PVPTyrannyBattleNotice.h" />
+    <ClInclude Include="Interface\PVPTyrannyCaptureNotice.h" />
+    <ClInclude Include="Interface\PVPTyrannyRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPTyrannyTowerCapture.h" />
+    <ClInclude Include="Interface\PVPTyrannyTowerProgress.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsScore.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsBattleNotice.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsTopRankings.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsTopRankingsSlot.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsRankingPage.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPSchoolWarsRankings.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagTopRankings.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagTopRankingsSlot.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagRebirthDialogue.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagBattleNotice.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagScore.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagRankingPage.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagRankingPageSlot.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagRankings.h" />
+    <ClInclude Include="Interface\PVPCaptureTheFlagHoldIcon.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplay.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuild.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuildSlot.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayGuildSlotSelf.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayMain.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResu.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResuSlot.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplayResuSlotSelf.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplaySlot.h" />
+    <ClInclude Include="Interface\_ClubWarRankingDisplay\ClubWarRankingsDisplaySlotSelf.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplay.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuild.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuildSlot.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayGuildSlotSelf.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayMain.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResu.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResuSlot.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplayResuSlotSelf.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplaySlot.h" />
+    <ClInclude Include="Interface\_TyrannyWarRankingDisplay\PVPTyrannyRankingsDisplaySlotSelf.h" />
+    <ClInclude Include="MobPreviewWindowRender.h" />
+    <ClInclude Include="stdafx.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <Import Project="..\_Props\vs2026_x64.props" Condition="'$(Platform)'=='x64'" /><Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\GameItemShopWindow.cpp" />
+    <ClCompile Include="Interface\GameItemShopFriendPicker.cpp" />
+    <ClCompile Include="Interface\GameItemShopPage.cpp" />
+    <ClCompile Include="Interface\GameItemShopPageItemSlot.cpp" />
+    <ClCompile Include="Interface\GameItemShopPageType.cpp" />
+    <ClCompile Include="Interface\GameItemShopPageTypeBase.cpp" />
+    <ClCompile Include="Interface\LiveSystemsBar.cpp" />
+    <ClCompile Include="Interface\LiveAIConsole.cpp" />
+    <ClInclude Include="Interface\GameItemShopWindow.h" />
+    <ClInclude Include="Interface\GameItemShopFriendPicker.h" />
+    <ClInclude Include="Interface\GameItemShopPage.h" />
+    <ClInclude Include="Interface\GameItemShopPageItemSlot.h" />
+    <ClInclude Include="Interface\GameItemShopPageType.h" />
+    <ClInclude Include="Interface\GameItemShopPageTypeBase.h" />
+    <ClInclude Include="Interface\LiveSystemsBar.h" />
+    <ClInclude Include="Interface\LiveAIConsole.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\DungeonWindow.cpp" />
+    <ClInclude Include="Interface\DungeonWindow.h" />
+  </ItemGroup>
+</Project>
