@@ -214,19 +214,29 @@ CBasicTextButton* CLiveAIConsole::CreateButton(const char* anchor, const char* l
 void CLiveAIConsole::CreateSubControl()
 {
     CD3DFontPar* font = DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG);
-    // Register the passive background before any controls: it must not take mouse input.
+    // Dark slate background + 4 structured section frames for clear readability.
     CBasicLineBox* background = new CBasicLineBox;
-    background->CreateSub(this, "BASIC_LINE_BOX_WHITE", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
-    background->CreateBaseBoxWhite("LIVE_AI_BACKGROUND");
+    background->CreateSub(this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
+    background->CreateBaseBoxQuestList("LIVE_AI_BACKGROUND");
     background->SetNoUpdate(TRUE);
+    background->SetNoMessage(TRUE);
     RegisterControl(background);
-    CUIControl* texture = new CUIControl;
-    texture->CreateSub(this, "LIVE_AI_BACKGROUND_TEXTURE", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
-    texture->SetNoUpdate(TRUE);
-    texture->SetVisibleSingle(TRUE);
-    RegisterControl(texture);
-    texture->AlignToControl(background, TRUE);
-    CreateText("LIVE_AI_HELP", font)->SetText(ID2GAMEEXTEXT("TH_GMC_CHOICE_HELP"));
+    auto addPanel = [this](const UIRECT& rect) {
+        CBasicLineBox* panel = new CBasicLineBox;
+        panel->CreateSub(this, "BASIC_LINE_BOX_OPTION", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
+        panel->CreateBaseBoxOption("AUTO_POTION_HP_LINE");
+        const UIRECT pOld = panel->GetLocalPos();
+        panel->AlignSubControl(pOld, rect);
+        panel->SetLocalPos(rect);
+        panel->SetNoUpdate(TRUE);
+        panel->SetNoMessage(TRUE);
+        RegisterControl(panel);
+    };
+    addPanel(UIRECT(10, 27, 580, 76));
+    addPanel(UIRECT(10, 105, 580, 174));
+    addPanel(UIRECT(10, 282, 580, 78));
+    addPanel(UIRECT(10, 364, 580, 126));
+    CreateText("LIVE_AI_HELP", font)->SetText(ID2GAMEEXTEXT("TH_GMC_CHOICE_HELP"), NS_UITEXTCOLOR::GOLD);
     char anchor[32];
     for (int i = 0; i < GMConsole::CategoryCount; ++i)
     {
@@ -263,7 +273,7 @@ void CLiveAIConsole::CreateSubControl()
     m_keyClear = CreateButton("LIVE_AI_KEY_CLEAR", ID2GAMEEXTEXT("TH_GMC_CHOICE_CLEAR"), LIVE_KEY_CLEAR);
     m_keyAccept = CreateButton("LIVE_AI_KEY_ACCEPT", ID2GAMEEXTEXT("TH_GMC_CHOICE_ACCEPT"), LIVE_KEY_ACCEPT);
     m_status = CreateText("LIVE_AI_STATUS", font);
-    SetReply(ID2GAMEEXTEXT("TH_GMC_NOT_SENT"), true);
+    SetReply("\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x3A\x20\xE0\xC5\xD7\xCD\xA1\xCB\xC1\xC7\xB4\xB4\xE9\xD2\xB9\xBA\xB9\x20\xE1\xC5\xE9\xC7\xA4\xC5\xD4\xA1\xA4\xD3\xCA\xD1\xE8\xA7\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\xE0\xBE\xD7\xE8\xCD\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xE1\xC5\xD0\xC3\xD1\xB9", true);
     SelectCategory(GMConsole::Movement);
 }
 void CLiveAIConsole::SetReply(const char* text, bool success)
@@ -299,7 +309,7 @@ void CLiveAIConsole::SelectCommand(const GMConsole::Command* command)
     m_mode = ChooseParameter; m_parameter = 0; m_optionPage = 0;
     while (m_parameter < m_model.Count() && !m_model.Applicable(m_parameter)) ++m_parameter;
     PrepareCurrentParameter();
-    SetReply(ID2GAMEEXTEXT("TH_GMC_NOT_SENT"), true);
+    SetReply("\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x3A\x20\xE0\xC5\xD7\xCD\xA1\xCB\xC1\xC7\xB4\xB4\xE9\xD2\xB9\xBA\xB9\x20\xE1\xC5\xE9\xC7\xA4\xC5\xD4\xA1\xA4\xD3\xCA\xD1\xE8\xA7\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\xE0\xBE\xD7\xE8\xCD\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xE1\xC5\xD0\xC3\xD1\xB9", true);
     Refresh();
 }
 void CLiveAIConsole::RefreshKeyboard()
@@ -338,7 +348,8 @@ void CLiveAIConsole::Refresh()
         {
             CString label(ID2GAMEEXTEXT(GMConsole::CategoryName(static_cast<GMConsole::Category>(i))));
             if (i == m_category) label = "[" + label + "]";
-            m_categories[i]->SetOneLineText(label);
+            m_categories[i]->ClearText();
+            m_categories[i]->AddText(label, i == m_category ? NS_UITEXTCOLOR::GOLD : NS_UITEXTCOLOR::WHITE);
         }
     }
     for (int i = 0; i < KeyboardKeys; ++i) m_keys[i]->SetVisibleSingle(FALSE);
