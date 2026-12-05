@@ -46,7 +46,7 @@ namespace
 
 //--------------------------------------------------------------------------------------[DxViewPort]
 
-//	Note : ½Ì±ÛÅæ Å¬·¡½º Á¦¾î.
+//	Note : ì‹±ê¸€í†¤ í´ë˜ìŠ¤ ì œì–´.
 //
 DxViewPort& DxViewPort::GetInstance()
 {
@@ -88,13 +88,13 @@ DxViewPort::DxViewPort() :
 	m_fHIGHXDIR(D3DX_PI*0.4f),
 	m_fLOWXDIR(-D3DX_PI*0.13f),
 	//m_fLOWXDIR(0.257f),
-	m_fVELOZOOM(80.0f),
+	m_fVELOZOOM(100.0f),
 	m_fVELOMOVE(VIEWPORT_MOVEVELO_DEFAULT),
 	m_fVELODIR(D3DX_PI/360),
 
-	m_damperVeloMove(0.9f,D3DXVECTOR3(0,0,0)),
-	m_damperVeloZoom(0.9f,0.0f),
-	m_damperVeloDir(0.9f,D3DXVECTOR3(0,0,0)),
+	m_damperVeloMove(0.85f,D3DXVECTOR3(0,0,0)),
+	m_damperVeloZoom(0.82f,0.0f),
+	m_damperVeloDir(0.85f,D3DXVECTOR3(0,0,0)),
 
 	m_bQUAKE_ACTIVE(FALSE),
 	m_fQUAKE_LIFE(0),
@@ -233,8 +233,8 @@ HRESULT DxViewPort::SetViewPort ()
 
 	D3DVIEWPORTQ ViewPort;
 
-	//	Note : ¹é ¹öÆÛ¸¦ °¡Á®¿Í¼­ È­¸éÀÇ »çÀÌÁî¸¦ ¾Ë¾Æ³½´Ù.. 
-	//		( ÁÖÀÇ : ¹İµå½Ã Release()¸¦ ÇØÁÖ¾î¾ß ÇÑ´Ù. )
+	//	Note : ë°± ë²„í¼ë¥¼ ê°€ì ¸ì™€ì„œ í™”ë©´ì˜ ì‚¬ì´ì¦ˆë¥¼ ì•Œì•„ë‚¸ë‹¤.. 
+	//		( ì£¼ì˜ : ë°˜ë“œì‹œ Release()ë¥¼ í•´ì£¼ì–´ì•¼ í•œë‹¤. )
 	//
 	LPDIRECT3DSURFACEQ pd3dBackBuffer;
 	hr = m_pd3dDevice->GetBackBuffer ( 0, 0, D3DBACKBUFFER_TYPE_MONO, &pd3dBackBuffer );
@@ -250,7 +250,7 @@ HRESULT DxViewPort::SetViewPort ()
 	ViewPort.MinZ = 0.0f;
 	ViewPort.MaxZ = 1.0f;
 
-	pd3dBackBuffer->Release ();	// * (Áß¿ä) ¹é¹öÆÛÀÇ ref ¸¦ °¨¼Ò½ÃÅ²´Ù.
+	pd3dBackBuffer->Release ();	// * (ì¤‘ìš”) ë°±ë²„í¼ì˜ ref ë¥¼ ê°ì†Œì‹œí‚¨ë‹¤.
 
 	m_ViewPort = ViewPort;
 	return m_pd3dDevice->SetViewport ( &m_ViewPort );
@@ -268,7 +268,7 @@ void DxViewPort::CameraJump ( D3DXVECTOR3 &vJump )
 	m_vLookatPt = vJump;
 	m_vFromPt = m_vLookatPt - vCameraDir*fCameraLength;
 
-	//	Note : Ä«¸Ş¶ó Èçµé¸² È¿°ú.
+	//	Note : ì¹´ë©”ë¼ í”ë“¤ë¦¼ íš¨ê³¼.
 	//
 	if ( m_bQUAKE_ACTIVE )
 	{
@@ -389,18 +389,18 @@ void DxViewPort::CameraZoom ( float fZoomOut )
 #ifdef _WIN64
     CameraRoundingGuard cameraRounding;
 #endif
-	//	Note : ÁÜ °Å¸® Á¶Á¤.
+	//	Note : ì¤Œ ê±°ë¦¬ ì¡°ì •.
 	m_fLength += fZoomOut;
 	if ( m_fLength < m_fZOOMIN )		m_fLength = m_fZOOMIN;
 	else if ( m_fLength > m_fZOOMOUT )	m_fLength = m_fZOOMOUT;
 
 	m_fLengthModify = m_fLength;
 
-	//	Note : ÇöÁ¦ ¹æÇâ.
+	//	Note : í˜„ì œ ë°©í–¥.
 	D3DXVECTOR3 vCameraDir = m_vLookatPt - m_vFromPt;
 	D3DXVec3Normalize ( &vCameraDir, &vCameraDir );
 
-	//	Note : Ä«¸Ş¶ó ÁÜ.
+	//	Note : ì¹´ë©”ë¼ ì¤Œ.
 	m_vFromPt = m_vLookatPt - vCameraDir*m_fLengthModify;
 
 	ComputeClipPoint ();
@@ -412,12 +412,12 @@ void DxViewPort::CameraZoom ( float fZoomOut )
 	D3DXVECTOR3 vCollision(0,0,0);
 	bool bCOL(false);
 
-	//	ºä ÇÁ¸®Áò ¼±ºĞ.
+	//	ë·° í”„ë¦¬ì¦˜ ì„ ë¶„.
 	//
 	for ( int i=0; i<4; ++i )
 	{
 		vP1 = m_ptViewPort[i];
-		vP1.y -= 3; // Memo : Ä«¸Ş¶ó°¡ Áö¸éÀ» ¶Õ°í µé¾î°¡´Â °ÍÀ» ¹æÁö.
+		vP1.y -= 3; // Memo : ì¹´ë©”ë¼ê°€ ì§€ë©´ì„ ëš«ê³  ë“¤ì–´ê°€ëŠ” ê²ƒì„ ë°©ì§€.
 		vP2 = m_vLookatPt;
 
 		bCOL = CollisionMap ( vP1, vP2, vCollision );
@@ -433,7 +433,7 @@ void DxViewPort::CameraZoom ( float fZoomOut )
 		}
 	}
 
-	//	ºä Áß½É ¼±ºĞ.
+	//	ë·° ì¤‘ì‹¬ ì„ ë¶„.
 	//
 	{
 		vP1 = m_vFromPt;
@@ -489,13 +489,13 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 #endif
 	if ( vRotate.x==0.0f && vRotate.y==0.0f && vRotate.z==0.0f )		return;
 
-	//	Note : ¸Ó¸® È¸Àü.
+	//	Note : ë¨¸ë¦¬ íšŒì „.
 	//
 	if ( bFrom )
 	{
 		D3DXVECTOR3 vCameraDir = m_vLookatPt - m_vFromPt;
 
-		//	Note : ÇöÁ¦ÀÇ È¸Àü°ª.
+		//	Note : í˜„ì œì˜ íšŒì „ê°’.
 		//
 		float Length, LengthXZ;
 		float thetaX, thetaY;
@@ -507,19 +507,19 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 
 		LengthXZ = (float) sqrt ( vCameraDir.x*vCameraDir.x + vCameraDir.z*vCameraDir.z );
 		
-		//	Note : ¼ö½ÄÀÇ Æ¯¼º»ó LengthXZ°¡... 0°¡µÇ¸é... ¹®Á¦°¡ ¹ß»ıÇÑ´Ù.
+		//	Note : ìˆ˜ì‹ì˜ íŠ¹ì„±ìƒ LengthXZê°€... 0ê°€ë˜ë©´... ë¬¸ì œê°€ ë°œìƒí•œë‹¤.
 		//
 		if ( LengthXZ == 0 )	LengthXZ = 0.001f;
 
 		thetaY = (float) acos ( vCameraDir.x / LengthXZ );
 		if ( vCameraDir.z>0 )	thetaY = -thetaY;
 
-		//	Note : È¸Àü Àû¿ë.
+		//	Note : íšŒì „ ì ìš©.
 		//
 		thetaX += vRotate.x;
 		thetaY += vRotate.y;
 
-		//	Note : È¸Àü Á¦ÇÑ °ª.
+		//	Note : íšŒì „ ì œí•œ ê°’.
 		//
 		if ( m_dwFlag & DXVP_LIMITDIR )
 		{
@@ -527,9 +527,9 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 			else if ( m_fLOWXDIR > thetaX )	thetaX = m_fLOWXDIR;
 		}
 
-		//	Note : Ä«¸Ş¶ó ¹æÇâ ´ÜÀ§ ¹éÅÍ °è»ê.
+		//	Note : ì¹´ë©”ë¼ ë°©í–¥ ë‹¨ìœ„ ë°±í„° ê³„ì‚°.
 		//
-		//		Dir = { 1, 0, 0 } ÀÇ ÃÊ±â°ª¿¡¼­ È¸Àü ½ÃÅ´.
+		//		Dir = { 1, 0, 0 } ì˜ ì´ˆê¸°ê°’ì—ì„œ íšŒì „ ì‹œí‚´.
 		//
 		D3DXVECTOR3 Dir;
 		Dir.y = (float) sin(thetaX);
@@ -542,13 +542,13 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 
 		m_vLookatPt = m_vFromPt + Dir*Length;
 	}
-	//	Note : Ä«¸Ş¶ó È¸Àü.
+	//	Note : ì¹´ë©”ë¼ íšŒì „.
 	//
 	else
 	{
 		D3DXVECTOR3 vCameraDir = m_vFromPt - m_vLookatPt;
 
-		//	Note : ÇöÁ¦ÀÇ È¸Àü°ª.
+		//	Note : í˜„ì œì˜ íšŒì „ê°’.
 		//
 		float Length, LengthXZ;
 		float thetaX, thetaY;
@@ -558,7 +558,7 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 
 		thetaX = (float) asin ( vCameraDir.y / Length );
 
-		//	Note : ¼ö½ÄÀÇ Æ¯¼º»ó LengthXZ°¡... 0°¡µÇ¸é... ¹®Á¦°¡ ¹ß»ıÇÑ´Ù.
+		//	Note : ìˆ˜ì‹ì˜ íŠ¹ì„±ìƒ LengthXZê°€... 0ê°€ë˜ë©´... ë¬¸ì œê°€ ë°œìƒí•œë‹¤.
 		//
 		LengthXZ = (float) sqrt ( vCameraDir.x*vCameraDir.x + vCameraDir.z*vCameraDir.z );
 		if ( LengthXZ == 0 )	LengthXZ = 0.001f;
@@ -566,19 +566,19 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 		thetaY = (float) acos ( vCameraDir.x / LengthXZ );
 		if ( vCameraDir.z>0 )	thetaY = -thetaY;
 
-		//	Note : È¸Àü Àû¿ë.
+		//	Note : íšŒì „ ì ìš©.
 		//
 		thetaX += vRotate.x;
 		thetaY += vRotate.y;
 
-		//	Note : È¸Àü Á¦ÇÑ °ª.
+		//	Note : íšŒì „ ì œí•œ ê°’.
 		//
 		if ( m_dwFlag & DXVP_LIMITDIR )
 		{
 			if ( m_fHIGHXDIR < thetaX )		thetaX = m_fHIGHXDIR;
 			else if ( m_fLOWXDIR > thetaX )	thetaX = m_fLOWXDIR;
 		}
-		//	Note : ¿¬»ê Æ¯¼º»ó "LengthXZ==0" ÀÌ µÇÁö ¾Êµµ·Ï Á¦ÇÑÇÒ ÇÊ¿ä°¡ ÀÖ´Ù.
+		//	Note : ì—°ì‚° íŠ¹ì„±ìƒ "LengthXZ==0" ì´ ë˜ì§€ ì•Šë„ë¡ ì œí•œí•  í•„ìš”ê°€ ìˆë‹¤.
 		//
 		else
 		{
@@ -587,13 +587,13 @@ void DxViewPort::CameraRotation ( D3DXVECTOR3 &vRotate, BOOL bFrom )
 			else if ( -fLIMIT > thetaX )	thetaX = -fLIMIT;
 		}
 
-		//	Note : Ä«¸Ş¶ó ¹æÇâ ´ÜÀ§ ¹éÅÍ °è»ê.
+		//	Note : ì¹´ë©”ë¼ ë°©í–¥ ë‹¨ìœ„ ë°±í„° ê³„ì‚°.
 		//
-		//		Dir = { 1, 0, 0 } ÀÇ ÃÊ±â°ª¿¡¼­ È¸Àü ½ÃÅ´.
+		//		Dir = { 1, 0, 0 } ì˜ ì´ˆê¸°ê°’ì—ì„œ íšŒì „ ì‹œí‚´.
 		//
 		D3DXVECTOR3 Dir;
 
-		//	Note : ÇÇÄ¡È¸Àü.
+		//	Note : í”¼ì¹˜íšŒì „.
 		//
 		Dir.y = (float) sin(thetaX);
 
@@ -627,7 +627,7 @@ void DxViewPort::CameraQuake ( float fLife, float fTerm, float fScale )
 	m_fQUAKE_TERM = fTerm;
 	m_fQUAKE_SCALE = fScale;
 
-	m_fQUAKE_LIFE = 1.f;	//	ÀÌ°ªÀ¸·Î ¹Ù²Ù¾î ÁÖ¾î¾ß ÇÏ´Âµ¥...Çö ´Ù¸¥°÷ Ã¼Å©ÀÎÀ¸·Î ¸øÇÏ°í ÀÖÀ½.
+	m_fQUAKE_LIFE = 1.f;	//	ì´ê°’ìœ¼ë¡œ ë°”ê¾¸ì–´ ì£¼ì–´ì•¼ í•˜ëŠ”ë°...í˜„ ë‹¤ë¥¸ê³³ ì²´í¬ì¸ìœ¼ë¡œ ëª»í•˜ê³  ìˆìŒ.
 	m_fQUAKE_SCALE = 1.f;
 
 	m_fQUAKE_TIMER = 0;
@@ -853,7 +853,7 @@ HRESULT DxViewPort::FrameMove ( float fTime, float fElapsedTime )
 
 		fZoom = m_damperVeloZoom.Calculate ( fZoom, fElapsedTime );
 
-		//	Note : Ä«¸Ş¶ó º¯°æ.
+		//	Note : ì¹´ë©”ë¼ ë³€ê²½.
 		//
 		/*if ( vMove.x || vMove.y || vMove.z )*/			CameraMove ( vMove );
         trace.requestedYaw=-vRotate.y; trace.requestedPitch=vRotate.x;
@@ -869,13 +869,13 @@ HRESULT DxViewPort::FrameMove ( float fTime, float fElapsedTime )
     trace.finalYaw=CameraTraceYaw(m_vFromPt,m_vLookatPt);
     WriteCameraTrace(trace,fElapsedTime,m_vFromPt,m_vLookatPt,bHandling,m_sCameraControl.bCameraControl);
 
-	//	Note : ºä ¸ŞÆ®¸¯½º Àû¿ë.
+	//	Note : ë·° ë©”íŠ¸ë¦­ìŠ¤ ì ìš©.
 	//
 	D3DXVECTOR3 vUP = ComputeUpVecter ( m_vLookatPt, m_vFromPt );
 	D3DXMatrixLookAtLH ( &m_matView, &m_vFromPt, &m_vLookatPt, &vUP );
 	m_pd3dDevice->SetTransform ( D3DTS_VIEW, &m_matView );
 
-	//	Note : °è»êÁßº¹À» ¸·±âÀ§ÇÔ
+	//	Note : ê³„ì‚°ì¤‘ë³µì„ ë§‰ê¸°ìœ„í•¨
 	//
 	m_vLookDir = m_vLookatPt - m_vFromPt;
 	m_fDistance = D3DXVec3Length ( &m_vLookDir );
@@ -895,7 +895,7 @@ HRESULT DxViewPort::FrameMove ( float fTime, float fElapsedTime )
 		D3DXVec3Normalize ( &m_vLookDir_Y0, &m_vLookDir_Y0 );
 	}
 
-	//	Note : ºäÇÁ¸®Áò Å¬¸³ÇÎ º¼·ı.
+	//	Note : ë·°í”„ë¦¬ì¦˜ í´ë¦½í•‘ ë³¼ë¥¨.
 	//
 	ComputeClipVolume ( m_CV );
 
@@ -964,8 +964,8 @@ void DxViewPort::ComputeBoundBox ( D3DXVECTOR3 *pt )
 
 	for(INT i = 0; i < 8; i++)
 	{
-		//	Note	:	iÀÇ °ªÀÌ 4ÀÌ»óÀÏ¶§
-		//				¸Õ°÷¿¡ ´ëÇÑ ÁÂÇ¥ÀÌ´Ù.
+		//	Note	:	iì˜ ê°’ì´ 4ì´ìƒì¼ë•Œ
+		//				ë¨¼ê³³ì— ëŒ€í•œ ì¢Œí‘œì´ë‹¤.
 
 		//	(1)
 		dist = (i & 0x4) ? m_fFarPlane : m_fNearPlane;
@@ -1033,8 +1033,8 @@ void DxViewPort::ComputeClipPoint ()
 
 	for(INT i = 0; i < 8; i++)
 	{
-		//	Note	:	iÀÇ °ªÀÌ 4ÀÌ»óÀÏ¶§
-		//				¸Õ°÷¿¡ ´ëÇÑ ÁÂÇ¥ÀÌ´Ù.
+		//	Note	:	iì˜ ê°’ì´ 4ì´ìƒì¼ë•Œ
+		//				ë¨¼ê³³ì— ëŒ€í•œ ì¢Œí‘œì´ë‹¤.
 
 		//	(1)
 		dist = (i & 0x4) ? m_fFarPlane : m_fNearPlane;
@@ -1135,10 +1135,10 @@ void DxViewPort::ComputeClipVolume ( CLIPVOLUME& cv )
 
 CLIPVOLUME DxViewPort::ComputeClipVolume ( D3DXVECTOR3	&vLookatPt, D3DXVECTOR3 &vFromPt, D3DXVECTOR3 &vUpVec, float fNearLength, BOOL bFar )
 {
-	float		fFarPlane	= 500.f;// m_fFarPlane * 0.7f;		// ¹İ»çÀÇ ºÎÇÏ¸¦ Á¶±İÀÌ¶óµµ ÁÙÀÌÀÚ.
+	float		fFarPlane	= 500.f;// m_fFarPlane * 0.7f;		// ë°˜ì‚¬ì˜ ë¶€í•˜ë¥¼ ì¡°ê¸ˆì´ë¼ë„ ì¤„ì´ì.
 	if ( bFar )	fFarPlane	= 1200.f;
 	float		fNearPlane	= m_fNearPlane;
-	fNearPlane = ( fNearLength > m_fNearPlane )  ? fNearLength : m_fNearPlane;	// Å¬¸®ÇÎ.. À§ÇØ¼­		¹İ»ç¿ë CV
+	fNearPlane = ( fNearLength > m_fNearPlane )  ? fNearLength : m_fNearPlane;	// í´ë¦¬í•‘.. ìœ„í•´ì„œ		ë°˜ì‚¬ìš© CV
 
 	return ComputeClipVolume ( vLookatPt, vFromPt, vUpVec, fNearPlane, fFarPlane, m_fWidth, m_fHeight, m_fFOV );
 }
@@ -1169,8 +1169,8 @@ CLIPVOLUME DxViewPort::ComputeClipVolume ( D3DXVECTOR3	&vLookatPt, D3DXVECTOR3 &
 
 	for(INT i = 0; i < 8; i++)
 	{
-		//	Note	:	iÀÇ °ªÀÌ 4ÀÌ»óÀÏ¶§
-		//				¸Õ°÷¿¡ ´ëÇÑ ÁÂÇ¥ÀÌ´Ù.
+		//	Note	:	iì˜ ê°’ì´ 4ì´ìƒì¼ë•Œ
+		//				ë¨¼ê³³ì— ëŒ€í•œ ì¢Œí‘œì´ë‹¤.
 
 		//	(1)
 		dist = (i & 0x4) ? fFarPlane : fNearPlane;
@@ -1269,7 +1269,7 @@ CLIPVOLUME DxViewPort::ComputeClipVolume ( D3DXVECTOR3	&vLookatPt, D3DXVECTOR3 &
 
 BOOL DxViewPort::GetMouseTargetPosWnd ( D3DXVECTOR3& vTargetPos )
 {
-	GASSERT(m_hWnd&&"À©µµ¿ìÇÚµéÀÌ ÃÊ±âÈ­ µÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+	GASSERT(m_hWnd&&"ìœˆë„ìš°í•¸ë“¤ì´ ì´ˆê¸°í™” ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
 
 	RECT rtWindow;
 	::GetWindowRect ( m_hWnd, &rtWindow );

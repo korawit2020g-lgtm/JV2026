@@ -49,9 +49,9 @@ namespace RENGINE_GLOBAL
 	bool	bDISP_CONSOLE		= false;
 	bool	bDISP_FPS			= false;
 
-	DWORD dwSamplerMinFilter = D3DTEXF_LINEAR;
-	DWORD dwSamplerMagFilter = D3DTEXF_LINEAR;
-	DWORD dwSamplerMaxAnisotropy = 0;
+	DWORD dwSamplerMinFilter = D3DTEXF_ANISOTROPIC;
+	DWORD dwSamplerMagFilter = D3DTEXF_ANISOTROPIC;
+	DWORD dwSamplerMaxAnisotropy = 16;
 
 	/* camera zoom gm command, Juver, 2020/06/10 */
 	float fCameraZoomMultiplier = 1.0f;

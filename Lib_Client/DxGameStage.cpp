@@ -31,7 +31,7 @@
 #include "../Lib_Engine/DxCommon/DxPostProcess.h"
 #include "../Lib_Engine/DxCommon/DxCubeMap.h"
 #include "../Lib_Engine/DxCommon/DxSkyMan.h"
-#include "../Lib_Engine/DxCommon/DxDynamicVB.h"	// »èÁ¦ ÇØ¾ßÇÑ´Ù.
+#include "../Lib_Engine/DxCommon/DxDynamicVB.h"	// ì‚­ì œ í•´ì•¼í•œë‹¤.
 #include "../Lib_Engine/DxCommon/DxSurfaceTex.h"
 
 #include "../Lib_Engine/DxEffect/DxEffectMan.h"
@@ -145,7 +145,7 @@ DxGameStage::~DxGameStage(void)
 
 HRESULT DxGameStage::ReSizeWindow ( WORD wWidth, WORD wHeight )
 {
-	//	Note : ÀÎÅÍÆäÀÌ½º ÃÊ±âÈ­.
+	//	Note : ì¸í„°íŽ˜ì´ìŠ¤ ì´ˆê¸°í™”.
 	//
 	CInnerInterface::GetInstance().SetResolution (MAKELONG(wHeight,wWidth));
 
@@ -210,7 +210,7 @@ HRESULT DxGameStage::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
 	WORD wWidth = 800;
 	WORD wHeight = 600;
 
-	//	Note : ÇöÀçÇØ»óµµ ¹Þ¾Æ¿À±â.
+	//	Note : í˜„ìž¬í•´ìƒë„ ë°›ì•„ì˜¤ê¸°.
 	//
 	LPDIRECT3DSURFACEQ pBackBuffer=NULL;
 	m_pd3dDevice->GetBackBuffer ( 0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer );
@@ -228,12 +228,12 @@ HRESULT DxGameStage::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
 	RPROFILE::Load ();
 	DXPARAMSET::LOADDATA();
 
-	//	Note : ÀÎÅÍÆäÀÌ½º ÃÊ±âÈ­.
+	//	Note : ì¸í„°íŽ˜ì´ìŠ¤ ì´ˆê¸°í™”.
 	//
 	CInnerInterface::GetInstance().SetResolution(MAKELONG(wHeight,wWidth));
 	CInnerInterface::GetInstance().OneTimeSceneInit();
 
-	//	Note : ºäÆ÷Æ®.
+	//	Note : ë·°í¬íŠ¸.
 	//
 	DxViewPort::GetInstance().SetGameCamera ();
 	D3DXVECTOR3 vFromPt		= D3DXVECTOR3( 0.0f, 70.0f, -70.0f );
@@ -247,20 +247,20 @@ HRESULT DxGameStage::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
 	if ( FAILED(hr) )	return hr;
 
 
-	//	Note : °¡ÀÌ¾ÆÅ¬¶óÀÌ¾ðÆ® ÃÊ±âÈ­.
+	//	Note : ê°€ì´ì•„í´ë¼ì´ì–¸íŠ¸ ì´ˆê¸°í™”.
 	//
 	hr = GLGaeaClient::GetInstance().InitDeviceObjects ( m_pd3dDevice );
 	GASSERT(!FAILED(hr)&&"GLGaeaClient::GetInstance().InitDeviceObjects");
 	if ( FAILED(hr) )	return hr;
 
-	//	Note : Ä³¸¯ÅÍ°¡ »ý¼ºµÉ ¸Ê »ý¼º.
+	//	Note : ìºë¦­í„°ê°€ ìƒì„±ë  ë§µ ìƒì„±.
 	//
 	SNATIVEID sMapID = m_CharJoinData.m_sMapID;
 	hr = GLGaeaClient::GetInstance().SetActiveMap ( sMapID, m_CharJoinData.m_vPos );
 	GASSERT(!FAILED(hr)&&"GLGaeaClient::GetInstance().SetActiveMap");
 	if ( FAILED(hr) )	return hr;
 
-	//	Note : Ä³¸¯ÅÍ¸¦ ¸Ê»ó¿¡ À§Ä¡½ÃÅ´.
+	//	Note : ìºë¦­í„°ë¥¼ ë§µìƒì— ìœ„ì¹˜ì‹œí‚´.
 	//
 	NavigationMesh* pNavi = GLGaeaClient::GetInstance().GetActiveMap()->GetNaviMesh();
 	GLCharacter* pCharacter = GLGaeaClient::GetInstance().GetCharacter();
@@ -274,12 +274,12 @@ HRESULT DxGameStage::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
 	CInnerInterface::GetInstance().SetThaiCCafeClass( pCharacter->m_dwThaiCCafeClass );
 #endif
 	
-	// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
+	// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
 #if defined( MYE_PARAM ) || defined(MY_PARAM)
 	CInnerInterface::GetInstance().SetThaiCCafeClass( pCharacter->m_nMyCCafeClass );
 #endif
 
-	//	Note : Ä³¸¯ÅÍ À§Ä¡·Î Ä«¸Þ¶ó º¸³¿.
+	//	Note : ìºë¦­í„° ìœ„ì¹˜ë¡œ ì¹´ë©”ë¼ ë³´ëƒ„.
 	D3DXVECTOR3 vCamera = GLGaeaClient::GetInstance().GetCharacter()->GetPosition();
 	vCamera.y += 10.0f;
 	DxViewPort::GetInstance().CameraJump ( vCamera );
@@ -310,7 +310,7 @@ HRESULT DxGameStage::RestoreDeviceObjects ()
     pBackBuffer->GetDesc( &m_d3dsdBackBuffer );
     pBackBuffer->Release();
 
-	//	Note : ºäÆ÷Æ®
+	//	Note : ë·°í¬íŠ¸
 	//
 	DxViewPort::GetInstance().SetProjection ( D3DX_PI/4, (float)m_d3dsdBackBuffer.Width, 
 		(float)m_d3dsdBackBuffer.Height, 5.0f, 1100.0f );
@@ -381,17 +381,17 @@ HRESULT DxGameStage::FrameMove ( float m_fTime, float m_fElapsedTime )
 	//	}
 	//}
 
-	////	Note : ³¯¾¾ º¯È­ °­Á¦ Å×½ºÆ®.
+	////	Note : ë‚ ì”¨ ë³€í™” ê°•ì œ í…ŒìŠ¤íŠ¸.
 	////
 	//if ( DxInputDevice::GetInstance().GetKeyState(DIK_F6)&DXKEY_UP )
 	//	DxWeatherMan::GetInstance()->SetCheckAuto	( !DxWeatherMan::GetInstance()->GetCheckAuto() );
 
-	////	Note : ±×¸²ÀÚ º¯È­ °­Á¦ Å×½ºÆ®.
+	////	Note : ê·¸ë¦¼ìž ë³€í™” ê°•ì œ í…ŒìŠ¤íŠ¸.
 	////
 	//if ( DxInputDevice::GetInstance().GetKeyState(DIK_F5)&DXKEY_UP )
 	//	DxShadowMap::GetInstance().SetShadowDetail	( (EMSHADOWDETAIL) ((DxShadowMap::GetInstance().GetShadowDetail()+1)%5) );
 
-	// float Á¤È®µµ Ã¼Å©
+	// float ì •í™•ë„ ì²´í¬
 	CheckControlfp();
 
 	if ( DxInputDevice::GetInstance().GetKeyState(DIK_F12)&DXKEY_DOWN )
@@ -399,7 +399,7 @@ HRESULT DxGameStage::FrameMove ( float m_fTime, float m_fElapsedTime )
 		m_bUseInterface = !m_bUseInterface;
 	}
 
-	//	Note : ÀÎÅÍÆÐÀÌ½º ¾÷´ëÀÌÆ®.
+	//	Note : ì¸í„°íŒ¨ì´ìŠ¤ ì—…ëŒ€ì´íŠ¸.
 	//
 	PROFILE_BEGIN("CInnerInterface::FrameMove");
 	if( m_bUseInterface && CInnerInterface::GetInstance().IsDeviceObjectsReady() )
@@ -436,7 +436,7 @@ HRESULT DxGameStage::FrameMove ( float m_fTime, float m_fElapsedTime )
 	PVPPBG::ManagerClient::GetInstance().FrameMove( m_fTime, m_fElapsedTime );
 	PROFILE_END("PVPClubDeathMatchClient::FrameMove");
 
-	//	Note : ÄÉ¸¯ÅÍ ÀÌµ¿¿¡ µû¸¥ Ä«¸Þ¶ó Á¦¾î.
+	//	Note : ì¼€ë¦­í„° ì´ë™ì— ë”°ë¥¸ ì¹´ë©”ë¼ ì œì–´.
 	//
 	D3DXVECTOR3 vCamera = GLGaeaClient::GetInstance().GetCharacter()->GetPosition();
 	vCamera.y += 10.0f;
@@ -447,7 +447,7 @@ HRESULT DxGameStage::FrameMove ( float m_fTime, float m_fElapsedTime )
 	GLPVPWoeClient::GetInstance().FrameMove(m_fTime, m_fElapsedTime);
 	PROFILE_END("GLPVPWoeClient::FrameMove");
 
-	// Note : È­¸é È¿°ú
+	// Note : í™”ë©´ íš¨ê³¼
 	DxEffProjMan::GetInstance().FrameMove( m_fElapsedTime );
 
 	//CDebugSet::ToView ( 0, 11, "ime composition : %d", DXInputString::GetInstance().CheckComposition() );
@@ -460,7 +460,7 @@ HRESULT DxGameStage::Render ()
 	HRESULT hr;
 	CLIPVOLUME &CV = DxViewPort::GetInstance().GetClipVolume ();
 
-	//	Note : ³¯¾¾ ¸Þ´ÏÁ®
+	//	Note : ë‚ ì”¨ ë©”ë‹ˆì ¸
 	//
 	PROFILE_BEGIN2("Weather Render_Prev");
 	DxWeatherMan::GetInstance()->Render_Prev ( m_pd3dDevice );
@@ -470,22 +470,22 @@ HRESULT DxGameStage::Render ()
 	DxEnvironment::GetInstance().Render ( m_pd3dDevice, NULL, GLGaeaClient::GetInstance().GetActiveMap()->GetLandMan() );
 	PROFILE_END2("Environment Render");
 
-	//	Note : ÁöÇü ·£´õ.
+	//	Note : ì§€í˜• ëžœë”.
 	//
 	if ( m_d3dCaps.RasterCaps & D3DPRASTERCAPS_FOGVERTEX )		m_pd3dDevice->SetRenderState ( D3DRS_FOGENABLE, TRUE );
 
-	//	Note : ÁöÇü, Ä³¸¯ÅÍ, Ä³¸¯ÅÍ ±×¸²ÀÚ, Ä³¸¯ÅÍ ¹Ý»ç.
+	//	Note : ì§€í˜•, ìºë¦­í„°, ìºë¦­í„° ê·¸ë¦¼ìž, ìºë¦­í„° ë°˜ì‚¬.
 	PROFILE_BEGIN2("GLGaeaClient::Render");
 	hr = GLGaeaClient::GetInstance().Render ( CV, m_sGameStageInfo  );
 	PROFILE_END2("GLGaeaClient::Render");
 	if ( FAILED(hr) )	return hr;
 
-	//	Note : ÁöÇü¿¡ °ü·ÃµÈ È¿°ú ·£´õ, ÇÏ´Ã ·£´õ.
+	//	Note : ì§€í˜•ì— ê´€ë ¨ëœ íš¨ê³¼ ëžœë”, í•˜ëŠ˜ ëžœë”.
 	PROFILE_BEGIN2("GLGaeaClient::RenderEff");
 	GLGaeaClient::GetInstance().RenderEff ( CV );
 	PROFILE_END2("GLGaeaClient::RenderEff");
 
-	//	Note : È¿°ú
+	//	Note : íš¨ê³¼
 	PROFILE_BEGIN2("DxEffGroupPlayer::Render");
 	DxEffGroupPlayer::GetInstance().Render ( m_pd3dDevice );
 	PROFILE_END2("DxEffGroupPlayer::Render");
@@ -494,7 +494,7 @@ HRESULT DxGameStage::Render ()
 	DxEffExtra::GetInstance().Render ( m_pd3dDevice );
 	PROFILE_END2("DxEffExtra::Render");
 
-	// Note : ÃÖÀûÈ­ÇÑ Eff
+	// Note : ìµœì í™”í•œ Eff
 	OPTMManager::GetInstance().Render( m_pd3dDevice );
 
 	PROFILE_BEGIN2("GLGaeaClient::RenderPickAlpha");
@@ -503,17 +503,17 @@ HRESULT DxGameStage::Render ()
 
 	if ( m_d3dCaps.RasterCaps & D3DPRASTERCAPS_FOGVERTEX )		m_pd3dDevice->SetRenderState ( D3DRS_FOGENABLE, FALSE );
 
-	//	Note : ³¯¾¾ ¸Þ´ÏÁ®
+	//	Note : ë‚ ì”¨ ë©”ë‹ˆì ¸
 	//
 	PROFILE_BEGIN2("Weather Render");
 	DxWeatherMan::GetInstance()->Render ( m_pd3dDevice );
 	PROFILE_END2("Weather Render");
 
-	//	Note : Å¥ºê ÅØ½ºÃÄ ·»´õ¸µ..!!
+	//	Note : íë¸Œ í…ìŠ¤ì³ ë Œë”ë§..!!
 	//
 	DxCubeMap::GetInstance().Render ( m_pd3dDevice );
 
-	//	Note : ±Û·Î¿ì Ã³¸®¸¦ ÇÏ±âÀ§ÇØ »ç¿ë ÇÑ´Ù.
+	//	Note : ê¸€ë¡œìš° ì²˜ë¦¬ë¥¼ í•˜ê¸°ìœ„í•´ ì‚¬ìš© í•œë‹¤.
 	//
 	
 	//	Note : Glow 
@@ -521,7 +521,7 @@ HRESULT DxGameStage::Render ()
 	DxGlowMan::GetInstance().Render ( m_pd3dDevice );
 	DxGlowMan::GetInstance().RenderBURN( m_pd3dDevice );
 
-	//	Note : Wave µÇ¾ß ÇÏ´Â°ÍÀ» ÀúÀåÈÄ ¸¶Áö¸·À¸·Î »Ñ¸°´Ù.
+	//	Note : Wave ë˜ì•¼ í•˜ëŠ”ê²ƒì„ ì €ìž¥í›„ ë§ˆì§€ë§‰ìœ¼ë¡œ ë¿Œë¦°ë‹¤.
 	//
 	PROFILE_BEGIN2("DxEnvironment::UserToRefraction()");
 	DxEnvironment::GetInstance().UserToRefraction ( m_pd3dDevice );
@@ -531,10 +531,10 @@ HRESULT DxGameStage::Render ()
 	DxEnvironment::GetInstance().RenderWave ( m_pd3dDevice, DxEffectMan::GetInstance().GetBumpTexture() );
 	PROFILE_END2("DxEnvironment::RenderWave()");
 
-	// Note : ÈÄÃ³¸®
+	// Note : í›„ì²˜ë¦¬
 	DxPostProcess::GetInstance().Render( m_pd3dDevice );
 
-	// Note : È­¸é È¿°ú
+	// Note : í™”ë©´ íš¨ê³¼
 	DxEffProjMan::GetInstance().Render( m_pd3dDevice );
 
     // All visible 3D categories contribute their existing highlight colors.
@@ -561,6 +561,13 @@ HRESULT DxGameStage::Render ()
             }
         }
         if (hasViewport) m_pd3dDevice->SetViewport(&glowViewport);
+    }
+
+    // Modern post-processing pass (CAS sharpen + ACES filmic tone + vibrance + subtle vignette)
+    // Runs on the 3D scene before UI so menus and Thai text remain crisp and untouched.
+    if ( ROPTION::bPost )
+    {
+        DxSceneGlow::GetInstance().RenderModernLook( m_pd3dDevice );
     }
 
 	PROFILE_BEGIN2("CInnerInterface Render");
@@ -621,7 +628,7 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_CharJoinData.m_CharData2.m_sLastCallMapID = pCharJoin->sLastCallMapID;
 			m_CharJoinData.m_CharData2.m_vLastCallPos = pCharJoin->vLastCallPos;
 			m_CharJoinData.m_CharData2.m_dwThaiCCafeClass = pCharJoin->dwThaiCCafeClass;
-			m_CharJoinData.m_CharData2.m_nMyCCafeClass	  = pCharJoin->nMyCCafeClass;	// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
+			m_CharJoinData.m_CharData2.m_nMyCCafeClass	  = pCharJoin->nMyCCafeClass;	// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
 			/*12-16-24, daily login - CNDev*/
 			m_CharJoinData.m_dwNumDailyLoginData = pCharJoin->dwNumDailyLoginData;
 			
@@ -723,23 +730,23 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETLOBBY_QUEST_END *pNetMsg = (GLMSG::SNETLOBBY_QUEST_END *) nmg;
 
-			//	Note : ¹öÆÛ »ý¼º.
+			//	Note : ë²„í¼ ìƒì„±.
 			//
 			CByteStream sByteStream;
 			sByteStream.WriteBuffer ( pNetMsg->arraySTREAM, pNetMsg->dwLengthStream );
 			
-			//	Note : Äù½ºÆ® »ý¼º.
+			//	Note : í€˜ìŠ¤íŠ¸ ìƒì„±.
 			//
 			GLQUESTPROG sQUEST_PROG_END;
 			sQUEST_PROG_END.GET_BYBUFFER ( sByteStream );
 
-			//	Note : ¸®½ºÆ®¿¡ µî·Ï.
+			//	Note : ë¦¬ìŠ¤íŠ¸ì— ë“±ë¡.
 			//
 			
 			GLQuestPlay::MAPQUEST& mapQUEST = m_CharJoinData.m_CharData2.m_cQuestPlay.GetQuestEnd();
 			if ( m_CharJoinData.m_CharData2.m_cQuestPlay.InsertEnd ( sQUEST_PROG_END ) )
 			{
-				// ¼º°ø ÇÒ¶§ Áõ°¡
+				// ì„±ê³µ í• ë•Œ ì¦ê°€
 				++m_CharJoinData.m_dwReceiveQuestEnd;
 			}
 
@@ -758,12 +765,12 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 			CByteStream sByteStream;
 			sByteStream.WriteBuffer ( pNetMsg->arraySTREAM, pNetMsg->dwLengthStream );
 			
-			//	Note : Äù½ºÆ® »ý¼º.
+			//	Note : í€˜ìŠ¤íŠ¸ ìƒì„±.
 			//
 			GLQUESTPROG sQUEST_PROG_NEW;
 			sQUEST_PROG_NEW.GET_BYBUFFER ( sByteStream );
 
-			//	Note : ¸®½ºÆ®¿¡ µî·Ï.
+			//	Note : ë¦¬ìŠ¤íŠ¸ì— ë“±ë¡.
 			//
 			
 			GLQuestPlay::MAPQUEST& mapQUEST = m_CharJoinData.m_CharData2.m_cQuestPlay.GetQuestProc();
@@ -848,7 +855,7 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_CharJoinData.m_cCLUB.m_dwAllianceBattleLose = pNetMsg->dwAllianceBattleLose;
 			m_CharJoinData.m_cCLUB.m_dwAllianceBattleDraw = pNetMsg->dwAllianceBattleDraw;
 
-			//	Note : Å¬·´ ¸â¹ö¿ø ÁöÁ¤.
+			//	Note : í´ëŸ½ ë©¤ë²„ì› ì§€ì •.
 			m_CharJoinData.m_bReceiveClubInfo = true;
 			m_CharJoinData.m_dwClubMember = pNetMsg->dwMEMBER_NUM;
 			m_CharJoinData.m_dwClubAlliance = pNetMsg->dwALLIANCE_NUM;
@@ -1151,19 +1158,19 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 			}
 		}break;
 
-	case NET_MSG_CHAT_FB:				// Ã¤ÆÃ¸Þ½ÃÁö
-	case NET_MSG_CHAT_CTRL_FB:			// °ü¸®ÀÚ¿ë Ã¤ÆÃ¸Þ½ÃÁö
+	case NET_MSG_CHAT_FB:				// ì±„íŒ…ë©”ì‹œì§€
+	case NET_MSG_CHAT_CTRL_FB:			// ê´€ë¦¬ìžìš© ì±„íŒ…ë©”ì‹œì§€
 	case NET_MSG_SERVER_GENERALCHAT:
 	case NET_MSG_CHAT_PRIVATE_FAIL:
 	case NET_MSG_CHAT_GENERAL_FAIL:
 	case NET_MSG_CHAT_BLOCK:
-	case NET_MSG_APEX_ANSWER:			// APEX ¸Þ¼¼Áö
+	case NET_MSG_APEX_ANSWER:			// APEX ë©”ì„¸ì§€
 	case NET_MSG_GCTRL_REQ_TAKE_FB:
 	case NET_MSG_GCTRL_DROP_OUT_FORCED:
-	case NET_MSG_GCTRL_PARTY_LURE_TAR:	//	ÆÄÆ¼ °¡ÀÔ ¿äÃ» ÀÀ´ä ÀýÂ÷ ÇÊ¿ä.
+	case NET_MSG_GCTRL_PARTY_LURE_TAR:	//	íŒŒí‹° ê°€ìž… ìš”ì²­ ì‘ë‹µ ì ˆì°¨ í•„ìš”.
 	case NET_MSG_GCTRL_TRADE_TAR:
 	case NET_MSG_GCTRL_CONFRONT_TAR:
-	case NET_MSG_EVENT_LOTTERY_FB:		//	º¹±Ç
+	case NET_MSG_EVENT_LOTTERY_FB:		//	ë³µê¶Œ
 		if ( DxGlobalStage::GetInstance().GetActiveStage() == DxGlobalStage::GetInstance().GetGameStage() )
 		{
 			CInnerInterface::GetInstance().MsgProcess ( nmg );
@@ -1171,7 +1178,7 @@ void DxGameStage::MsgProcess ( NET_MSG_GENERIC* nmg )
 		break;
 
 	default:
-		CDebugSet::ToListView ( "DxGameStage::MsgProcess() ºÐ·ùµÇÁö ¾ÊÀº ¸Þ½ÃÁö ¼ö½Å. TYPE[%d]", nmg->nType );
+		CDebugSet::ToListView ( "DxGameStage::MsgProcess() ë¶„ë¥˜ë˜ì§€ ì•Šì€ ë©”ì‹œì§€ ìˆ˜ì‹ . TYPE[%d]", nmg->nType );
 		break;
 	};
 }

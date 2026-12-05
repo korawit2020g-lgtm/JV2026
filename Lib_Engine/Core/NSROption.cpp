@@ -42,9 +42,9 @@ namespace ROPTION
 	BOOL				bRefract			= TRUE;
 	BOOL				bGlow				= TRUE;
 	BOOL				bPost				= TRUE;
-	BOOL				bFrameLimit			= TRUE;
+	BOOL				bFrameLimit			= FALSE;
 	DWORD				dwSkinDetail		= 2;
-	DWORD				dwTextureFilter		= 0;
+	DWORD				dwTextureFilter		= 4;
 	DWORD				dwFogRange			= 0;
 
 	BOOL				bBUFF_SFX			= TRUE;
