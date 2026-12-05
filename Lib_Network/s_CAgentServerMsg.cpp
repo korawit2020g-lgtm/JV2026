@@ -117,6 +117,9 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 				{
 					CConsoleMessage::GetInstance()->Write( _T("Error HeartBit Error %s, %s , UserID : %s, CloseClient( %d )"), 
 															   szEncryptKey, szEncKey, m_pClientManager->GetUserID( pMsg->dwClient ), pMsg->dwClient );					
+					CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+						"Action=DISCONNECTED Reason=HEARTBEAT_MISMATCH ClientID=%u IP=%s UserNum=%d UserID=%s",
+						pMsg->dwClient, m_pClientManager->GetClientIP( pMsg->dwClient ), m_pClientManager->GetUserNum( pMsg->dwClient ), m_pClientManager->GetUserID( pMsg->dwClient ) );
 					CloseClient( pMsg->dwClient );
 					return NET_ERROR;
 				}
@@ -175,6 +178,9 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 		if ( dwClient < (DWORD)m_nMaxClient || dwClient >= (DWORD)(m_nMaxClient * 2) )
 		{
 			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed MET_MSG_GAME_JOIN_FIELDSVR_FB from client %u"), dwClient );
+			CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+				"Action=DISCONNECTED Reason=SPOOFED_FIELD_JOIN_FB ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
+				dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
 			CloseClient( dwClient );
 			return NET_ERROR;
 		}
@@ -255,6 +261,9 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 		if ( dwClient < (DWORD)m_nMaxClient )
 		{
 			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed internal msg %d from client %u"), nmg->nType, dwClient );
+			CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+				"Action=DISCONNECTED Reason=SPOOFED_INTERNAL_MSG ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
+				dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
 			CloseClient( dwClient );
 			return NET_ERROR;
 		}

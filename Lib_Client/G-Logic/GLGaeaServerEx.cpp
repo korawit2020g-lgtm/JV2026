@@ -1213,6 +1213,16 @@ void GLGaeaServer::VariableCheckResult( DWORD dwClientID, DWORD dwGaeaID, GLMSG:
 			break;
 		};
 
+		const D3DXVECTOR3& vPos = pChar->GetPosition();
+		CDebugSet::ToFileWithTime( "_anticheat_audit.txt",
+			"Action=KICKED Reason=%s Code=%d UserNum=%u UserID=%s CharID=%u CharName=%s Lv=%u Map=(%u,%u) Pos=(%.1f,%.1f,%.1f) Val1=%.4f Val2=%.4f",
+			szReason, (int)pNetMsg->emCheck,
+			pChar->GetUserID(), pChar->m_szUID,
+			pChar->m_dwCharID, pChar->m_szName, (unsigned)pChar->m_wLevel,
+			(unsigned)pChar->m_sMapID.wMainID, (unsigned)pChar->m_sMapID.wSubID,
+			vPos.x, vPos.y, vPos.z,
+			pNetMsg->fVar1, pNetMsg->fVar2 );
+
 		CConsoleMessage::GetInstance()->Write( _T("SECURITY:AntiCheat violation [%u] %s reason=%s (%.2f, %.2f) - kicking"),
 			pChar->m_dwCharID, pChar->m_szName, szReason, pNetMsg->fVar1, pNetMsg->fVar2 );
 

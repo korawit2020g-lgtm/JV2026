@@ -503,6 +503,9 @@ int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 		else if ( ++m_dwRatePacketCount > 400 )
 		{
 			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Packet flood detected from %s (%u/sec)"), m_szIp, m_dwRatePacketCount );
+			CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+				"Action=FLOOD_DROP Reason=PACKET_RATE_LIMIT IP=%s Port=%u UserNum=%d UserID=%s PacketsPerSec=%u LastSize=%u",
+				m_szIp, (unsigned)m_usPort, GetUserNum(), GetUserID(), m_dwRatePacketCount, dwSize );
 			ResetRcvBuffer();
 			return NET_ERROR;
 		}
