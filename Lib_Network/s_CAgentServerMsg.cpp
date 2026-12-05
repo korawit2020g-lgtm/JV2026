@@ -86,7 +86,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
     case NET_MSG_GCTRL_JDUNGEON_COMMAND:
     case NET_MSG_GCTRL_JDUNGEON_STATUS: return NET_ERROR;
     case NET_MSG_GCTRL_JDUNGEON_REQUEST:
-        if(dwClient>=(DWORD)m_pClientManager->GetMaxClient())return NET_ERROR;
+        if(dwClient>=(DWORD)m_pClientManager->GetMaxClient()||!m_pClientManager->IsAccountPass(dwClient))return NET_ERROR;
         GLAgentServer::GetInstance().MsgProcess(nmg,dwClient,dwGaeaID);return NET_OK;
     case NET_MSG_GCTRL_LIVESHOP_DB_RESULT: return NET_ERROR;
     case NET_MSG_GCTRL_SHOP_CAP_REQUEST:
@@ -95,23 +95,30 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
     case NET_MSG_GCTRL_LIVESHOP_OPEN:
     case NET_MSG_GCTRL_LIVESHOP_QUOTE:
     case NET_MSG_GCTRL_LIVESHOP_COMMIT:
-        if(dwClient>=(DWORD)m_pClientManager->GetMaxClient())return NET_ERROR;
+        if(dwClient>=(DWORD)m_pClientManager->GetMaxClient()||!m_pClientManager->IsAccountPass(dwClient))return NET_ERROR;
         GLAgentServer::GetInstance().MsgProcess(nmg,dwClient,dwGaeaID);return NET_OK;
 	case NET_MSG_HEARTBEAT_CLIENT_ANS:
 		{
+			if ( nmg->dwSize != sizeof(NET_HEARTBEAT_CLIENT_ANS) )
+			{
+				CloseClient( pMsg->dwClient );
+				return NET_ERROR;
+			}
 			NET_HEARTBEAT_CLIENT_ANS* nmg2 = ( NET_HEARTBEAT_CLIENT_ANS* ) nmg;
 			TCHAR* szEncKey = m_pClientManager->GetEncKey( pMsg->dwClient );
 			if ( _tcslen( szEncKey ) > 0  )
 			{				
 				TCHAR szEncryptKey[ENCRYPT_KEY+1];
 				memcpy( szEncryptKey, nmg2->szEnCrypt, sizeof(TCHAR) * ENCRYPT_KEY+1 );
+				szEncryptKey[ENCRYPT_KEY] = 0;
 				
 				m_Tea.decrypt (szEncryptKey, ENCRYPT_KEY+1);
 				if ( _tcscmp( szEncryptKey, szEncKey ) )
 				{
 					CConsoleMessage::GetInstance()->Write( _T("Error HeartBit Error %s, %s , UserID : %s, CloseClient( %d )"), 
 															   szEncryptKey, szEncKey, m_pClientManager->GetUserID( pMsg->dwClient ), pMsg->dwClient );					
-					break;
+					CloseClient( pMsg->dwClient );
+					return NET_ERROR;
 				}
 			}
 
@@ -163,8 +170,16 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	case NET_MSG_LOBBY_GAME_JOIN : 			MsgGameJoin(pMsg);					break;
 	// DB 스레드->에이젼트서버 : DB에서 읽어진 정보로 케릭터 접속 시도.
     case NET_MSG_AGENT_REQ_JOIN: return NET_ERROR;
-	// Field->Agent : 캐릭터가 조인했음 
-	case MET_MSG_GAME_JOIN_FIELDSVR_FB :	MsgLobbyCharJoinField(pMsg);		break;		
+	// Field->Agent : 캐릭터가 조인했음 (must originate from paired Field slot)
+	case MET_MSG_GAME_JOIN_FIELDSVR_FB :
+		if ( dwClient < (DWORD)m_nMaxClient || dwClient >= (DWORD)(m_nMaxClient * 2) )
+		{
+			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed MET_MSG_GAME_JOIN_FIELDSVR_FB from client %u"), dwClient );
+			CloseClient( dwClient );
+			return NET_ERROR;
+		}
+		MsgLobbyCharJoinField(pMsg);
+		break;		
 	// Apex Data 메세지	// Apex 적용
 	case NET_MSG_APEX_DATA:					MsgApexData(pMsg);					break;
 	// Apex 적용( 홍콩 )
@@ -202,17 +217,32 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	/*dmk14 ingame web*/
 	case NET_MSG_FORGOTPASS:				MsgForgotPass( pMsg );				break;
 	case NET_MSG_CHANGEPASS:				MsgForgotChangePass( pMsg );		break;
-	case NET_MSG_SELCHAR_CHANGEPASS:		MsgSelcharChangePass( pMsg );		break;
-	case NET_MSG_SELCHAR_CHANGEPIN:			MsgSelcharChangePin( pMsg );		break;
-	case NET_MSG_REQ_GAMETIME_CONVERT:		MsgReqGameTimeConvert( pMsg );		break;
-	case NET_MSG_SELCHAR_RESETPIN:			MsgSelcharResetPin( pMsg );			break;
-	case NET_MSG_SELCHAR_TOPUP:				MsgSelcharTopUp( pMsg );			break;
-	case NET_MSG_SELCHAR_CHANGEMAIL:		MsgSelcharChangeMail( pMsg );		break;
+	case NET_MSG_SELCHAR_CHANGEPASS:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgSelcharChangePass( pMsg );
+		break;
+	case NET_MSG_SELCHAR_CHANGEPIN:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgSelcharChangePin( pMsg );
+		break;
+	case NET_MSG_REQ_GAMETIME_CONVERT:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgReqGameTimeConvert( pMsg );
+		break;
+	case NET_MSG_SELCHAR_RESETPIN:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgSelcharResetPin( pMsg );
+		break;
+	case NET_MSG_SELCHAR_TOPUP:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgSelcharTopUp( pMsg );
+		break;
+	case NET_MSG_SELCHAR_CHANGEMAIL:
+		if ( !m_pClientManager->IsAccountPass(dwClient) ) { CloseClient(dwClient); return NET_ERROR; }
+		MsgSelcharChangeMail( pMsg );
+		break;
 
-
-	case NET_MSG_GCTRL_ACTSTATE:
-	case NET_MSG_CHAT:
-	case NET_MSG_GCTRL_REQ_REBIRTH:
+	// Internal Field->Agent messages: reject if spoofed from a regular client socket
 	case NET_MSG_GCTRL_REQ_RECALL_AG:
 	case NET_MSG_REQ_MUST_LEAVE_MAP_AG:
 	case NET_MSG_GCTRL_REQ_TELEPORT_AG:
@@ -222,6 +252,18 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	case NET_MSG_GCTRL_REQ_REBIRTH_FB:
 	case NET_MSG_GCTRL_REQ_SERVER_CLUB_BATTLE_REMAIN_AG:
 	case NET_MSG_GCTRL_REQ_SERVER_CLUB_DEATHMATCH_REMAIN_AG:
+		if ( dwClient < (DWORD)m_nMaxClient )
+		{
+			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed internal msg %d from client %u"), nmg->nType, dwClient );
+			CloseClient( dwClient );
+			return NET_ERROR;
+		}
+		GLAgentServer::GetInstance().MsgProcess( nmg, dwClient, dwGaeaID );
+		break;
+
+	case NET_MSG_GCTRL_ACTSTATE:
+	case NET_MSG_CHAT:
+	case NET_MSG_GCTRL_REQ_REBIRTH:
 	
 	case NET_MSG_GCTRL_PARTY_LURE:
 	case NET_MSG_GCTRL_PARTY_LURE_TAR_ANS:
@@ -824,7 +866,11 @@ void CAgentServer::MsgGameJoin(MSG_LIST* pMsg)
 
 	NET_GAME_JOIN* pNgj = reinterpret_cast<NET_GAME_JOIN*> (pMsg->Buffer);
 
-	if (pNgj == NULL) return;	
+	if (pNgj == NULL || pNgj->nmg.dwSize != sizeof(NET_GAME_JOIN))
+	{
+		CloseClient(dwClient);
+		return;
+	}
 	DWORD dwChaNum  = (DWORD) pNgj->nChaNum;
 	DWORD dwUserID  = (DWORD) m_pClientManager->GetUserNum(dwClient);
 	DWORD dwUserLvl = (DWORD) m_pClientManager->GetUserType(dwClient);

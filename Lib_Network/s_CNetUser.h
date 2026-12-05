@@ -43,52 +43,54 @@ public:
 protected:
 	USER_INFO_BASIC		m_uib; /// Basic user information
 
-	bool				m_bACCOUNT_PASS;    // °èÁ¤°Ë»ç¸¦ Åë°úÇß´ÂÁö ¿©ºÎ
-	bool                m_bACCOUNT_PASSING; // °èÁ¤°Ë»ç Åë°úÁßÀÎÁö °Ë»ç.
+	bool				m_bACCOUNT_PASS;    // ê³„ì •ê²€ì‚¬ë¥¼ í†µê³¼í–ˆëŠ”ì§€ ì—¬ë¶€
+	bool                m_bACCOUNT_PASSING; // ê³„ì •ê²€ì‚¬ í†µê³¼ì¤‘ì¸ì§€ ê²€ì‚¬.
 
 	SOCKET				m_Socket;
 	EM_NET_STATE        m_emOnline;
 	//int				m_nOnline;	
 	TCHAR				m_szIp[MAX_IP_LENGTH+1];
 	USHORT				m_usPort;
-	DWORD				m_dwLastMsgTime;	// ¸¶Áö¸·À¸·Î ÀĞ±â Åë½ÅÀÌ µÈ ½Ã°£
-	DWORD				m_dwLastSaveTime;   // ¸¶Áö¸·À¸·Î Ä³¸¯ÅÍ¸¦ ÀúÀåÇÑ ½Ã°£
-	int					m_nPing;			// Å¬¶óÀÌ¾ğÆ®¿Í Åë½Å¿¡ °É¸° ½Ã°£
-	int					m_nNetMode;			// Packet Head ¸¦ ¹ŞÀ»°ÍÀÎ°¡ Body ¸¦ ¹ŞÀ»°ÍÀÎ°¡ °áÁ¤	
-	CTime				m_LoginTime;		// ·Î±×ÀÎÀ» ¼º°øÇÑ ½Ã°¢
+	DWORD				m_dwLastMsgTime;	// ë§ˆì§€ë§‰ìœ¼ë¡œ ì½ê¸° í†µì‹ ì´ ëœ ì‹œê°„
+	DWORD				m_dwLastSaveTime;   // ë§ˆì§€ë§‰ìœ¼ë¡œ ìºë¦­í„°ë¥¼ ì €ì¥í•œ ì‹œê°„
+	DWORD				m_dwRateWindowStart;
+	DWORD				m_dwRatePacketCount;
+	int					m_nPing;			// í´ë¼ì´ì–¸íŠ¸ì™€ í†µì‹ ì— ê±¸ë¦° ì‹œê°„
+	int					m_nNetMode;			// Packet Head ë¥¼ ë°›ì„ê²ƒì¸ê°€ Body ë¥¼ ë°›ì„ê²ƒì¸ê°€ ê²°ì •	
+	CTime				m_LoginTime;		// ë¡œê·¸ì¸ì„ ì„±ê³µí•œ ì‹œê°
 	
-	DWORD				m_dwGaeaID;			// °ÔÀÓÂü¿©½Ã '°¡ÀÌ¾Æ'¿¡¼­ÀÇ °íÀ¯ID.
-	int					m_nChaNum;          // ÇöÀç °ÔÀÓ¿¡ Âü¿©ÁßÀÎ Ä³¸¯ÅÍ ¹øÈ£
-	int					m_nUserType;        // À¯ÀúÀÇ Å¸ÀÔ (ÀÏ¹İÀ¯Àú, GM, Master)
+	DWORD				m_dwGaeaID;			// ê²Œì„ì°¸ì—¬ì‹œ 'ê°€ì´ì•„'ì—ì„œì˜ ê³ ìœ ID.
+	int					m_nChaNum;          // í˜„ì¬ ê²Œì„ì— ì°¸ì—¬ì¤‘ì¸ ìºë¦­í„° ë²ˆí˜¸
+	int					m_nUserType;        // ìœ ì €ì˜ íƒ€ì… (ì¼ë°˜ìœ ì €, GM, Master)
     
-	__time64_t          m_tPremiumDate;     // ÇÁ¸®¹Ì¾ö¼­ºñ½º ¸¸·á½Ã°£.
-	__time64_t          m_tChatBlockDate;   // Ã¤ÆÃºí·Ï ¸¸·á½Ã°£.
+	__time64_t          m_tPremiumDate;     // í”„ë¦¬ë¯¸ì—„ì„œë¹„ìŠ¤ ë§Œë£Œì‹œê°„.
+	__time64_t          m_tChatBlockDate;   // ì±„íŒ…ë¸”ë¡ ë§Œë£Œì‹œê°„.
 
-	DWORD				m_dwSlotAgentClient;// Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD				m_dwSlotAgentField;	// Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD				m_dwSlotFieldAgent;	// Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD				m_dwSlotFieldClient;// Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
+	DWORD				m_dwSlotAgentClient;// Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD				m_dwSlotAgentField;	// Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD				m_dwSlotFieldAgent;	// Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD				m_dwSlotFieldClient;// Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 	DWORD				m_dwSlotType;
 
-	CRYPT_KEY			m_ck; /// ±âº»¾ÏÈ£È­ ¾ÏÈ£Å° (ÇöÀç »ç¿ëµÇÁö ¾ÊÀ½)
-	bool				m_bHeartBeat; /// ÇÏÆ®ºñÆ® Ã¼Å©¿©ºÎ
+	CRYPT_KEY			m_ck; /// ê¸°ë³¸ì•”í˜¸í™” ì•”í˜¸í‚¤ (í˜„ì¬ ì‚¬ìš©ë˜ì§€ ì•ŠìŒ)
+	bool				m_bHeartBeat; /// í•˜íŠ¸ë¹„íŠ¸ ì²´í¬ì—¬ë¶€
 	WORD				m_wChaRemain;
 	WORD				m_wChaTestRemain;
 
-	int					m_nChannel;            // »ç¿ëÀÚ°¡ Âü¿©ÇÑ Ã¤³Î
-	WORD                m_wInvalidPacketCount; // Àß¸øµÈ ÆĞÅ¶À» º¸³½ È½¼ö
-	WORD                m_wLoginAttempt;       // ÇÑ¹ø Á¢¼Ó¿¡ ·Î±×ÀÎ ¿äÃ» È½¼ö
+	int					m_nChannel;            // ì‚¬ìš©ìê°€ ì°¸ì—¬í•œ ì±„ë„
+	WORD                m_wInvalidPacketCount; // ì˜ëª»ëœ íŒ¨í‚·ì„ ë³´ë‚¸ íšŸìˆ˜
+	WORD                m_wLoginAttempt;       // í•œë²ˆ ì ‘ì†ì— ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜
 
-	WORD				m_wConSendError;	// ¿¬¼ÓµÈ Àü¼Û ¿¡·¯ È½¼ö, Ã¼Å© ÈÄ Å¬¶óÀÌ¾ğÆ® °­Á¦ Á¾·á¸¦ À§ÇØ »ç¿ë.
+	WORD				m_wConSendError;	// ì—°ì†ëœ ì „ì†¡ ì—ëŸ¬ íšŸìˆ˜, ì²´í¬ í›„ í´ë¼ì´ì–¸íŠ¸ ê°•ì œ ì¢…ë£Œë¥¼ ìœ„í•´ ì‚¬ìš©.
 	
 	SERVER_UTIL::CBit	m_Bit;
 	
-	CSendMsgBuffer*  m_pSendManager; ///< ¸Ş½ÃÁö º¸³»±â ¸Ş´ÏÀú
-	CRcvMsgBuffer*   m_pRcvManager; ///< ¸Ş½ÃÁö ¹Ş±â ¸Ş´ÏÀú
+	CSendMsgBuffer*  m_pSendManager; ///< ë©”ì‹œì§€ ë³´ë‚´ê¸° ë©”ë‹ˆì €
+	CRcvMsgBuffer*   m_pRcvManager; ///< ë©”ì‹œì§€ ë°›ê¸° ë©”ë‹ˆì €
 
-	int	m_nRandomPass; ///< ·£´ıÆĞ½º¿öµå Ã¼Å©¸¦ À§ÇÑ º¯¼ö
+	int	m_nRandomPass; ///< ëœë¤íŒ¨ìŠ¤ì›Œë“œ ì²´í¬ë¥¼ ìœ„í•œ ë³€ìˆ˜
 
-	// ±Ø°­ºÎ Ã¼Å©
+	// ê·¹ê°•ë¶€ ì²´í¬
 	int					m_nExtremeM;
 	int					m_nExtremeW;
 	int					m_nExtremeCheckM;
@@ -97,33 +99,33 @@ protected:
 	int					m_nExtremeDBM;
 	int					m_nExtremeDBW;
 
-	// ÅÂ±¹ User Class Type
+	// íƒœêµ­ User Class Type
 	int					m_nThaiCC_Class;
 
-	// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
-	// ¸»·¹ÀÌ½Ã¾Æ User Class Type
+	// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
+	// ë§ë ˆì´ì‹œì•„ User Class Type
 	int					m_nMyCC_Class;
 
-	// Áß±¹ ·Î±×ÀÎ ½Ã°£ Ã¼Å©
+	// ì¤‘êµ­ ë¡œê·¸ì¸ ì‹œê°„ ì²´í¬
 	int					m_nChinaGameTime;
 	int					m_nChinaOfflineTime;
 	__time64_t			m_tLastLoginTime;
 	int					m_nChinaUserAge;
 
-	// º£Æ®³² Å½´Ğ¹æÁö °ü·Ã Ãß°¡
+	// ë² íŠ¸ë‚¨ íƒë‹‰ë°©ì§€ ê´€ë ¨ ì¶”ê°€
 	int					m_nVTGameTime;
 
-	// ÀúÀåµÈ ¾²·¹±â°ª
+	// ì €ì¥ëœ ì“°ë ˆê¸°ê°’
 	char		m_szRecvGarbageMsg[2][12];
 	BYTE		m_dwGarbageNum;
 
-	//DWORD m_dwSendIoCount; //! º¸³»±â ¿äÃ»È½¼ö
-	//DWORD m_dwRecvIoCount; //! ¹Ş±â ¿äÃ» È½¼ö
+	//DWORD m_dwSendIoCount; //! ë³´ë‚´ê¸° ìš”ì²­íšŸìˆ˜
+	//DWORD m_dwRecvIoCount; //! ë°›ê¸° ìš”ì²­ íšŸìˆ˜
 
 	//////////////////////////////////////////////////////////////////////////////
 	// Thailand
-	WORD m_wThaiFlag; /// Thailand »ç¿ëÀÚ ÇÃ·¡±×
-	WORD m_wThaiTodayGamePlayTime; /// Thailand »ç¿ëÀÚÀÇ °ÔÀÓÇÃ·¹ÀÌ½Ã°£(ºĞ)	
+	WORD m_wThaiFlag; /// Thailand ì‚¬ìš©ì í”Œë˜ê·¸
+	WORD m_wThaiTodayGamePlayTime; /// Thailand ì‚¬ìš©ìì˜ ê²Œì„í”Œë ˆì´ì‹œê°„(ë¶„)	
 
 	//////////////////////////////////////////////////////////////////////////////
 	// Malaysia
@@ -162,46 +164,46 @@ protected:
 	bool				m_bUserLoginDeviceCheckVerifyRequestWait;
 
 public:
-	////! Àü¼Û ½ÇÆĞ Ä«¿îÅÍ
+	////! ì „ì†¡ ì‹¤íŒ¨ ì¹´ìš´í„°
 	//void initSendError()		{ m_wConSendError = 0; }
 	//void incSendError()			{ ++m_wConSendError; }
 	//WORD getSendError()			{ return m_wConSendError; }
 
-	////! ¹Ş±â ¿äÃ» È½¼ö Ä«¿îÅÍ
+	////! ë°›ê¸° ìš”ì²­ íšŸìˆ˜ ì¹´ìš´í„°
 	//int incRecvCount();
 	//int decRecvCount();
 	//int getRecvCount();
 
-	////! º¸³»±â ¿äÃ» È½¼ö Ä«¿îÅÍ
+	////! ë³´ë‚´ê¸° ìš”ì²­ íšŸìˆ˜ ì¹´ìš´í„°
 	//int incSendCount();
 	//int decSendCount();
 	//int getSendCount();
 
-	//! º¸³»¾ßÇÒ ¸Ş½ÃÁö¸¦ µî·ÏÇÑ´Ù.
+	//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ë¥¼ ë“±ë¡í•œë‹¤.
 	int addSendMsg(void* pMsg, DWORD dwSize);
 
-	//! º¸³»¾ßÇÒ ¸Ş½ÃÁö ¹öÆÛ¸¦ °¡Á®¿Â´Ù.
+	//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ ë²„í¼ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 	void* getSendBuffer();
 
-	//! º¸³»¾ßÇÒ ¸Ş½ÃÁö Å©±â¸¦ °¡Á®¿Â´Ù.
+	//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ í¬ê¸°ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 	int getSendSize();
 
-	//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹ŞÀº ¸Ş½ÃÁö¸¦ ³Ö´Â´Ù.
+	//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ì€ ë©”ì‹œì§€ë¥¼ ë„£ëŠ”ë‹¤.
 	int addRcvMsg(void* pMsg, DWORD dwSize);
 
-	//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹ŞÀº ¸Ş½ÃÁö¸¦ ÇÏ³ª °¡Á®¿Â´Ù.
+	//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ì€ ë©”ì‹œì§€ë¥¼ í•˜ë‚˜ ê°€ì ¸ì˜¨ë‹¤.
 	void* getRcvMsg( bool bClient );
 
-	//! Å¬¶óÀÌ¾ğÆ® »óÅÂ ¸®¼Â
+	//! í´ë¼ì´ì–¸íŠ¸ ìƒíƒœ ë¦¬ì…‹
 	void Reset();
 
-	//! Å¬¶óÀÌ¾ğÆ® ¹öÆÛ ¸®¼Â
+	//! í´ë¼ì´ì–¸íŠ¸ ë²„í¼ ë¦¬ì…‹
 	void ResetRcvBuffer();
 
-	//! Å¬¶óÀÌ¾ğÆ® Á¾·á½ÃÅ´
+	//! í´ë¼ì´ì–¸íŠ¸ ì¢…ë£Œì‹œí‚´
 	int CloseClient();
 
-	//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹Ş´Â ¸Ş½ÃÁö¸¸ ¾²·¹±â °ªÀ» Ã¼Å©ÇÑ´Ù.
+	//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ëŠ” ë©”ì‹œì§€ë§Œ ì“°ë ˆê¸° ê°’ì„ ì²´í¬í•œë‹¤.
 	void CheckGarbageMsg( void *msg );
 
 	inline bool IsOnline()   { return m_emOnline == NET_ONLINE ? true : false; }
@@ -254,10 +256,10 @@ public:
 	void	SetChannel        (int nChannel);
 	int     GetChannel        ();
 
-	void	SetSlotAgentClient(DWORD dwSlot); // Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
-	void	SetSlotAgentField (DWORD dwSlot); // Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	void	SetSlotFieldAgent (DWORD dwSlot); // Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	void	SetSlotFieldClient(DWORD dwSlot); // Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô	
+	void	SetSlotAgentClient(DWORD dwSlot); // Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	void	SetSlotAgentField (DWORD dwSlot); // Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	void	SetSlotFieldAgent (DWORD dwSlot); // Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	void	SetSlotFieldClient(DWORD dwSlot); // Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯	
 	void	SetSlotType		  (DWORD dwType);	
 
 	void	ResetUserID();
@@ -278,10 +280,10 @@ public:
 	DWORD	GetGaeaID();
 	int		GetChaNum();
 	int		GetUserType();
-	DWORD	GetSlotAgentClient(); // Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD 	GetSlotAgentField (); // Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD	GetSlotFieldAgent (); // Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	DWORD	GetSlotFieldClient(); // Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô	
+	DWORD	GetSlotAgentClient(); // Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD 	GetSlotAgentField (); // Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD	GetSlotFieldAgent (); // Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	DWORD	GetSlotFieldClient(); // Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯	
 	DWORD	GetSlotType();
 
 	/*dmk14 ingame web*/
@@ -298,8 +300,8 @@ public:
 	bool	IsAccountPass();
 	void	SetAccountPass(bool bPASS);
 
-	bool    IsAccountPassing(); // °èÁ¤°Ë»ç Åë°úÁßÀÎÁö °Ë»ç
-	void    SetAccountPassing(bool bPassing); // °èÁ¤°Ë»ç Åë°úÁßÀÎÁö ¼¼ÆÃ
+	bool    IsAccountPassing(); // ê³„ì •ê²€ì‚¬ í†µê³¼ì¤‘ì¸ì§€ ê²€ì‚¬
+	void    SetAccountPassing(bool bPassing); // ê³„ì •ê²€ì‚¬ í†µê³¼ì¤‘ì¸ì§€ ì„¸íŒ…
 
 	CTime	GetLoginTime();	
 	// DWORD GetLastMsgTime();
@@ -318,7 +320,7 @@ public:
     void       SetChatBlockDate(__time64_t tTime);
 
 	//////////////////////////////////////////////////////////////////////////////
-	// ±Ø°­ºÎ Ã¼Å© 
+	// ê·¹ê°•ë¶€ ì²´í¬ 
 	//////////////////////////////////////////////////////////////////////////////
 	void	SetExtremeCreateM( int nExtremeM );
 	void	SetExtremeCreateW( int nExtremeW );
@@ -330,7 +332,7 @@ public:
 	int		GetExtremeCheckM();
 	int		GetExtremeCheckW();
 
-	// DB¿¡¼­ ¿¬»êµÈ ±Ø°­ºÎ Ã¼Å© °ªÀ» ÀúÀåÇØ µĞ´Ù.
+	// DBì—ì„œ ì—°ì‚°ëœ ê·¹ê°•ë¶€ ì²´í¬ ê°’ì„ ì €ì¥í•´ ë‘”ë‹¤.
 	void	SetExtremeCreateDBM( int nExtremeDBM );
 	void	SetExtremeCreateDBW( int nExtremeDBW );
 	void	SetExtremeCheckDBM( int nExtremeCheckDBM );
@@ -341,21 +343,21 @@ public:
 	int		GetExtremeCheckDBM();
 	int		GetExtremeCheckDBW();
 
-	// ÅÂ±¹ User Class TypeÀ» ¼³Á¤ÇÑ´Ù.
+	// íƒœêµ­ User Class Typeì„ ì„¤ì •í•œë‹¤.
 	void SetThaiClass( int nThaiCC_Class );
 
-	// ÅÂ±¹ User Class TypeÀ» °¡Á®¿Â´Ù.
+	// íƒœêµ­ User Class Typeì„ ê°€ì ¸ì˜¨ë‹¤.
 	int GetThaiClass();
 
-	// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
-	// ¸»·¹ÀÌ½Ã¾Æ User Class TypeÀ» ¼³Á¤ÇÑ´Ù.
+	// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
+	// ë§ë ˆì´ì‹œì•„ User Class Typeì„ ì„¤ì •í•œë‹¤.
 	void SetMyClass( int nMyCC_Class );
 
-	// ¸»·¹ÀÌ½Ã¾Æ User Class TypeÀ» °¡Á®¿Â´Ù.
+	// ë§ë ˆì´ì‹œì•„ User Class Typeì„ ê°€ì ¸ì˜¨ë‹¤.
 	int GetMyClass();
 
 	//////////////////////////////////////////////////////////////////////////////
-	// Áß±¹ GameTime, OfflineTime Ã¼Å©
+	// ì¤‘êµ­ GameTime, OfflineTime ì²´í¬
 	//////////////////////////////////////////////////////////////////////////////
 	void SetChinaGameTime( int nChinaGameTime );
 	void SetChinaOfflineTime( int nChinaOfflineTime );
@@ -368,25 +370,25 @@ public:
 	int GetChinaUserAge();
 
 	//////////////////////////////////////////////////////////////////////////////
-	// º£Æ®³² GameTime Ã¼Å©
+	// ë² íŠ¸ë‚¨ GameTime ì²´í¬
 	//////////////////////////////////////////////////////////////////////////////
 	void SetVTGameTime( int nVTGameTime );
 	int GetVTGameTime();
 
 
 	//////////////////////////////////////////////////////////////////////////////
-	// Å¬¶óÀÌ¾ğÆ® ÇÊµå°£ ÀÌµ¿½Ã Á¤º¸ ÀúÀå
+	// í´ë¼ì´ì–¸íŠ¸ í•„ë“œê°„ ì´ë™ì‹œ ì •ë³´ ì €ì¥
 	//////////////////////////////////////////////////////////////////////////////
 	//DWORD	m_dwClientGaeaID;
 	//NET_MSG_GENERIC	m_nmg;
 
- //   // ¿¬°áÇÒ »ƒµå ¼­¹öÀÇ Á¤º¸¸¦ ¼³Á¤ÇÑ´Ù
+ //   // ì—°ê²°í•  íŒë“œ ì„œë²„ì˜ ì •ë³´ë¥¼ ì„¤ì •í•œë‹¤
 	//void	SetConnectionFieldInfo( DWORD dwGaeaID, NET_MSG_GENERIC* nmg );
 	//
-	//// ¿¬°áÇÒ ÇÊµå ¼­¹öÀÇ Á¤º¸¸¦ »ç¿ëÇßÀ¸¸é ÃÊ±âÈ­ÇÑ´Ù.
+	//// ì—°ê²°í•  í•„ë“œ ì„œë²„ì˜ ì •ë³´ë¥¼ ì‚¬ìš©í–ˆìœ¼ë©´ ì´ˆê¸°í™”í•œë‹¤.
 	//void	ResetConnectionFieldInfo();
 
-	//// ¿¬°áÇÒ ÇÊµå¼­¹ö·Î °¥ Å¬¶óÀÌ¾ğÆ®ÀÇ GaeaID¸¦ °¡Á®¿Â´Ù.
+	//// ì—°ê²°í•  í•„ë“œì„œë²„ë¡œ ê°ˆ í´ë¼ì´ì–¸íŠ¸ì˜ GaeaIDë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 	//DWORD	GetClientGaeaID()			{ return m_dwClientGaeaID; }
 
 	//NET_MSG_GENERIC * GetNetMsg()		{ return &m_nmg; }
@@ -400,12 +402,12 @@ public:
 	int        NetGetOutCount();
 	*/
 	
-	//! ¸»·¹ÀÌÁö¾Æ ¿äÃ»À¸·Î 1 È¸ Á¢¼Ó½Ã 5 È¸ ÀÌ»ó ·Î±×ÀÎ ¿äÃ»½Ã 
-	//! »ç¿ëÀÚÀÇ Á¢¼ÓÀ» ²÷À½...
-	//! ·Î±×ÀÎ ¿äÃ» È½¼ö Áõ°¡½ÃÅ´
+	//! ë§ë ˆì´ì§€ì•„ ìš”ì²­ìœ¼ë¡œ 1 íšŒ ì ‘ì†ì‹œ 5 íšŒ ì´ìƒ ë¡œê·¸ì¸ ìš”ì²­ì‹œ 
+	//! ì‚¬ìš©ìì˜ ì ‘ì†ì„ ëŠìŒ...
+	//! ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜ ì¦ê°€ì‹œí‚´
 	void IncLoginAttempt();
 
-	//! ·Î±×ÀÎ ¿äÃ» È½¼ö °¡Á®¿È
+	//! ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜ ê°€ì ¸ì˜´
 	WORD GetLoginAttempt();	
 
 	void SetRandomPassNumber(int nNumber);
@@ -423,41 +425,41 @@ public:
 	// nProtect
 	//////////////////////////////////////////////////////////////////////////////
 protected:
-	CCSAuth2            m_csa; ///< nProtect GameGuard ÀÎÁõ¿ë Å¬·¡½º
+	CCSAuth2            m_csa; ///< nProtect GameGuard ì¸ì¦ìš© í´ë˜ìŠ¤
 	bool                m_bNProtectAuth;
-	bool                m_bNProtectFirstCheck; ///< Á¢¼ÓÈÄ nProtect ¸¦ Ã³À½ ÀÎÁõ¹Ş´Â°¡?	
-	bool                m_bNProtectFirstAuthPass; ///< °ÔÀÓ¿¡ ÁøÀÔÇÏ±â Àü¿¡ ¸ğµç ÀÎÁõÀ» ¿Ï·áÇß´Â°¡?
+	bool                m_bNProtectFirstCheck; ///< ì ‘ì†í›„ nProtect ë¥¼ ì²˜ìŒ ì¸ì¦ë°›ëŠ”ê°€?	
+	bool                m_bNProtectFirstAuthPass; ///< ê²Œì„ì— ì§„ì…í•˜ê¸° ì „ì— ëª¨ë“  ì¸ì¦ì„ ì™„ë£Œí–ˆëŠ”ê°€?
 	
 public:
-	//! nProtect Ã³À½ ÀÎÁõÀÎ°¡?
+	//! nProtect ì²˜ìŒ ì¸ì¦ì¸ê°€?
 	bool nProtectIsFirstCheck();
 
-	//! nProtect Ã³À½ ÀÎÁõ¿©ºÎ ¼¼ÆÃ
+	//! nProtect ì²˜ìŒ ì¸ì¦ì—¬ë¶€ ì„¸íŒ…
 	void nProtectSetFirstCheck(bool bState);
 
-	//! nProtect GameGuard ÀÎÁõ¿ë Äõ¸®¸¦ °¡Á®¿À±â Àü¿¡ È£Ãâ
+	//! nProtect GameGuard ì¸ì¦ìš© ì¿¼ë¦¬ë¥¼ ê°€ì ¸ì˜¤ê¸° ì „ì— í˜¸ì¶œ
 	bool nProtectSetAuthQuery();
     	
-	//! nProtect GameGuard ÀÎÁõ¿ë Äõ¸® °¡Á®¿À±â
+	//! nProtect GameGuard ì¸ì¦ìš© ì¿¼ë¦¬ ê°€ì ¸ì˜¤ê¸°
 	GG_AUTH_DATA nProtectGetAuthQuery();
 
-	//! nProtect GameGuard ÀÎÁõ ÀÀ´ä °¡Á®¿À±â
+	//! nProtect GameGuard ì¸ì¦ ì‘ë‹µ ê°€ì ¸ì˜¤ê¸°
 	GG_AUTH_DATA nProtectGetAuthAnswer();
 
-	//! nProtect GameGuard ÀÎÁõ ÀÀ´ä ¼³Á¤
+	//! nProtect GameGuard ì¸ì¦ ì‘ë‹µ ì„¤ì •
 	void nProtectSetAuthAnswer(GG_AUTH_DATA& ggad);
 
-	//! nProtect GameGuard ÀÎÁõ °á°ú °¡Á®¿À±â
+	//! nProtect GameGuard ì¸ì¦ ê²°ê³¼ ê°€ì ¸ì˜¤ê¸°
 	DWORD nProtectCheckAuthAnswer();
 
-	//! nProtect GameGuard ÀÎÁõ »óÅÂ¸¦ ¸®¼Â½ÃÅ²´Ù.
+	//! nProtect GameGuard ì¸ì¦ ìƒíƒœë¥¼ ë¦¬ì…‹ì‹œí‚¨ë‹¤.
 	void nProtectResetAuth();
 
-	//! nProtect GameGuard Ã³À½ ÀÎÁõÀ» Åë°úÇß´Â°¡?
-	//! ÀÌ ÀÎÁõÀ» Åë°úÇØ¾ß °ÔÀÓÇÃ·¹ÀÌ¸¦ ÇÒ ¼ö ÀÖ´Ù.
+	//! nProtect GameGuard ì²˜ìŒ ì¸ì¦ì„ í†µê³¼í–ˆëŠ”ê°€?
+	//! ì´ ì¸ì¦ì„ í†µê³¼í•´ì•¼ ê²Œì„í”Œë ˆì´ë¥¼ í•  ìˆ˜ ìˆë‹¤.
 	bool nProtectFirstAuthPass();
 
-	//! nProtect GameGuard Ã³À½ÀÎÁõ Åë°ú»óÅÂ ¼¼ÆÃ
+	//! nProtect GameGuard ì²˜ìŒì¸ì¦ í†µê³¼ìƒíƒœ ì„¸íŒ…
 	void nProtectSetFirstAuthPass(bool bState);
 
 	/*register page, Juver, 2017/11/18 */

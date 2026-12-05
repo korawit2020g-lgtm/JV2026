@@ -82,7 +82,7 @@ int CNetUser::SetAcceptedClient(
 		m_emOnline			= NET_ONLINE;
 		m_bHeartBeat		= true;
 		
-		m_csa.Init(); // nProtect GameGuard ÃÊ±âÈ­
+		m_csa.Init(); // nProtect GameGuard ì´ˆê¸°í™”
 
 		LockOff();
 		return NET_OK;
@@ -120,7 +120,7 @@ bool CNetUser::CloseClient( DWORD dwClientID )
 	switch (m_emOnline)
 	{
 	case NET_ONLINE:		
-		m_csa.Close(); // nProtect GameGuard Á¾·á
+		m_csa.Close(); // nProtect GameGuard ì¢…ë£Œ
 
 		if ( 0 == nGetRecvCount && 0 == nGetSendCount )
 		{
@@ -168,7 +168,7 @@ bool CNetUser::CloseClient( DWORD dwClientID )
 		}
 		else
 		{
-			// Memo : Å¬¶óÀÌ¾ğÆ® ¿¬°á Á¾·á ½ÅÈ£ÀÌ¸é ¹Ù·Î ²÷¾î¹ö¸°´Ù.
+			// Memo : í´ë¼ì´ì–¸íŠ¸ ì—°ê²° ì¢…ë£Œ ì‹ í˜¸ì´ë©´ ë°”ë¡œ ëŠì–´ë²„ë¦°ë‹¤.
 			//
 			//if( dwClientID != UINT_MAX )
 			//{
@@ -214,7 +214,7 @@ int CNetUser::CloseClient()
 
 	if (m_emOnline == NET_ONLINE)
 	{
-		m_csa.Close(); // nProtect GameGuard Á¾·á
+		m_csa.Close(); // nProtect GameGuard ì¢…ë£Œ
 
 		nRetCode = ::closesocket(m_Socket);
 		if (nRetCode == SOCKET_ERROR)
@@ -269,27 +269,29 @@ int CNetUser::CloseClient()
 
 void CNetUser::Reset()
 {
-	// m_nInCount          = 0; // ¹Ş±â ÀÛ¾÷ È½¼ö
-	// m_nOutCount         = 0; // º¸³»±â ÀÛ¾÷ È½¼ö
+	// m_nInCount          = 0; // ë°›ê¸° ì‘ì—… íšŸìˆ˜
+	// m_nOutCount         = 0; // ë³´ë‚´ê¸° ì‘ì—… íšŸìˆ˜
 
 	m_Socket			= INVALID_SOCKET;
-	m_nNetMode			= NET_PACKET_HEAD; // Packet Head ¸¦ ¹ŞÀ»°ÍÀÎ°¡ Body ¸¦ ¹ŞÀ»°ÍÀÎ°¡ °áÁ¤	
+	m_nNetMode			= NET_PACKET_HEAD; // Packet Head ë¥¼ ë°›ì„ê²ƒì¸ê°€ Body ë¥¼ ë°›ì„ê²ƒì¸ê°€ ê²°ì •	
 	m_emOnline			= NET_OFFLINE;
 	m_usPort			= 0;
-	m_dwLastMsgTime		= 0; // ¸¶Áö¸·À¸·Î ÀĞ±â Åë½ÅÀÌ µÈ ½Ã°£
-	m_dwLastSaveTime	= 0; // ¸¶Áö¸·À¸·Î Ä³¸¯ÅÍ¸¦ ÀúÀåÇÑ ½Ã°£
-	m_nPing				= 0; // Å¬¶óÀÌ¾ğÆ®¿Í Åë½Å¿¡ °É¸° ½Ã°£
+	m_dwLastMsgTime		= 0; // ë§ˆì§€ë§‰ìœ¼ë¡œ ì½ê¸° í†µì‹ ì´ ëœ ì‹œê°„
+	m_dwLastSaveTime	= 0; // ë§ˆì§€ë§‰ìœ¼ë¡œ ìºë¦­í„°ë¥¼ ì €ì¥í•œ ì‹œê°„
+	m_dwRateWindowStart	= 0;
+	m_dwRatePacketCount	= 0;
+	m_nPing				= 0; // í´ë¼ì´ì–¸íŠ¸ì™€ í†µì‹ ì— ê±¸ë¦° ì‹œê°„
 	m_wChaRemain		= 0;
 	m_wChaTestRemain	= 0;
 
 	m_nChaNum			= 0;
 	m_nUserType         = 0;    
 	m_dwGaeaID			= GAEAID_NULL;
-	m_dwSlotAgentClient	= 0; // Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
-	m_dwSlotAgentField	= 0; // Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	m_dwSlotFieldAgent	= 0; // Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
-	m_dwSlotFieldClient	= 0; // Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
-	m_dwSlotType		= 0; // ½½·ÔÀÇ Å¸ÀÔ
+	m_dwSlotAgentClient	= 0; // Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	m_dwSlotAgentField	= 0; // Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	m_dwSlotFieldAgent	= 0; // Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	m_dwSlotFieldClient	= 0; // Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
+	m_dwSlotType		= 0; // ìŠ¬ë¡¯ì˜ íƒ€ì…
 
 	m_uib.nKey			= 0;
 	m_uib.nKeyDirection = 0;
@@ -302,18 +304,18 @@ void CNetUser::Reset()
 
 	m_bHeartBeat		= false;
 	m_nChannel          = -1;
-	m_wInvalidPacketCount = 0; // Àß¸øµÈ ÆĞÅ¶À» º¸³½ È½¼ö
+	m_wInvalidPacketCount = 0; // ì˜ëª»ëœ íŒ¨í‚·ì„ ë³´ë‚¸ íšŸìˆ˜
 
-    CTime cTemp(1970, 2, 1, 0, 0, 0); // ÇÁ¸®¹Ì¾ö ¼­ºñ½º ¸¸·áÀÏÀ» ¼¼ÆÃÇÑ´Ù. (ÃÊ±â°ª)
+    CTime cTemp(1970, 2, 1, 0, 0, 0); // í”„ë¦¬ë¯¸ì—„ ì„œë¹„ìŠ¤ ë§Œë£Œì¼ì„ ì„¸íŒ…í•œë‹¤. (ì´ˆê¸°ê°’)
     m_tPremiumDate      = cTemp.GetTime();
 
-	CTime cTemp2(1970, 2, 1, 0, 0, 0); // Ã¤ÆÃ ºí·Ï ¸¸·áÀÏÀ» ¼¼ÆÃÇÑ´Ù. (ÃÊ±â°ª)
+	CTime cTemp2(1970, 2, 1, 0, 0, 0); // ì±„íŒ… ë¸”ë¡ ë§Œë£Œì¼ì„ ì„¸íŒ…í•œë‹¤. (ì´ˆê¸°ê°’)
 	m_tChatBlockDate    = cTemp2.GetTime();
 
 	m_nRandomPass = 0;
 
-	//m_dwSendIoCount = 0; //! º¸³»±â ¿äÃ»È½¼ö
-	//m_dwRecvIoCount = 0; //! ¹Ş±â ¿äÃ» È½¼ö
+	//m_dwSendIoCount = 0; //! ë³´ë‚´ê¸° ìš”ì²­íšŸìˆ˜
+	//m_dwRecvIoCount = 0; //! ë°›ê¸° ìš”ì²­ íšŸìˆ˜
 
 	memset( m_uib.szUserID,	0, sizeof(TCHAR) * (USR_ID_LENGTH+1) );
 	memset( m_szIp,	0, sizeof(TCHAR) * (MAX_IP_LENGTH+1) );
@@ -327,15 +329,15 @@ void CNetUser::Reset()
 	m_pSendManager->reset();
 	m_pRcvManager->reset();
 
-	m_wLoginAttempt = 0;       // ÇÑ¹ø Á¢¼Ó¿¡ ·Î±×ÀÎ ¿äÃ» È½¼ö
+	m_wLoginAttempt = 0;       // í•œë²ˆ ì ‘ì†ì— ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜
 
-	m_nMyCC_Class	= 0;	   // ¸»·¹ÀÌ½Ã¾Æ µî±Ş º¯¼ö
+	m_nMyCC_Class	= 0;	   // ë§ë ˆì´ì‹œì•„ ë“±ê¸‰ ë³€ìˆ˜
 
 	//////////////////////////////////////////////////////////////////////////////
 	// Thailande
-	m_wThaiFlag = 0; // Thailand »ç¿ëÀÚ ÇÃ·¡±×
-	m_wThaiTodayGamePlayTime = 0; // Thailand ¿À´Ã °ÔÀÓÇÃ·¹ÀÌ Å¸ÀÓe
-	m_nThaiCC_Class = 0; // ÅÂ±¹ User Class Type
+	m_wThaiFlag = 0; // Thailand ì‚¬ìš©ì í”Œë˜ê·¸
+	m_wThaiTodayGamePlayTime = 0; // Thailand ì˜¤ëŠ˜ ê²Œì„í”Œë ˆì´ íƒ€ì„e
+	m_nThaiCC_Class = 0; // íƒœêµ­ User Class Type
 	//////////////////////////////////////////////////////////////////////////////
 	// nProtect
 	m_bNProtectAuth = true;
@@ -343,7 +345,7 @@ void CNetUser::Reset()
 	m_bNProtectFirstAuthPass = false;
 
 	//////////////////////////////////////////////////////////////////////////////
-	// ±Ø°­ºÎ º¯¼ö ÃÊ±âÈ­
+	// ê·¹ê°•ë¶€ ë³€ìˆ˜ ì´ˆê¸°í™”
 	m_nExtremeM = 0;
 	m_nExtremeW = 0;
 	m_nExtremeCheckM = 0;
@@ -352,13 +354,13 @@ void CNetUser::Reset()
 	m_nExtremeDBM = 0;
 	m_nExtremeDBW = 0;
 
-	// Áß±¹ ·Î±×ÀÎ ½Ã°£ Ã¼Å©
+	// ì¤‘êµ­ ë¡œê·¸ì¸ ì‹œê°„ ì²´í¬
 	m_nChinaGameTime = 0;
 	m_nChinaOfflineTime = 0;
-	CTime cTemp3(1970, 2, 1, 0, 0, 0); // China LastLoginDate¸¦ ¼¼ÆÃÇÑ´Ù. (ÃÊ±â°ª)
+	CTime cTemp3(1970, 2, 1, 0, 0, 0); // China LastLoginDateë¥¼ ì„¸íŒ…í•œë‹¤. (ì´ˆê¸°ê°’)
 	m_tLastLoginTime    = cTemp3.GetTime();	
 
-	// º£Æ®³² Å½´Ğ¹æÁö °ü·Ã Ãß°¡
+	// ë² íŠ¸ë‚¨ íƒë‹‰ë°©ì§€ ê´€ë ¨ ì¶”ê°€
 	m_nVTGameTime	= 0;
 
 	m_nChinaUserAge = 0;
@@ -427,7 +429,7 @@ TCHAR* CNetUser::GetEncKey()
 	return m_szEncryptKeyHeart;
 }
 
-// ÇÑ±¹ ·Î±×ÀÎ ¹æ½Ä º¯°æ¿¡ µû¸¥ Ãß°¡
+// í•œêµ­ ë¡œê·¸ì¸ ë°©ì‹ ë³€ê²½ì— ë”°ë¥¸ ì¶”ê°€
 void CNetUser::KorSetUUID( const TCHAR* szUUID )
 {
     if (szUUID == NULL) {
@@ -442,7 +444,7 @@ TCHAR* CNetUser::KorGetUUID()
 	return m_szUUID;
 }
 
-// ÀÏº» WhiteRock System°úÀÇ Åë½ÅÀ» À§ÇØ Ãß°¡
+// ì¼ë³¸ WhiteRock Systemê³¼ì˜ í†µì‹ ì„ ìœ„í•´ ì¶”ê°€
 void CNetUser::JPSetUUID( const TCHAR* szUUID )
 {
     if (szUUID == NULL) {
@@ -476,18 +478,35 @@ void CNetUser::ResetUserID()
 	memset(m_uib.szUserID, 0, sizeof(TCHAR) * USR_ID_LENGTH);	
 }
 
-//! Å¬¶óÀÌ¾ğÆ® ¹öÆÛ ¸®¼Â
+//! í´ë¼ì´ì–¸íŠ¸ ë²„í¼ ë¦¬ì…‹
 void CNetUser::ResetRcvBuffer()
 {
     m_pRcvManager->reset();	
 }
 
-//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹ŞÀº ¸Ş½ÃÁö¸¦ ³Ö´Â´Ù.
+//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ì€ ë©”ì‹œì§€ë¥¼ ë„£ëŠ”ë‹¤.
 int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 {
 	ASSERT(pMsg);
 
-	if ((pMsg == NULL) || (dwSize > NET_DATA_BUFSIZE)) return NET_ERROR;	
+	if ((pMsg == NULL) || (dwSize == 0) || (dwSize > NET_DATA_BUFSIZE)) return NET_ERROR;
+
+	// Per-client packet flood protection (only on player sockets, never on server links)
+	if ( m_dwSlotType == NET_SLOT_CLIENT )
+	{
+		const DWORD dwNow = ::GetTickCount();
+		if ( m_dwRateWindowStart == 0 || (dwNow - m_dwRateWindowStart) >= 1000 )
+		{
+			m_dwRateWindowStart = dwNow;
+			m_dwRatePacketCount = 1;
+		}
+		else if ( ++m_dwRatePacketCount > 400 )
+		{
+			CConsoleMessage::GetInstance()->Write( _T("SECURITY:Packet flood detected from %s (%u/sec)"), m_szIp, m_dwRatePacketCount );
+			ResetRcvBuffer();
+			return NET_ERROR;
+		}
+	}
 	
 	if (!IsOnline())
 	{
@@ -497,7 +516,7 @@ int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 		return NET_ERROR;
 	}
 
-	// ÇöÀç ±îÁö ¹ŞÀº µ¥ÀÌÅÍ »çÀÌÁî¸¦ Ã¼Å©ÇÑ´Ù.
+	// í˜„ì¬ ê¹Œì§€ ë°›ì€ ë°ì´í„° ì‚¬ì´ì¦ˆë¥¼ ì²´í¬í•œë‹¤.
 	int nRcvSize = (int) dwSize;
 	int nTotalRcvSize = m_pRcvManager->getRcvSize()+nRcvSize;
 	
@@ -511,7 +530,7 @@ int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 		return NET_ERROR;
 	}
 
-	// ÃÑ ¹ŞÀº µ¥ÀÌÅÍ »çÀÌÁî°¡ ÃÖ´ë ¹öÆÛ»çÀÌÁîº¸´Ù ÀÛ¾Æ¾ß ÇÑ´Ù.	
+	// ì´ ë°›ì€ ë°ì´í„° ì‚¬ì´ì¦ˆê°€ ìµœëŒ€ ë²„í¼ì‚¬ì´ì¦ˆë³´ë‹¤ ì‘ì•„ì•¼ í•œë‹¤.	
 	if (nTotalRcvSize > NET_DATA_CLIENT_MSG_BUFSIZE)
 	{
 		CConsoleMessage::GetInstance()->Write(_T("ERROR:%d %s Buffer Over"), nTotalRcvSize, m_szIp);
@@ -528,7 +547,7 @@ int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 	}
 }
 
-//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹Ş´Â ¸Ş½ÃÁö¸¸ ¾²·¹±â °ªÀ» Ã¼Å©ÇÑ´Ù.
+//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ëŠ” ë©”ì‹œì§€ë§Œ ì“°ë ˆê¸° ê°’ì„ ì²´í¬í•œë‹¤.
 void CNetUser::CheckGarbageMsg(void *msg)
 {
 	char szTempChar[12];
@@ -560,7 +579,7 @@ void CNetUser::CheckGarbageMsg(void *msg)
 	}
 }
 
-//! Å¬¶óÀÌ¾ğÆ®¿¡¼­ ¹ŞÀº ¸Ş½ÃÁö¸¦ ÇÏ³ª °¡Á®¿Â´Ù.
+//! í´ë¼ì´ì–¸íŠ¸ì—ì„œ ë°›ì€ ë©”ì‹œì§€ë¥¼ í•˜ë‚˜ ê°€ì ¸ì˜¨ë‹¤.
 void* CNetUser::getRcvMsg( bool bClient )
 {	
 	if (!IsOnline())
@@ -772,42 +791,42 @@ DWORD CNetUser::GetLastSaveTime()
 }
 */
 
-void CNetUser::SetSlotAgentClient(DWORD dwSlot) // Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
+void CNetUser::SetSlotAgentClient(DWORD dwSlot) // Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	m_dwSlotAgentClient	= dwSlot;
 }
-void CNetUser::SetSlotAgentField (DWORD dwSlot) // Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
+void CNetUser::SetSlotAgentField (DWORD dwSlot) // Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	m_dwSlotAgentField	= dwSlot;
 }
 
-// Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
+// Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 void CNetUser::SetSlotFieldAgent( DWORD dwSlot )
 {
 	m_dwSlotFieldAgent	= dwSlot;
 }
 
-void CNetUser::SetSlotFieldClient(DWORD dwSlot) // Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
+void CNetUser::SetSlotFieldClient(DWORD dwSlot) // Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	m_dwSlotFieldClient	= dwSlot;
 }
 
-DWORD CNetUser::GetSlotAgentClient() // Agent ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
+DWORD CNetUser::GetSlotAgentClient() // Agent ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	return m_dwSlotAgentClient;
 }
 
-DWORD CNetUser::GetSlotAgentField () // Agent ¼­¹ö¿¡¼­ÀÇ Field ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
+DWORD CNetUser::GetSlotAgentField () // Agent ì„œë²„ì—ì„œì˜ Field ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	return m_dwSlotAgentField;
 }
 
-DWORD CNetUser::GetSlotFieldAgent () // Field ¼­¹ö¿¡¼­ÀÇ Agent ¼­¹ö¿ÍÀÇ Åë½Å ½½·Ô
+DWORD CNetUser::GetSlotFieldAgent () // Field ì„œë²„ì—ì„œì˜ Agent ì„œë²„ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	return m_dwSlotFieldAgent;
 }
 
-DWORD CNetUser::GetSlotFieldClient() // Field ¼­¹ö¿¡¼­ÀÇ Client ¿ÍÀÇ Åë½Å ½½·Ô
+DWORD CNetUser::GetSlotFieldClient() // Field ì„œë²„ì—ì„œì˜ Client ì™€ì˜ í†µì‹  ìŠ¬ë¡¯
 {
 	return m_dwSlotFieldClient;
 }
@@ -934,7 +953,7 @@ void CNetUser::SetVTGameTime( int nVTGameTime )
 	m_nVTGameTime = nVTGameTime;
 }
 
-// º£Æ®³² Å½´Ğ¹æÁö Ãß°¡
+// ë² íŠ¸ë‚¨ íƒë‹‰ë°©ì§€ ì¶”ê°€
 int CNetUser::GetVTGameTime()
 {
 	return m_nVTGameTime;
@@ -1005,13 +1024,13 @@ void CNetUser::SetAccountPass(bool bPASS)
 	m_bACCOUNT_PASS = bPASS;
 }
 
-// °èÁ¤°Ë»ç Åë°úÁßÀÎÁö °Ë»ç
+// ê³„ì •ê²€ì‚¬ í†µê³¼ì¤‘ì¸ì§€ ê²€ì‚¬
 bool CNetUser::IsAccountPassing()
 {
 	return m_bACCOUNT_PASSING;
 }
 
-// °èÁ¤°Ë»ç Åë°úÁßÀÎÁö ¼¼ÆÃ
+// ê³„ì •ê²€ì‚¬ í†µê³¼ì¤‘ì¸ì§€ ì„¸íŒ…
 void CNetUser::SetAccountPassing(bool bPassing)
 {
 	m_bACCOUNT_PASSING = bPassing;
@@ -1034,12 +1053,12 @@ void CNetUser::ThaiSetTodayPlayTime (WORD wMinutes)
 
 bool CNetUser::ThaiIs3HourOver (CTime& currentTime)
 {
-	CTimeSpan ts = currentTime - m_LoginTime; // ·Î±×ÀÎ ½Ã°£ºÎÅÍ ÇöÀç½Ã°£±îÁö °è»ê
+	CTimeSpan ts = currentTime - m_LoginTime; // ë¡œê·¸ì¸ ì‹œê°„ë¶€í„° í˜„ì¬ì‹œê°„ê¹Œì§€ ê³„ì‚°
 
-	// ¿À´Ã ÃÑ ÇÃ·¹ÀÌÇÑ ½Ã°£ °è»ê
+	// ì˜¤ëŠ˜ ì´ í”Œë ˆì´í•œ ì‹œê°„ ê³„ì‚°
 	LONGLONG llTotalTime = (LONGLONG) m_wThaiTodayGamePlayTime + ts.GetTotalMinutes();
 
-	// 180 ºĞ (3½Ã°£) Áö³µ´ÂÁö Ã¼Å©
+	// 180 ë¶„ (3ì‹œê°„) ì§€ë‚¬ëŠ”ì§€ ì²´í¬
 	if (llTotalTime >= THAI_LIMIT_MIN)
 	{
 		return true;
@@ -1050,19 +1069,19 @@ bool CNetUser::ThaiIs3HourOver (CTime& currentTime)
 	}
 }
 
-//! º¸³»¾ßÇÒ ¸Ş½ÃÁö¸¦ µî·ÏÇÑ´Ù.
+//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ë¥¼ ë“±ë¡í•œë‹¤.
 int CNetUser::addSendMsg( void* pMsg, DWORD dwSize )
 {
 	return m_pSendManager->addMsg(pMsg, dwSize);
 }
 
-//! º¸³»¾ßÇÒ ¸Ş½ÃÁö ¹öÆÛ¸¦ °¡Á®¿Â´Ù.
+//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ ë²„í¼ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 void* CNetUser::getSendBuffer()
 {
 	return m_pSendManager->getSendBuffer();
 }
 
-//! º¸³»¾ßÇÒ ¸Ş½ÃÁö Å©±â¸¦ °¡Á®¿Â´Ù.
+//! ë³´ë‚´ì•¼í•  ë©”ì‹œì§€ í¬ê¸°ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 int CNetUser::getSendSize()
 {
 	return m_pSendManager->getSendSize();
@@ -1110,15 +1129,15 @@ int CNetUser::NetGetOutCount()
 }
 */
 
-//! ¸»·¹ÀÌÁö¾Æ ¿äÃ»À¸·Î 1 È¸ Á¢¼Ó½Ã 5 È¸ ÀÌ»ó ·Î±×ÀÎ ¿äÃ»½Ã 
-//! »ç¿ëÀÚÀÇ Á¢¼ÓÀ» ²÷À½...
-//! ·Î±×ÀÎ ¿äÃ» È½¼ö Áõ°¡½ÃÅ´
+//! ë§ë ˆì´ì§€ì•„ ìš”ì²­ìœ¼ë¡œ 1 íšŒ ì ‘ì†ì‹œ 5 íšŒ ì´ìƒ ë¡œê·¸ì¸ ìš”ì²­ì‹œ 
+//! ì‚¬ìš©ìì˜ ì ‘ì†ì„ ëŠìŒ...
+//! ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜ ì¦ê°€ì‹œí‚´
 void CNetUser::IncLoginAttempt()
 {
 	++m_wLoginAttempt;
 }
 
-//! ·Î±×ÀÎ ¿äÃ» È½¼ö °¡Á®¿È
+//! ë¡œê·¸ì¸ ìš”ì²­ íšŸìˆ˜ ê°€ì ¸ì˜´
 WORD CNetUser::GetLoginAttempt()
 {
 	return m_wLoginAttempt;
@@ -1141,45 +1160,45 @@ int CNetUser::GetRandomPassNumber()
 	return m_nRandomPass;
 }
 
-// ±Ø°­ºÎ ³²ÀÚ »ı¼º °¡´É ¼ö¸¦ µî·ÏÇÑ´Ù.
+// ê·¹ê°•ë¶€ ë‚¨ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCreateM( int nExtremeM )
 {
 	m_nExtremeM = nExtremeM;	
 }
 
-// ±Ø°­ºÎ ¿©ÀÚ »ı¼º °¡´É ¼ö¸¦ µî·ÏÇÑ´Ù.
+// ê·¹ê°•ë¶€ ì—¬ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCreateW( int nExtremeW )
 {
 	m_nExtremeW = nExtremeW;
 }
 
-// ±Ø°­ºÎ ³²ÀÚ »ı¼º °¡´ÉÀ» µî·ÏÇÑ´Ù.
+// ê·¹ê°•ë¶€ ë‚¨ì ìƒì„± ê°€ëŠ¥ì„ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCheckM( int nExtremeCheckM )
 {
 	m_nExtremeCheckM = nExtremeCheckM;
 }
 
-// ±Ø°­ºÎ ¿©ÀÚ »ı¼º °¡´ÉÀ» µî·ÏÇÑ´Ù.
+// ê·¹ê°•ë¶€ ì—¬ì ìƒì„± ê°€ëŠ¥ì„ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCheckW( int nExtremeCheckW )
 {
 	m_nExtremeCheckW = nExtremeCheckW;
 }
 
-// ±Ø°­ºÎ ³²ÀÚ »ı¼º °¡´É ¼ö¸¦ ºÒ·¯¿Â´Ù.
+// ê·¹ê°•ë¶€ ë‚¨ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë¶ˆëŸ¬ì˜¨ë‹¤.
 int CNetUser::GetExtremeM()
 {
 	return m_nExtremeM;
 }
 
-// ±Ø°­ºÎ ¿©ÀÚ »ı¼º °¡´É ¼ö¸¦ ºÒ·¯¿Â´Ù.
+// ê·¹ê°•ë¶€ ì—¬ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë¶ˆëŸ¬ì˜¨ë‹¤.
 int CNetUser::GetExtremeW()
 {
 	return m_nExtremeW;
 }
 
-// ±Ø°­ºÎ »ı¼º °¡´ÉÀ» ºÒ·¯¿Â´Ù.
-// 0 : ÇöÀç »ı¼ºÇÒ·Á´Â Ä³¸¯ÅÍ°¡ ±Ø°­ºÎ°¡ ¾Æ´Ï´Ù.
-// 1 : ÇöÀç »ı¼ºÇÒ·Á´Â Ä³¸¯ÅÍ°¡ ±Ø°­ºÎÀÌ´Ù.
+// ê·¹ê°•ë¶€ ìƒì„± ê°€ëŠ¥ì„ ë¶ˆëŸ¬ì˜¨ë‹¤.
+// 0 : í˜„ì¬ ìƒì„±í• ë ¤ëŠ” ìºë¦­í„°ê°€ ê·¹ê°•ë¶€ê°€ ì•„ë‹ˆë‹¤.
+// 1 : í˜„ì¬ ìƒì„±í• ë ¤ëŠ” ìºë¦­í„°ê°€ ê·¹ê°•ë¶€ì´ë‹¤.
 int CNetUser::GetExtremeCheckM()
 {
 	return m_nExtremeCheckM;
@@ -1190,64 +1209,64 @@ int CNetUser::GetExtremeCheckW()
 	return m_nExtremeCheckW;
 }
 
-// DB¿¡¼­ ¿¬»êµÈ ±Ø°­ºÎ ³²ÀÚ »ı¼º °¡´É ¼ö¸¦ µî·ÏÇÑ´Ù.
+// DBì—ì„œ ì—°ì‚°ëœ ê·¹ê°•ë¶€ ë‚¨ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCreateDBM( int nExtremeDBM )
 {
 	m_nExtremeDBM = nExtremeDBM;	
 }
 
-// DB¿¡¼­ ¿¬»êµÈ ±Ø°­ºÎ ¿©ÀÚ »ı¼º °¡´É ¼ö¸¦ µî·ÏÇÑ´Ù.
+// DBì—ì„œ ì—°ì‚°ëœ ê·¹ê°•ë¶€ ì—¬ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë“±ë¡í•œë‹¤.
 void CNetUser::SetExtremeCreateDBW( int nExtremeDBW )
 {
 	m_nExtremeDBW = nExtremeDBW;
 }
 
-// DB¿¡¼­ ¿¬»êµÈ ±Ø°­ºÎ ³²ÀÚ »ı¼º °¡´É ¼ö¸¦ ºÒ·¯¿Â´Ù.
+// DBì—ì„œ ì—°ì‚°ëœ ê·¹ê°•ë¶€ ë‚¨ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë¶ˆëŸ¬ì˜¨ë‹¤.
 int CNetUser::GetExtremeDBM()
 {
 	return m_nExtremeDBM;
 }
 
-// DB¿¡¼­ ¿¬»êµÈ ±Ø°­ºÎ ¿©ÀÚ »ı¼º °¡´É ¼ö¸¦ ºÒ·¯¿Â´Ù.
+// DBì—ì„œ ì—°ì‚°ëœ ê·¹ê°•ë¶€ ì—¬ì ìƒì„± ê°€ëŠ¥ ìˆ˜ë¥¼ ë¶ˆëŸ¬ì˜¨ë‹¤.
 int CNetUser::GetExtremeDBW()
 {
 	return m_nExtremeDBW;
 }
 
-//// ¿¬°áÇÒ »ƒµå ¼­¹öÀÇ Á¤º¸¸¦ ¼³Á¤ÇÑ´Ù
+//// ì—°ê²°í•  íŒë“œ ì„œë²„ì˜ ì •ë³´ë¥¼ ì„¤ì •í•œë‹¤
 //void CNetUser::SetConnectionFieldInfo( DWORD dwGaeaID, NET_MSG_GENERIC* nmg )
 //{
 //	m_dwClientGaeaID = dwGaeaID;
 //	memcpy( &m_nmg, nmg, sizeof(m_nmg) );
 //}
 //	
-//// ¿¬°áÇÒ ÇÊµå ¼­¹öÀÇ Á¤º¸¸¦ »ç¿ëÇßÀ¸¸é ÃÊ±âÈ­ÇÑ´Ù.
+//// ì—°ê²°í•  í•„ë“œ ì„œë²„ì˜ ì •ë³´ë¥¼ ì‚¬ìš©í–ˆìœ¼ë©´ ì´ˆê¸°í™”í•œë‹¤.
 //void CNetUser::ResetConnectionFieldInfo()
 //{
 //	m_dwClientGaeaID = GAEAID_NULL;
 //	SecureZeroMemory( &m_nmg, sizeof(m_nmg) );
 //}
 
-// ÅÂ±¹ User Class TypeÀ» ¼³Á¤ÇÑ´Ù.
+// íƒœêµ­ User Class Typeì„ ì„¤ì •í•œë‹¤.
 void CNetUser::SetThaiClass( int nThaiCC_Class )
 {
 	m_nThaiCC_Class = nThaiCC_Class;
 }
 
-// ÅÂ±¹ User Class TypeÀ» °¡Á®¿Â´Ù.
+// íƒœêµ­ User Class Typeì„ ê°€ì ¸ì˜¨ë‹¤.
 int CNetUser::GetThaiClass()
 {
 	return m_nThaiCC_Class;
 }
 
-// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
-// ¸»·¹ÀÌ½Ã¾Æ User Class TypeÀ» ¼³Á¤ÇÑ´Ù.
+// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
+// ë§ë ˆì´ì‹œì•„ User Class Typeì„ ì„¤ì •í•œë‹¤.
 void CNetUser::SetMyClass( int nMyCC_Class )
 {
 	m_nMyCC_Class = nMyCC_Class;
 }
 
-// ¸»·¹ÀÌ½Ã¾Æ User Class TypeÀ» °¡Á®¿Â´Ù.
+// ë§ë ˆì´ì‹œì•„ User Class Typeì„ ê°€ì ¸ì˜¨ë‹¤.
 int CNetUser::GetMyClass()
 {
 	return m_nMyCC_Class;
