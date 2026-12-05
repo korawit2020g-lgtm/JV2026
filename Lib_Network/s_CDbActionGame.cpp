@@ -19,15 +19,15 @@
 ******************************************************************************/
 
 ///////////////////////////////////////////////////////////////////////////////
-// Ä³¸¯ÅÍ »ı¼º
+// ìºë¦­í„° ìƒì„±
 CCreateNewCharacter::CCreateNewCharacter(
-	int nIndex, // Ä³¸¯ÅÍ ÀÎµ¦½º
-    DWORD dwUserNum, // »ç¿ëÀÚ¹øÈ£
-    DWORD dwSvrGrp, // ¼­¹ö±×·ì¹øÈ£
-    CString strChaName, // Ä³¸¯ÅÍÀÌ¸§
-    WORD wSchool, // Ä³¸¯ÅÍÇĞ±³
-    WORD wHair, // Ä³¸¯ÅÍ ¸Ó¸®¸ğ¾ç
-    WORD wFace, // Ä³¸¯ÅÍ ¾ó±¼¸ğ¾ç
+	int nIndex, // ìºë¦­í„° ì¸ë±ìŠ¤
+    DWORD dwUserNum, // ì‚¬ìš©ìë²ˆí˜¸
+    DWORD dwSvrGrp, // ì„œë²„ê·¸ë£¹ë²ˆí˜¸
+    CString strChaName, // ìºë¦­í„°ì´ë¦„
+    WORD wSchool, // ìºë¦­í„°í•™êµ
+    WORD wHair, // ìºë¦­í„° ë¨¸ë¦¬ëª¨ì–‘
+    WORD wFace, // ìºë¦­í„° ì–¼êµ´ëª¨ì–‘
 	WORD wHairColor,
 	WORD wSex,
 	float fScaleRange,
@@ -52,7 +52,7 @@ CCreateNewCharacter::CCreateNewCharacter(
 
 int CCreateNewCharacter::Execute(CServer* pServer)
 {
-    int nChaNum = 0; // »ı¼ºµÈ Ä³¸¯ÅÍ ¹øÈ£
+    int nChaNum = 0; // ìƒì„±ëœ ìºë¦­í„° ë²ˆí˜¸
     GLCHARLOGIC_SERVER NewCharLogic;
 	NewCharLogic.INIT_NEW_CHAR((EMCHARINDEX) m_nIndex, 
 								m_dwUserNum, 
@@ -109,7 +109,7 @@ int CDelCharacter::Execute(CServer* pServer)
 }
 
 /**
-* Ä³¸¯ÅÍ»èÁ¦
+* ìºë¦­í„°ì‚­ì œ
 */
 CDaumDelCharacter::CDaumDelCharacter(int nUserNum, int nChaNum, DWORD dwClient, const char* szUserIP, USHORT uPort)
 {
@@ -132,7 +132,7 @@ int CDaumDelCharacter::Execute(CServer* pServer)
 }
 
 /**
-* GSP Ä³¸¯ÅÍ»èÁ¦
+* GSP ìºë¦­í„°ì‚­ì œ
 */
 CGspDelCharacter::CGspDelCharacter(
 	int nUserNum,
@@ -169,7 +169,7 @@ int CGspDelCharacter::Execute( CServer* pServer )
 }
 
 /**
-* Terra Ä³¸¯ÅÍ»èÁ¦
+* Terra ìºë¦­í„°ì‚­ì œ
 */
 CTerraDelCharacter::CTerraDelCharacter(int nUserNum, int nChaNum, DWORD dwClient, const char* szUserIP, USHORT uPort)
 {
@@ -192,7 +192,7 @@ int CTerraDelCharacter::Execute(CServer* pServer)
 }
 
 /**
-* EXCITE:Ä³¸¯ÅÍ »èÁ¦
+* EXCITE:ìºë¦­í„° ì‚­ì œ
 */
 CExciteDelCharacter::CExciteDelCharacter(int nUserNum, int nChaNum, DWORD dwClient, const char* szUserIP, USHORT uPort)
 {
@@ -215,7 +215,7 @@ int CExciteDelCharacter::Execute(CServer* pServer)
 }
 
 /**
-* JAPAN:Ä³¸¯ÅÍ »èÁ¦
+* JAPAN:ìºë¦­í„° ì‚­ì œ
 */
 CJapanDelCharacter::CJapanDelCharacter(int nUserNum, int nChaNum, DWORD dwClient, const char* szUserIP, USHORT uPort)
 {
@@ -337,7 +337,7 @@ int CGetChaFriend::Execute(CServer* pServer)
 
 	COdbcManager::GetInstance()->GetChaFriend(m_nChaNum, vecFriend);
 
-	// Agent ¼­¹ö ÇÔ¼ö ½ÇÇà
+	// Agent ì„œë²„ í•¨ìˆ˜ ì‹¤í–‰
 	// pTemp->
 	return NET_OK;
 }
@@ -384,10 +384,15 @@ void CGetChaInfoAndJoin::Init(
 
 int CGetChaInfoAndJoin::Execute( CServer* pServer )
 {
-    GLShopPresence::LoadScope presence(m_presenceSession);if(!presence.valid)return DB_ERROR;
+    GLShopPresence::LoadScope presence(m_presenceSession);
+    if(!presence.valid)
+    {
+        CConsoleMessage::GetInstance()->Write( _T("ERROR:LiveShopPresence admit failed on Agent (User:%u Char:%u) - check Shop ODBC / Install-LiveShopPresence.sql"), m_cCharAgData.m_dwUserID, m_cCharAgData.m_dwCharID );
+        return DB_ERROR;
+    }
 	int nRetCode(0);
 
-	//	Ä³¸¯ÅÍ °¡Á®¿À±â
+	//	ìºë¦­í„° ê°€ì ¸ì˜¤ê¸°
 	nRetCode = COdbcManager::GetInstance()->GetCharacterInfo(
 						m_cCharAgData.m_dwUserID,
 						m_cCharAgData.m_dwCharID,
@@ -398,10 +403,10 @@ int CGetChaInfoAndJoin::Execute( CServer* pServer )
 		return NET_OK;
 	}
 
-    m_cCharAgData.m_tPREMIUM = m_tPremiumDate; // ÇÁ¸®¹Ì¾ö ¸¸·á±â°£
+    m_cCharAgData.m_tPREMIUM = m_tPremiumDate; // í”„ë¦¬ë¯¸ì—„ ë§Œë£Œê¸°ê°„
 	m_cCharAgData.m_tCHATBLOCK = m_tChatBlock;
 
-	//	Ä£±¸ ¸ñ·Ï °¡Á®¿À±â.
+	//	ì¹œêµ¬ ëª©ë¡ ê°€ì ¸ì˜¤ê¸°.
 #if defined(KRT_PARAM)
 	std::vector<CHA_FRIEND_SMS> vecFriendSMS;
 	nRetCode = COdbcManager::GetInstance()->GetChaFriendSMS( m_cCharAgData.m_dwCharID, vecFriendSMS );
@@ -494,7 +499,7 @@ int CGetChaInfoAndJoin::Execute( CServer* pServer )
 	}
 
 
-	//	Note : ³»ºÎ ¸Ş½ÃÁö ¹ß»ı.
+	//	Note : ë‚´ë¶€ ë©”ì‹œì§€ ë°œìƒ.
 	//
 	GLMSG::SNETJOIN2AGENTSERVER NetMsg;
 	NetMsg.m_dwClientID = m_dwClientID;
@@ -570,7 +575,12 @@ void CGetChaInfoAndJoinField::Init(
 
 int CGetChaInfoAndJoinField::Execute ( CServer* pServer )
 {
-    GLShopPresence::LoadScope presence(m_presenceSession);if(!presence.valid)return DB_ERROR;
+    GLShopPresence::LoadScope presence(m_presenceSession);
+    if(!presence.valid)
+    {
+        CConsoleMessage::GetInstance()->Write( _T("ERROR:LiveShopPresence admit failed on Field (User:%u Char:%u) - check Shop ODBC / Install-LiveShopPresence.sql"), m_cCharData.GetUserID(), m_cCharData.m_dwCharID );
+        return DB_ERROR;
+    }
 	int nRetCode;
 	nRetCode = COdbcManager::GetInstance()->GetCharacterInfo(m_cCharData.GetUserID(),
 		                                                     (int) m_cCharData.m_dwCharID,
@@ -581,8 +591,8 @@ int CGetChaInfoAndJoinField::Execute ( CServer* pServer )
 		return NET_OK;
 	}
 
-    m_cCharData.m_tPREMIUM = m_tPremiumDate; // Premium Service ¸¸·á½Ã°£
-	m_cCharData.m_tCHATBLOCK = m_tChatBlock; // Chat Block ¸¸·á½Ã°£
+    m_cCharData.m_tPREMIUM = m_tPremiumDate; // Premium Service ë§Œë£Œì‹œê°„
+	m_cCharData.m_tCHATBLOCK = m_tChatBlock; // Chat Block ë§Œë£Œì‹œê°„
 
 	nRetCode = COdbcManager::GetInstance()->ReadUserInven( &m_cCharData );
 	if (nRetCode == DB_ERROR)
@@ -599,10 +609,14 @@ int CGetChaInfoAndJoinField::Execute ( CServer* pServer )
 
 	m_cCharData.SETSHOPPURCHASE ( vItem );
 */
-	//	Note : ³»ºÎ ¸Ş½ÃÁö ¹ß»ı.
+	//	Note : ë‚´ë¶€ ë©”ì‹œì§€ ë°œìƒ.
 	//
 	//*/*/*/*/*/*
-    if(m_sINFO.m_emType==EMJOINTYPE_FIRST&&!GLGiftDelivery::DeliverPending(m_cCharData,m_presenceSession))return DB_ERROR;
+    if(m_sINFO.m_emType==EMJOINTYPE_FIRST&&!GLGiftDelivery::DeliverPending(m_cCharData,m_presenceSession))
+    {
+        CConsoleMessage::GetInstance()->Write( _T("ERROR:GLGiftDelivery::DeliverPending failed on Field (User:%u Char:%u)"), m_cCharData.GetUserID(), m_cCharData.m_dwCharID );
+        return DB_ERROR;
+    }
 	GLMSG::SNETJOIN2FIELDSERVER NetMsg;
 	NetMsg.m_dwClientID = m_dwClientID;
     NetMsg.m_presenceSession=m_presenceSession;
@@ -632,7 +646,7 @@ int CGetChaInfoAndJoinField::Execute ( CServer* pServer )
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Ä³¸¯ÅÍ¸¦ ¿Â¶óÀÎ »óÅÂ·Î ¸¸µç´Ù.
+// ìºë¦­í„°ë¥¼ ì˜¨ë¼ì¸ ìƒíƒœë¡œ ë§Œë“ ë‹¤.
 CSetCharacterOnline::CSetCharacterOnline(int nChaNum)
 {
 	m_nChaNum = nChaNum ;
@@ -644,7 +658,7 @@ int CSetCharacterOnline::Execute(CServer* pServer)
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Ä³¸¯ÅÍ¸¦ ¿ÀÇÁ¶óÀÎ »óÅÂ·Î ¸¸µç´Ù.
+// ìºë¦­í„°ë¥¼ ì˜¤í”„ë¼ì¸ ìƒíƒœë¡œ ë§Œë“ ë‹¤.
 CSetCharacterOffline::CSetCharacterOffline(int nChaNum)
 {
 	m_nChaNum = nChaNum;

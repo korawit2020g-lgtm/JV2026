@@ -56,7 +56,7 @@ CAgentServer::~CAgentServer()
 
 int	CAgentServer::StartClientManager()
 {	
-	// Å¬¶óÀÌ¾ğÆ® Á¤º¸ÀúÀå Å¬·¡½º »ı¼º
+	// í´ë¼ì´ì–¸íŠ¸ ì •ë³´ì €ì¥ í´ë˜ìŠ¤ ìƒì„±
 	SAFE_DELETE(m_pClientManager);	
 	//m_pClientManager = new CClientAgent(
 	//						m_nMaxClient,
@@ -160,7 +160,7 @@ int	CAgentServer::StartDbManager()
 		CConsoleMessage::GetInstance()->WriteDatabase( _T("Shop DB Open OK") );
 	}
 
-	// Terra User Database (ÇÊ¸®ÇÉ/º£Æ®³²)	
+	// Terra User Database (í•„ë¦¬í•€/ë² íŠ¸ë‚¨)	
 	if (m_nServiceProvider == SP_TERRA)
 	{
 		nRetCode = COdbcManager::GetInstance()->OpenTerraDB(CCfg::GetInstance()->GetTerraOdbcName(),
@@ -335,8 +335,8 @@ int CAgentServer::Start()
 
 	m_bIsRunning = true;
 
-	// ./cfg/server.cfg ÆÄÀÏÀ» ÀĞ¾î µéÀÎ´Ù.
-	// ¼­¹ö ÃÊ±âÈ­¸¦ ÁøÇàÇÑ´Ù.
+	// ./cfg/server.cfg íŒŒì¼ì„ ì½ì–´ ë“¤ì¸ë‹¤.
+	// ì„œë²„ ì´ˆê¸°í™”ë¥¼ ì§„í–‰í•œë‹¤.
 	if (StartCfg() == NET_ERROR)
 	{
 		m_bIsRunning = FALSE;
@@ -357,8 +357,8 @@ int CAgentServer::Start()
 		return NET_CFG_LOADERROR;
 	}	
 
-	// °¢ ±¹°¡ÀÇ ·Î±×ÀÎ¿¡ °ü·ÃµÈ ÄÁÆ®·ÑµéÀ» ÃÊ±âÈ­ ÇÑ´Ù.
-	// Ã¤³Î ¼³Á¤ÀÌ ¿Ã¹Ù¸¥Áö Ã¼Å©ÇÑ´Ù.
+	// ê° êµ­ê°€ì˜ ë¡œê·¸ì¸ì— ê´€ë ¨ëœ ì»¨íŠ¸ë¡¤ë“¤ì„ ì´ˆê¸°í™” í•œë‹¤.
+	// ì±„ë„ ì„¤ì •ì´ ì˜¬ë°”ë¥¸ì§€ ì²´í¬í•œë‹¤.
 	if (m_nMaxClient != (m_nMaxChannelUser * m_nServerChannelNumber))
 	{
 		CConsoleMessage::GetInstance()->WriteFile(
@@ -370,7 +370,7 @@ int CAgentServer::Start()
 	switch (m_nServiceProvider)
 	{
 	case SP_KOREA :
-		// ´ÙÀ½°ÔÀÓ ÀÎÁõÅ° ÃÊ±âÈ­
+		// ë‹¤ìŒê²Œì„ ì¸ì¦í‚¤ ì´ˆê¸°í™”
 		if (!m_DaumAuth.Init("Ran72pCsA1yXge3psD63Uu0o3GqpAzyBjm7pcyeODYKefE37fNadf2ng34ejiPja"))
 		{
 			CConsoleMessage::GetInstance()->WriteFile(_T("ERROR:DaumCrypt initialization failed; this service requires a registered native COM provider matching the server architecture."));
@@ -379,7 +379,7 @@ int CAgentServer::Start()
 		}
 		break;
 	case SP_JAPAN : 
-		// Excite Japan, ¾ÏÈ£Å° ÃÊ±âÈ­
+		// Excite Japan, ì•”í˜¸í‚¤ ì´ˆê¸°í™”
 //		m_MinMd5.ExciteSetSecretKey("XQ1ftLGWZ");
 		if ( !(CWhiteRock::GetInstance()->SetWhiteRockXML()) )
 		{
@@ -388,13 +388,13 @@ int CAgentServer::Start()
 			m_bIsRunning = FALSE;
 			return NET_CFG_LOADERROR;
 		}
-		// CFG ÆÄÀÏ¿¡ ¼³Á¤ÇØµĞ WhiteRock ServerÀÌ¸§°ú Port ¼¼ÆÃ
+		// CFG íŒŒì¼ì— ì„¤ì •í•´ë‘” WhiteRock Serverì´ë¦„ê³¼ Port ì„¸íŒ…
 		CWhiteRock::GetInstance()->SetWhiteRockInfo( CCfg::GetInstance()->GetWhiteRockName(), CCfg::GetInstance()->GetWhiteRockPort() );
 		CConsoleMessage::GetInstance()->WriteFile(
 			_T("WhiteRock Address : %s, Port : %d"),CWhiteRock::GetInstance()->m_sWhiteRockName.GetString(), CWhiteRock::GetInstance()->m_nWhiteRockPort );
 		break;
 	case SP_TERRA :
-		// EGameEncrypt.dll ÃÊ±âÈ­
+		// EGameEncrypt.dll ì´ˆê¸°í™”
 		CoInitialize ( NULL );
 #if defined ( PH_PARAM ) || defined ( VN_PARAM ) 
 		hResult = m_pMyRossoEncrypto.CreateInstance(__uuidof(EGameEncrypt));
@@ -415,7 +415,7 @@ int CAgentServer::Start()
 		break;
 
 	case SP_MALAYSIA:
-		// Malaysia (TERRA) / EGameEncrypt.dll ÃÊ±âÈ­
+		// Malaysia (TERRA) / EGameEncrypt.dll ì´ˆê¸°í™”
 		CoInitialize ( NULL );
 		hResult = m_pMyRossoEncrypto.CreateInstance(__uuidof(MyRossoEncrypt));
 
@@ -433,7 +433,7 @@ int CAgentServer::Start()
 	case SP_CHINA:
 	case SP_TAIWAN:
 		{
-#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) // || defined ( _RELEASED ) // Apex Àû¿ë
+#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) // || defined ( _RELEASED ) // Apex ì ìš©
 			m_ApexClose.clear();
 
 			g_pAgentServer = this;
@@ -447,7 +447,7 @@ int CAgentServer::Start()
 		break;
 	} // switch (m_nServiceProvider)
 
-	// nProtect GameGuard dll À» ÃÊ±âÈ­ ÇÑ´Ù.
+	// nProtect GameGuard dll ì„ ì´ˆê¸°í™” í•œë‹¤.
 	DWORD dwGGErrCode = ERROR_SUCCESS;
 	dwGGErrCode = InitGameguardAuth ("", 1000, FALSE, 0x03);
 	if (dwGGErrCode != ERROR_SUCCESS)
@@ -501,7 +501,7 @@ int CAgentServer::Start()
 	if (StartWorkThread()	== NET_ERROR) return NET_ERROR;
 
 	///////////////////////////////////////////////////////////////////////////
-	//	Note : ¸ã ¸®½ºÆ® ÀĞ¾î¿È.
+	//	Note : ë©¥ ë¦¬ìŠ¤íŠ¸ ì½ì–´ì˜´.
 	DWORD dwMaxClient = CCfg::GetInstance()->GetMaxClient();
 	F_SERVER_INFO* pFieldInfo = CCfg::GetInstance()->GetFieldServerArray();
 	
@@ -554,7 +554,7 @@ int CAgentServer::Start()
 
 	m_nStatus = S_SERVER_RUNING;
 
-	// ¾Ë°í ÀÖ´Â ÁÖ¼Ò¿¡ ÀÚ½ÅÀÇ ÁÖ¼Ò, Session ¼­¹öÀÇ ÁÖ¼Ò¸¦ µî·ÏÇÑ´Ù.
+	// ì•Œê³  ìˆëŠ” ì£¼ì†Œì— ìì‹ ì˜ ì£¼ì†Œ, Session ì„œë²„ì˜ ì£¼ì†Œë¥¼ ë“±ë¡í•œë‹¤.
 	//SERVER_UTIL::CAddressChecker::GetInstance()->addKnownAddress(CCfg::GetInstance()->GetServerIP());
 	//SERVER_UTIL::CAddressChecker::GetInstance()->addKnownAddress(CCfg::GetInstance()->GetSessionServerIP());
 	/*dmk14 whitelist*/
@@ -568,7 +568,7 @@ int CAgentServer::Start()
 	if ( szServerName )
 		SetWindowText( m_hWnd, szServerName );
 
-	// ¾Ë°í ÀÖ´Â ÁÖ¼Ò¿¡ ÇÊµå¼­¹ö ÁÖ¼Ò¸¦ µî·ÏÇÑ´Ù.
+	// ì•Œê³  ìˆëŠ” ì£¼ì†Œì— í•„ë“œì„œë²„ ì£¼ì†Œë¥¼ ë“±ë¡í•œë‹¤.
 	if (pFieldInfo != NULL)
 	{
 		for (int nCh=0; nCh<MAX_CHANNEL_NUMBER; ++nCh)
@@ -600,7 +600,7 @@ int CAgentServer::Start()
 		}
 	}*/
 
-	// UserDBÀÇ UserInfo TableÀÇ UserLoginState°ªÀÇ ÃÊ±âÈ­
+	// UserDBì˜ UserInfo Tableì˜ UserLoginStateê°’ì˜ ì´ˆê¸°í™”
 	InitUserLoginState();
 
 	/*client hash check, EJCode, 2018/11/26 */
@@ -653,22 +653,22 @@ int CAgentServer::Stop()
 	
 	SessionCloseConnect();
 
-	// Å¬¶óÀÌ¾ğÆ® ÀúÀå Å¬·¡½º Á¾·á
+	// í´ë¼ì´ì–¸íŠ¸ ì €ì¥ í´ë˜ìŠ¤ ì¢…ë£Œ
 	SAFE_DELETE(m_pClientManager);
 	CConsoleMessage::GetInstance()->WriteFile(_T("== Client Manager closed"));
-	// IOCP Á¾·á
+	// IOCP ì¢…ë£Œ
 	SAFE_DELETE(m_pSendIOCP);
 	SAFE_DELETE(m_pRecvIOCP);
-	// Message Queue Á¾·á
+	// Message Queue ì¢…ë£Œ
 	SAFE_DELETE(m_pRecvMsgManager);
 	CConsoleMessage::GetInstance()->WriteFile(_T("== Message Manager closed "));
-	// DB ¿¬°áÁ¾·á
+	// DB ì—°ê²°ì¢…ë£Œ
 	COdbcManager::GetInstance()->ReleaseInstance();
 	CConsoleMessage::GetInstance()->WriteFile(_T("== Database Manager closed OK"));
-	// CFG class Á¾·á
+	// CFG class ì¢…ë£Œ
 	CCfg::GetInstance()->ReleaseInstance();	
 
-	// nProtect GameGuard Á¾·á
+	// nProtect GameGuard ì¢…ë£Œ
 	if (m_bGameGuardInit == true)
 	{
 		CleanupGameguardAuth();
@@ -678,8 +678,8 @@ int CAgentServer::Stop()
 	if ( m_hCheckStrDLL ) FreeLibrary( m_hCheckStrDLL );
 #endif	
 
-#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) //|| defined ( _RELEASED ) // Apex Àû¿ë	
-	// Apex Á¾·á
+#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) //|| defined ( _RELEASED ) // Apex ì ìš©	
+	// Apex ì¢…ë£Œ
 	if( m_nServiceProvider == SP_CHINA || m_nServiceProvider == SP_TAIWAN )
 //		|| m_nServiceProvider == SP_MINCOMS )
 	{
@@ -808,7 +808,7 @@ void CAgentServer::SendAllClient(LPVOID pBuffer)
 
 	for (dwStartClient; dwStartClient < dwMaxClient; ++dwStartClient)
 	{
-		// °ÔÀÓÁßÀÌ¸é ¸Ş½ÃÁö¸¦ º¸³½´Ù
+		// ê²Œì„ì¤‘ì´ë©´ ë©”ì‹œì§€ë¥¼ ë³´ë‚¸ë‹¤
 		if (m_pClientManager->IsGaming(dwStartClient))		
 			SendClient(dwStartClient, pBuffer);
 	}
@@ -834,14 +834,14 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 
 	for (dwStartClient; dwStartClient < dwMaxClient; dwStartClient++ )
 	{
-		// °ÔÀÓÁßÀÌ°í Ã¤³ÎÀÌ ÀÏÄ¡ÇÑ´Ù¸é ¸Ş½ÃÁö¸¦ º¸³½´Ù.
+		// ê²Œì„ì¤‘ì´ê³  ì±„ë„ì´ ì¼ì¹˜í•œë‹¤ë©´ ë©”ì‹œì§€ë¥¼ ë³´ë‚¸ë‹¤.
 		if (m_pClientManager->IsGaming(dwStartClient) && 
 			m_pClientManager->GetChannel(dwStartClient) == nServerChannel)		
 			SendClient(dwStartClient, pBuffer);
 	}
 }
 
-// »ç¿ëÀÚ¸¦ ·Î±×¾Æ¿ô ½ÃÅ²´Ù.
+// ì‚¬ìš©ìë¥¼ ë¡œê·¸ì•„ì›ƒ ì‹œí‚¨ë‹¤.
 //bool CAgentServer::CloseClient(
 //	DWORD dwClient )
 //{
@@ -857,7 +857,7 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //	char*	szUserID = "";
 //	bool    bReturn = false;
 //
-//	// ¼­¹ö°£ Åë½ÅÁ¾·á
+//	// ì„œë²„ê°„ í†µì‹ ì¢…ë£Œ
 //	if ( dwClient < NET_RESERVED_SLOT )
 //	{
 //		if ( dwClient == m_dwSession && m_bIsRunning == true )
@@ -865,13 +865,13 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //			if ( true == m_pClientManager->CloseClient( m_dwSession ) )
 //			{
 //				bReturn = true;
-//				// Session ¼­¹ö¿ÍÀÇ Åë½ÅÀÌ Á¾·áµÇ¾ú´Ù.
-//				// ÀÏ¹İÀûÀÎ °æ¿ì°¡ ¾Æ´Ï´Ù.
-//				// Session ¼­¹ö¿Í ´Ù½Ã ¿¬°áÀ» ½ÃµµÇÑ´Ù.
+//				// Session ì„œë²„ì™€ì˜ í†µì‹ ì´ ì¢…ë£Œë˜ì—ˆë‹¤.
+//				// ì¼ë°˜ì ì¸ ê²½ìš°ê°€ ì•„ë‹ˆë‹¤.
+//				// Session ì„œë²„ì™€ ë‹¤ì‹œ ì—°ê²°ì„ ì‹œë„í•œë‹¤.
 //				CConsoleMessage::GetInstance()->Write(
 //					_T("INFO:Session Server Connection was closed. try to reconect") );
 //				
-//				// ¿¬°áÀÌ ²÷°åÀ» °æ¿ì ¹Ù·Î ´Ù½Ã ¿¬°á ½Ãµµ ÇÏÁö ¾Ê´Â´Ù. Heart Beat¿¡¼­ ´Ù½Ã Ã¼Å©ÇÏ±â ¶§¹®ÀÌ´Ù.
+//				// ì—°ê²°ì´ ëŠê²¼ì„ ê²½ìš° ë°”ë¡œ ë‹¤ì‹œ ì—°ê²° ì‹œë„ í•˜ì§€ ì•ŠëŠ”ë‹¤. Heart Beatì—ì„œ ë‹¤ì‹œ ì²´í¬í•˜ê¸° ë•Œë¬¸ì´ë‹¤.
 //				SessionConnectSndSvrInfo();
 //
 //				CConsoleMessage::GetInstance()->Write(_T("================================"));
@@ -884,12 +884,12 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //			if ( true == m_pClientManager->CloseClient( dwClient ) )
 //			{
 //				bReturn = true;
-//				// ÇÊµå¼­¹ö¿Í ¿¬°á Á¾·áµÊ
+//				// í•„ë“œì„œë²„ì™€ ì—°ê²° ì¢…ë£Œë¨
 //				CConsoleMessage::GetInstance()->Write(
 //					_T("INFO:Field Server Connection was closed. %d"),
 //					dwClient );
 //				
-//				// ¼­¹ö°¡ ¿î¿µÁßÀÌ¶ó¸é ÇÊµå¼­¹ö¿Í ´Ù½Ã ¿¬°á½Ãµµ¸¦ ÇÑ´Ù.
+//				// ì„œë²„ê°€ ìš´ì˜ì¤‘ì´ë¼ë©´ í•„ë“œì„œë²„ì™€ ë‹¤ì‹œ ì—°ê²°ì‹œë„ë¥¼ í•œë‹¤.
 //				if ( m_bIsRunning == true )
 //				{
 //					FieldConnectAll();
@@ -898,7 +898,7 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //		}
 //	}
 //	else if ( dwClient >= NET_RESERVED_SLOT &&
-//		      dwClient < (DWORD) m_nMaxClient ) // client ¿¬°á Á¾·á
+//		      dwClient < (DWORD) m_nMaxClient ) // client ì—°ê²° ì¢…ë£Œ
 //	{
 //		bool bAccountPass = false;
 //		TCHAR szUserID[GSP_USERID] = {0};
@@ -919,15 +919,15 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //		{
 //			bReturn = true;
 //
-//			// Ã¤³Î Á¢¼ÓÀÚ¼ö¸¦ °¨¼Ò½ÃÅ²´Ù.
+//			// ì±„ë„ ì ‘ì†ììˆ˜ë¥¼ ê°ì†Œì‹œí‚¨ë‹¤.
 //			DecreaseChannelUser(nChannel);
 //			SessionSndSvrCurState();
 //
 //			if ( nUserNum > 0 )
 //			{
 //				///////////////////////////////////////////////////////////////////////////
-//				// »ç¿ëÀÚ¸¦ ·Î±×¾Æ¿ô ½ÃÅ²´Ù.
-//				// ÀÎÁõÀ» Åë°úÇÑ »óÅÂ¿¡¼­ Close ÇßÀ»¶§¸¸ logout ½ÃÅ²´Ù.
+//				// ì‚¬ìš©ìë¥¼ ë¡œê·¸ì•„ì›ƒ ì‹œí‚¨ë‹¤.
+//				// ì¸ì¦ì„ í†µê³¼í•œ ìƒíƒœì—ì„œ Close í–ˆì„ë•Œë§Œ logout ì‹œí‚¨ë‹¤.
 //				if ( bAccountPass  == true)
 //				{
 //					CUserLogout* pAction5 = new CUserLogout(
@@ -946,13 +946,13 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //				}
 //
 //				///////////////////////////////////////////////////////////////////////////
-//				// Ä³¸¯ÅÍ¸¦ Á¤¸®ÇÑ´Ù				
+//				// ìºë¦­í„°ë¥¼ ì •ë¦¬í•œë‹¤				
 //				if (dwGaeaID != GAEAID_NULL)
 //				{
-//					// °¡ÀÌ¾Æ¼­¹ö Ä³¸¯ÅÍ µå¶ø ¿¹¾à
+//					// ê°€ì´ì•„ì„œë²„ ìºë¦­í„° ë“œë ì˜ˆì•½
 //					GLAgentServer::GetInstance().ReserveDropOutPC(dwGaeaID); // lock
 //					
-//					// Ä³¸¯ÅÍ »óÅÂ ¿ÀÇÁ¶óÀÎ
+//					// ìºë¦­í„° ìƒíƒœ ì˜¤í”„ë¼ì¸
 //					CSetCharacterOffline* pDBAction3 = new CSetCharacterOffline(nChaNum);
 //					COdbcManager::GetInstance()->AddJob(pDBAction3);
 //				}
@@ -964,15 +964,15 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //				}				
 //			}
 //			
-//			// ÇÊµå¼­¹ö¿Í ¿¬°áÁ¾·á
+//			// í•„ë“œì„œë²„ì™€ ì—°ê²°ì¢…ë£Œ
 //			m_pClientManager->CloseField( dwClient );
 //		}
 //	}
 //	else if ( dwClient >= (DWORD) m_nMaxClient &&
-//		      dwClient < (DWORD) (m_nMaxClient*2) ) // Field ¼­¹ö¿ÍÀÇ Åë½ÅÁ¾·á
+//		      dwClient < (DWORD) (m_nMaxClient*2) ) // Field ì„œë²„ì™€ì˜ í†µì‹ ì¢…ë£Œ
 //	{
 //		// CConsoleMessage::GetInstance()->Write(_T("INFO:%d Field Server Connection was closed"), dwClient);
-//		// m_pClientManager->CloseField(dwClient); // ÇÊµå¼­¹ö¿Í ¿¬°áÁ¾·á
+//		// m_pClientManager->CloseField(dwClient); // í•„ë“œì„œë²„ì™€ ì—°ê²°ì¢…ë£Œ
 //
 //		if( true == m_pClientManager->CloseField( dwClient ) )
 //		{
@@ -1000,21 +1000,21 @@ void CAgentServer::SendAllClientChannel( LPVOID pBuffer, int nServerChannel)
 //
 //				if ( pChar && pChar->m_dwNextFieldSvr != FIELDSERVER_MAX )
 //				{
-//					//	»õ·Î¿î ÇÊµå ¼­¹ö¿Í ¿¬°áÀ» ÇÑ´Ù.
+//					//	ìƒˆë¡œìš´ í•„ë“œ ì„œë²„ì™€ ì—°ê²°ì„ í•œë‹¤.
 //					if ( ConnectFieldSvr(	dwRealID, 
 //											pChar->m_dwNextFieldSvr, 
 //											dwGaeaID,
 //											pChar->m_nChannel) == NET_OK )
 //					{
-//						//	¿¡ÀÌÁ¯Æ® ¼­¹ö·Î ¸Ş½ÃÁö Àü´Ş.
+//						//	ì—ì´ì ¼íŠ¸ ì„œë²„ë¡œ ë©”ì‹œì§€ ì „ë‹¬.
 //						GLAgentServer::GetInstance().MsgProcess( &NetMsg, dwRealID, dwGaeaID );
-//						//pChar->ResetNextFieldSvr (); //	¿¬°áÇÒ ÇÊµå¼­¹ö Á¤º¸¸¦ ¸®¼Â.
+//						//pChar->ResetNextFieldSvr (); //	ì—°ê²°í•  í•„ë“œì„œë²„ ì •ë³´ë¥¼ ë¦¬ì…‹.
 //					}
 //				}
 //			}
 //		}
 //	}
-//	else // ¿¡·¯Áö¿ä!
+//	else // ì—ëŸ¬ì§€ìš”!
 //	{
 //		CConsoleMessage::GetInstance()->Write(
 //			_T("ERROR:Unknown connection closed") );
@@ -1045,19 +1045,19 @@ void CAgentServer::CloseClient( DWORD dwClient )
 		}
 
 
-		// ¼­¹ö°£ Åë½ÅÁ¾·á
+		// ì„œë²„ê°„ í†µì‹ ì¢…ë£Œ
 		if ((dwClient < NET_RESERVED_SLOT) && (dwClient >= 0))
 		{
 			if (dwClient == NET_RESERVED_SESSION && m_bIsRunning == true)
 			{
-				// Session ¼­¹ö¿ÍÀÇ Åë½ÅÀÌ Á¾·áµÇ¾ú´Ù.
-				// ÀÏ¹İÀûÀÎ °æ¿ì°¡ ¾Æ´Ï´Ù.
-				// Session ¼­¹ö¿Í ´Ù½Ã ¿¬°áÀ» ½ÃµµÇÑ´Ù.
+				// Session ì„œë²„ì™€ì˜ í†µì‹ ì´ ì¢…ë£Œë˜ì—ˆë‹¤.
+				// ì¼ë°˜ì ì¸ ê²½ìš°ê°€ ì•„ë‹ˆë‹¤.
+				// Session ì„œë²„ì™€ ë‹¤ì‹œ ì—°ê²°ì„ ì‹œë„í•œë‹¤.
 				CConsoleMessage::GetInstance()->Write(
 					_T("INFO:Session Server Connection was closed. try to reconect") );
 				m_pClientManager->CloseClient( NET_RESERVED_SESSION );
 				
-				// ¿¬°áÀÌ ²÷°åÀ» °æ¿ì ¹Ù·Î ´Ù½Ã ¿¬°á ½Ãµµ ÇÏÁö ¾Ê´Â´Ù. Heart Beat¿¡¼­ ´Ù½Ã Ã¼Å©ÇÏ±â ¶§¹®ÀÌ´Ù.
+				// ì—°ê²°ì´ ëŠê²¼ì„ ê²½ìš° ë°”ë¡œ ë‹¤ì‹œ ì—°ê²° ì‹œë„ í•˜ì§€ ì•ŠëŠ”ë‹¤. Heart Beatì—ì„œ ë‹¤ì‹œ ì²´í¬í•˜ê¸° ë•Œë¬¸ì´ë‹¤.
 				//SessionConnectSndSvrInfo();
 
 				CConsoleMessage::GetInstance()->Write(_T("================================"));
@@ -1067,12 +1067,12 @@ void CAgentServer::CloseClient( DWORD dwClient )
 			}
 			else
 			{
-				// ÇÊµå¼­¹ö¿Í ¿¬°á Á¾·áµÊ
+				// í•„ë“œì„œë²„ì™€ ì—°ê²° ì¢…ë£Œë¨
 				CConsoleMessage::GetInstance()->Write(
 					_T("INFO:Field Server Connection was closed. try to reconect %d"),
 					dwClient );
 				m_pClientManager->CloseClient( dwClient );
-				// ¼­¹ö°¡ ¿î¿µÁßÀÌ¶ó¸é ÇÊµå¼­¹ö¿Í ´Ù½Ã ¿¬°á½Ãµµ¸¦ ÇÑ´Ù.
+				// ì„œë²„ê°€ ìš´ì˜ì¤‘ì´ë¼ë©´ í•„ë“œì„œë²„ì™€ ë‹¤ì‹œ ì—°ê²°ì‹œë„ë¥¼ í•œë‹¤.
 				//if ( m_bIsRunning == true )
 				//{
 				//	FieldConnectAll();
@@ -1080,23 +1080,23 @@ void CAgentServer::CloseClient( DWORD dwClient )
 
 			}
 		}
-		else if ((dwClient >= NET_RESERVED_SLOT) && (dwClient < (DWORD) m_nMaxClient)) // client ¿¬°á Á¾·á
+		else if ((dwClient >= NET_RESERVED_SLOT) && (dwClient < (DWORD) m_nMaxClient)) // client ì—°ê²° ì¢…ë£Œ
 		{
 			nUserNum = m_pClientManager->GetUserNum(dwClient);
 			szUserID = m_pClientManager->GetUserID(dwClient);
 			nChannel = m_pClientManager->GetChannel(dwClient);
 
-			// Ã¤³Î Á¢¼ÓÀÚ¼ö¸¦ °¨¼Ò½ÃÅ²´Ù.
+			// ì±„ë„ ì ‘ì†ììˆ˜ë¥¼ ê°ì†Œì‹œí‚¨ë‹¤.
 			//DecreaseChannelUser(nChannel);
 
-			// µî·ÏµÈ IP ¸®½ºÆ®¸¦ Á¦°ÅÇÑ´Ù.
+			// ë“±ë¡ëœ IP ë¦¬ìŠ¤íŠ¸ë¥¼ ì œê±°í•œë‹¤.
 			// SERVER_UTIL::CAddressChecker::GetInstance()->Delete(m_pClientManager->GetClientIP(dwClient));
 
-			// ÀÎÁõÀ» Åë°úÇÑ »óÅÂ¿¡¼­ Close ÇßÀ»¶§¸¸ logout ½ÃÅ²´Ù.
+			// ì¸ì¦ì„ í†µê³¼í•œ ìƒíƒœì—ì„œ Close í–ˆì„ë•Œë§Œ logout ì‹œí‚¨ë‹¤.
 			/*
 			if (m_pClientManager->IsAccountPass(dwClient) == true)
 			{
-				// »ç¿ëÀÚ¸¦ ·Î±×¾Æ¿ô ½ÃÅ²´Ù.		
+				// ì‚¬ìš©ìë¥¼ ë¡œê·¸ì•„ì›ƒ ì‹œí‚¨ë‹¤.		
 				CUserLogoutSimple* pAction1 = new CUserLogoutSimple(szUserID);
 				COdbcManager::GetInstance()->AddLogJob((CDbAction*) pAction1);
 
@@ -1144,10 +1144,10 @@ void CAgentServer::CloseClient( DWORD dwClient )
 				dwGaeaID  = m_pClientManager->GetGaeaID(dwClient);
 				nChaNum   = m_pClientManager->GetChaNum(dwClient);
 #if defined(VN_PARAM) //vietnamtest%%%
-				// ¸¶Áö¸· ·Î±×¿ÀÇÁ ½Ã°£
+				// ë§ˆì§€ë§‰ ë¡œê·¸ì˜¤í”„ ì‹œê°„
 				CTime lastOffTime = m_pClientManager->GetLastLoginDate(dwClient);
 				CTime crtTime	  = CTime::GetCurrentTime();
-				// ³âµµ, ´Ş, ³¯Â¥°¡ ´Ù¸£¸é ÃÊ±âÈ­ ÇÑ´Ù.
+				// ë…„ë„, ë‹¬, ë‚ ì§œê°€ ë‹¤ë¥´ë©´ ì´ˆê¸°í™” í•œë‹¤.
 				if( lastOffTime.GetYear() != crtTime.GetYear() ||
 					lastOffTime.GetMonth() != crtTime.GetMonth() ||
 					lastOffTime.GetDay() != crtTime.GetDay()  )
@@ -1168,10 +1168,10 @@ void CAgentServer::CloseClient( DWORD dwClient )
 					tLogin.GetDay() != crtTime.GetDay()  )
 
 				{
-					// ÀÚÁ¤¿¡¼­ Áö³­ ½Ã°£ ( ºĞ ) 
+					// ìì •ì—ì„œ ì§€ë‚œ ì‹œê°„ ( ë¶„ ) 
 					int nMidTime =  ( crtTime.GetHour() * 60 ) + crtTime.GetMinute();
 
-					// nGameTimeÀÌ nMidTimeº¸´Ù Å©´Ù¸é Á¦´ë·Î ÃÊ±âÈ­°¡ ÀÌ·ç¾îÁöÁö ¾Ê¾Ò´Ù´Â ¾ê±âÀÌ´Ù.
+					// nGameTimeì´ nMidTimeë³´ë‹¤ í¬ë‹¤ë©´ ì œëŒ€ë¡œ ì´ˆê¸°í™”ê°€ ì´ë£¨ì–´ì§€ì§€ ì•Šì•˜ë‹¤ëŠ” ì–˜ê¸°ì´ë‹¤.
 					if ( nGameTime > nMidTime )
 					{	
 						nGameTime = nMidTime;				
@@ -1186,8 +1186,8 @@ void CAgentServer::CloseClient( DWORD dwClient )
 				nOfflineTime = m_pClientManager->GetChinaOfflineTime(dwClient);
 
 				///////////////////////////////////////////////////////////////////////////
-				// »ç¿ëÀÚ¸¦ ·Î±×¾Æ¿ô ½ÃÅ²´Ù.
-				// ÀÎÁõÀ» Åë°úÇÑ »óÅÂ¿¡¼­ Close ÇßÀ»¶§¸¸ logout ½ÃÅ²´Ù.
+				// ì‚¬ìš©ìë¥¼ ë¡œê·¸ì•„ì›ƒ ì‹œí‚¨ë‹¤.
+				// ì¸ì¦ì„ í†µê³¼í•œ ìƒíƒœì—ì„œ Close í–ˆì„ë•Œë§Œ logout ì‹œí‚¨ë‹¤.
 				if (m_pClientManager->IsAccountPass(dwClient) == true)
 				{
 					CUserLogout* pAction5 = new CUserLogout(szUserID, 
@@ -1200,7 +1200,7 @@ void CAgentServer::CloseClient( DWORD dwClient )
 						nOfflineTime);
 					COdbcManager::GetInstance()->AddLogJob((CDbAction*) pAction5);
 
-#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) //|| defined ( _RELEASED ) // Apex Àû¿ë
+#if defined( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM ) //|| defined ( _RELEASED ) // Apex ì ìš©
 					if( m_nServiceProvider == SP_CHINA || m_nServiceProvider == SP_TAIWAN )
 //						|| m_nServiceProvider == SP_MINCOMS )
 					{
@@ -1208,7 +1208,7 @@ void CAgentServer::CloseClient( DWORD dwClient )
 					}
 #endif
 
-#if defined ( JP_PARAM ) //  || defined( _RELEASED ) // ÀÏº» WhiteRock°úÀÇ Åë½Å
+#if defined ( JP_PARAM ) //  || defined( _RELEASED ) // ì¼ë³¸ WhiteRockê³¼ì˜ í†µì‹ 
 					//m_CWhiteRock.SendLogoutXML( m_pClientManager->JPGetUUID(dwClient) );
 						CAgentJapnaWRLogout* pAction = new CAgentJapnaWRLogout(
 																	m_pClientManager->JPGetUUID(dwClient) );
@@ -1218,14 +1218,14 @@ void CAgentServer::CloseClient( DWORD dwClient )
 				}
 
 				///////////////////////////////////////////////////////////////////////////
-				// Ä³¸¯ÅÍ¸¦ Á¤¸®ÇÑ´Ù		
+				// ìºë¦­í„°ë¥¼ ì •ë¦¬í•œë‹¤		
 				/*
 				if (dwGaeaID != GAEAID_NULL)
 				{
-					// °¡ÀÌ¾Æ¼­¹ö Ä³¸¯ÅÍ µå¶ø ¿¹¾à
+					// ê°€ì´ì•„ì„œë²„ ìºë¦­í„° ë“œë ì˜ˆì•½
 					GLAgentServer::GetInstance().ReserveDropOutPC(dwGaeaID); // lock
 
-					// Ä³¸¯ÅÍ »óÅÂ ¿ÀÇÁ¶óÀÎ 
+					// ìºë¦­í„° ìƒíƒœ ì˜¤í”„ë¼ì¸ 
 					CSetCharacterOffline* pDBAction3 = new CSetCharacterOffline(m_pClientManager->GetChaNum(dwClient));
 					COdbcManager::GetInstance()->AddJob(pDBAction3);
 				}
@@ -1253,21 +1253,23 @@ void CAgentServer::CloseClient( DWORD dwClient )
 				}
 			}
 
-			//m_pClientManager->CloseClient(dwClient); // Å¬¶óÀÌ¾ğÆ®¿Í ¿¬°áÁ¾·á
-			//m_pClientManager->CloseField (dwClient); // ÇÊµå¼­¹ö¿Í ¿¬°áÁ¾·á			
+			//m_pClientManager->CloseClient(dwClient); // í´ë¼ì´ì–¸íŠ¸ì™€ ì—°ê²°ì¢…ë£Œ
+			//m_pClientManager->CloseField (dwClient); // í•„ë“œì„œë²„ì™€ ì—°ê²°ì¢…ë£Œ			
 
 			//offline vend
 			if( !bOffVend )
 			{
-				DecreaseChannelUser(nChannel);
+				if ( nChannel >= 0 && nChannel < MAX_CHANNEL_NUMBER )
+					DecreaseChannelUser(nChannel);
 
-				m_pClientManager->CloseClient(dwClient); // Å¬¶óÀÌ¾ğÆ®¿Í ¿¬°áÁ¾·á
-				m_pClientManager->CloseField (dwClient); // ÇÊµå¼­¹ö¿Í ¿¬°áÁ¾·á		
+				m_pClientManager->CloseClient(dwClient); // í´ë¼ì´ì–¸íŠ¸ì™€ ì—°ê²°ì¢…ë£Œ
+				if ( m_pClientManager->IsFieldOnline(dwClient) )
+					m_pClientManager->CloseField (dwClient); // í•„ë“œì„œë²„ì™€ ì—°ê²°ì¢…ë£Œ		
 			}
 
 			SessionSndSvrCurState();
 
-			// ¸¸ÀÏ ÇöÀç Reached Max Client »óÅÂÀÌ¸é...
+			// ë§Œì¼ í˜„ì¬ Reached Max Client ìƒíƒœì´ë©´...
 			if( m_bReachedMAX )
 			{
 				CConsoleMessage::GetInstance()->Write( _T("########### CloseClient Run2 %d ########### "), dwClient );
@@ -1275,12 +1277,12 @@ void CAgentServer::CloseClient( DWORD dwClient )
 			}
 
 		}
-		else if ((dwClient >= (DWORD) m_nMaxClient) && (dwClient < (DWORD) (m_nMaxClient*2))) // Field ¼­¹ö¿ÍÀÇ Åë½ÅÁ¾·á
+		else if ((dwClient >= (DWORD) m_nMaxClient) && (dwClient < (DWORD) (m_nMaxClient*2))) // Field ì„œë²„ì™€ì˜ í†µì‹ ì¢…ë£Œ
 		{
 			// CConsoleMessage::GetInstance()->Write(_T("INFO:%d Field Server Connection was closed"), dwClient);
-			// m_pClientManager->CloseField(dwClient); // ÇÊµå¼­¹ö¿Í ¿¬°áÁ¾·á
+			// m_pClientManager->CloseField(dwClient); // í•„ë“œì„œë²„ì™€ ì—°ê²°ì¢…ë£Œ
 		}
-		else // ¿¡·¯Áö¿ä!
+		else // ì—ëŸ¬ì§€ìš”!
 		{
 			CConsoleMessage::GetInstance()->Write(_T("ERROR:Unknown reason connection close"));
 		}
@@ -1327,7 +1329,7 @@ int CAgentServer::ConnectFieldSvr(
 
 int CAgentServer::ExecuteCommand(char* strCmd)
 {
-	// ÅäÅ«À¸·Î ºĞ¸®ÇÒ ºĞ¸®ÀÚ.
+	// í† í°ìœ¼ë¡œ ë¶„ë¦¬í•  ë¶„ë¦¬ì.
 	// space
 	char seps[]   = " ";
 	char *token;
@@ -1352,7 +1354,7 @@ int CAgentServer::ExecuteCommand(char* strCmd)
 			m_pClientManager->SaveFreeSlot();
 			return 0;
 		}		
-		// ¼­¹ö Ã¤ÆÃ ¸Ş½ÃÁö, global
+		// ì„œë²„ ì±„íŒ… ë©”ì‹œì§€, global
 		if (strcmp(token, "chat") == 0)
 		{
 			token = strtok(NULL, seps);
@@ -1366,14 +1368,14 @@ int CAgentServer::ExecuteCommand(char* strCmd)
 				return 0;
 			}
 		}
-		//	Memo :	PROFILE »ç¿ë.
+		//	Memo :	PROFILE ì‚¬ìš©.
 		if( strcmp(token, "profile_on") == 0 )
 		{
 			g_bProfile = TRUE;
 			CConsoleMessage::GetInstance()->Write("PROFILE ON");
 			return 0;
 		}
-		//	Memo :	PROFILE »ç¿ë¾ÈÇÔ.
+		//	Memo :	PROFILE ì‚¬ìš©ì•ˆí•¨.
 		if( strcmp(token, "profile_off") == 0 )
 		{
 			g_bProfile = FALSE;
@@ -1570,9 +1572,9 @@ void CAgentServer::RecvMsgProcess()
 	pMsg = m_pRecvMsgManager->GetMsg();
 	while (pMsg != NULL)
 	{
-		// ¸Ş½ÃÁö Ã³¸®
+		// ë©”ì‹œì§€ ì²˜ë¦¬
 		MsgProcess(pMsg);					
-		pMsg = m_pRecvMsgManager->GetMsg(); // ´ÙÀ½¸Ş½ÃÁö °¡Á®¿À±â
+		pMsg = m_pRecvMsgManager->GetMsg(); // ë‹¤ìŒë©”ì‹œì§€ ê°€ì ¸ì˜¤ê¸°
 	}
 
 }
@@ -1580,7 +1582,7 @@ void CAgentServer::RecvMsgProcess()
 void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 {
 	DWORD dwCurrentTime	= timeGetTime();
-	DWORD dwN               = 0;	           // À¯ÈŞ»ç¿ëÀÚ Á¢¼Ó²÷±â¸¦ À§ÇÑ ·çÇÁ º¯¼ö
+	DWORD dwN               = 0;	           // ìœ íœ´ì‚¬ìš©ì ì ‘ì†ëŠê¸°ë¥¼ ìœ„í•œ ë£¨í”„ ë³€ìˆ˜
 	/////////////////////////////////////////////////////////////////////////////
 	// User Connection Check
 	if ((dwCurrentTime - m_dwHeartBeatTime) > SESSION_CHECK_TIME)
@@ -1607,7 +1609,7 @@ void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 			}
 
 			// Field Server Connection Check
-			// ¼­¹öÀÇ Ã¤³Î °¹¼ö¿Í ÇÊµå¼­¹ö °¹¼ö¸¦ °¡Á®¿Â´Ù.
+			// ì„œë²„ì˜ ì±„ë„ ê°¯ìˆ˜ì™€ í•„ë“œì„œë²„ ê°¯ìˆ˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 			int nMaxFiledNumber = CCfg::GetInstance()->GetMaxFieldNumber();
 			for ( int nChannel=0; nChannel<m_nServerChannelNumber; nChannel++ )
 			{
@@ -1629,7 +1631,7 @@ void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 			}
 
 			// Field Server Connection Check
-			// ¼­¹öÀÇ Ã¤³Î °¹¼ö¿Í ÇÊµå¼­¹ö °¹¼ö¸¦ °¡Á®¿Â´Ù.
+			// ì„œë²„ì˜ ì±„ë„ ê°¯ìˆ˜ì™€ í•„ë“œì„œë²„ ê°¯ìˆ˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 			int nMaxFiledNumber = CCfg::GetInstance()->GetMaxFieldNumber();
 			for ( int nChannel=0; nChannel<m_nServerChannelNumber; nChannel++ )
 			{
@@ -1651,7 +1653,7 @@ void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 			if (m_bHeartBeat)
 			{
 				CConsoleMessage::GetInstance()->WriteInfo(_T("Send GameGuardAuth Request"));
-				// °ÔÀÓ°¡µå ÀÎÁõ¿ë ¸Ş½ÃÁö
+				// ê²Œì„ê°€ë“œ ì¸ì¦ìš© ë©”ì‹œì§€
 				NET_GAMEGUARD_AUTH nga;
 				for (dwN = NET_RESERVED_SLOT; dwN < m_nMaxClient; ++dwN)
 				{
@@ -1689,7 +1691,7 @@ void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 
 				for ( dwN = NET_RESERVED_SLOT; dwN < m_nMaxClient; ++dwN )
 				{
-					// ¿Â¶óÀÎ »óÅÂÀÎ°æ¿ì
+					// ì˜¨ë¼ì¸ ìƒíƒœì¸ê²½ìš°
 					if (m_pClientManager->IsOnline( dwN ))
 					{
 						m_pClientManager->ResetHeartBeat( dwN );
@@ -1723,7 +1725,7 @@ void CAgentServer::AgentSrvHeartBeatCheck( DWORD dwUdpateTime )
 void CAgentServer::UpdateClientState()
 {
 	///////////////////////////////////////////////////////////////////////
-	// º£Æ®³² ¹ã 12½Ã°¡ Áö³ª¼­ ÀüÃ¼ ½Ã°£À» ÃÊ±âÈ­ ÇÔ
+	// ë² íŠ¸ë‚¨ ë°¤ 12ì‹œê°€ ì§€ë‚˜ì„œ ì „ì²´ ì‹œê°„ì„ ì´ˆê¸°í™” í•¨
 #if defined(VN_PARAM) //vietnamtest%%%
 	{
 		CTime crtTime = CTime::GetCurrentTime();
@@ -1741,7 +1743,7 @@ void CAgentServer::UpdateClientState()
 					dwGaeaID = m_pClientManager->GetGaeaID(dwVNCount);
 					PGLCHARAG pChar = GLAgentServer::GetInstance().GetChar(dwGaeaID);
 
-					// ·Îºñ¿¡ ÀÖÀ»°æ¿ì pChar°¡ ³ÎÀÌ´Ù. 
+					// ë¡œë¹„ì— ìˆì„ê²½ìš° pCharê°€ ë„ì´ë‹¤. 
 					m_pClientManager->SetVTGameTime(dwVNCount,0);
 					m_pClientManager->SetLoginTime(dwVNCount);
 
@@ -1772,18 +1774,18 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 {
 	DWORD dwCurrentTime = timeGetTime();
 	///////////////////////////////////////////////////////////////////////
-	// ÇÁ·¹ÀÓ ÃøÁ¤
+	// í”„ë ˆì„ ì¸¡ì •
 	if ((dwCurrentTime - m_dwFrameTime) >= dwUdpateTime )
 	{		
-		// DB ¿¬°áÀ¯Áö				
+		// DB ì—°ê²°ìœ ì§€				
 		// COdbcManager::GetInstance()->CheckConnection();
 
 		float fFrame = ((float)((m_dwFrameCount * dwUdpateTime) /(float)(timeGetTime() - m_dwFrameTime)));			
 		m_dwFrameCount = 0;				
 
-		// ÇöÀç »ç¿ëÀÚ¼ö µğ½ºÇÃ·¹ÀÌ
+		// í˜„ì¬ ì‚¬ìš©ììˆ˜ ë””ìŠ¤í”Œë ˆì´
 
-		// ÇÁ·¹ÀÓ ÃøÁ¤ µğ½ºÇÃ·¹ÀÌ
+		// í”„ë ˆì„ ì¸¡ì • ë””ìŠ¤í”Œë ˆì´
 		CConsoleMessage::GetInstance()->WriteInfo(
 			_T("Update %d FPS Avg %d msec User %d/%d"),
 			(int) (fFrame/(dwUdpateTime/1000)),
@@ -1791,7 +1793,7 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 			(int) m_pClientManager->GetCurrentClientNumber(),
 			(int) m_pClientManager->GetMaxClient() );
 
-		// ÆĞÅ¶ Ã³¸®·® µğ½ºÇÃ·¹ÀÌ
+		// íŒ¨í‚· ì²˜ë¦¬ëŸ‰ ë””ìŠ¤í”Œë ˆì´
 		CConsoleMessage::GetInstance()->WriteInfo(
 			_T("In Packet Count %d/sec Traffic %d(bytes)/sec"),
 			(int) (m_pClientManager->getInPacketCount() / (dwUdpateTime/1000)),
@@ -1807,7 +1809,7 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 			(int) (m_pClientManager->getOutCompressCount() / (dwUdpateTime/1000)),
 			(int) (m_pClientManager->getOutCompressSize() / (dwUdpateTime/1000)) );
 
-		// Message Queue / IOCP ¸Ş¸ğ¸® »ç¿ë·® µğ½ºÇÃ·¹ÀÌ
+		// Message Queue / IOCP ë©”ëª¨ë¦¬ ì‚¬ìš©ëŸ‰ ë””ìŠ¤í”Œë ˆì´
 		//CConsoleMessage::GetInstance()->WriteInfo(
 		//	_T("Msg Queue Size %d Send %d Recv %d"), 
 		//	m_pRecvMsgManager->m_pMsgBack->GetCount(),
@@ -1821,7 +1823,7 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 			m_pRecvIOCP->GetUseCount(),
 			m_pRecvIOCP->GetUnUseCount() );
 
-		// Ã¤³Îº° »ç¿ëÀÚ¼ö µğ½ºÇÃ·¹ÀÌ
+		// ì±„ë„ë³„ ì‚¬ìš©ììˆ˜ ë””ìŠ¤í”Œë ˆì´
 		CConsoleMessage::GetInstance()->WriteInfo(
 			_T("CH[%d %d %d %d %d %d %d %d %d %d]"),
 			m_ChannelUser[0],
@@ -1854,7 +1856,7 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 		CConsoleMessage::GetInstance()->WriteStats( _T("..") );
 		CConsoleMessage::GetInstance()->WriteStats( _T(".") );
 
-		// ÆĞÅ¶Ä«¿îÅÍ ¸®¼Â
+		// íŒ¨í‚·ì¹´ìš´í„° ë¦¬ì…‹
 		m_pClientManager->resetPacketCount();
 
 		m_dwFrameTime = timeGetTime();
@@ -1868,7 +1870,7 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 void CAgentServer::EndUpdateThread()
 {
 	// Last db action
-	COdbcManager::GetInstance()->SetAllCharacterOffline(); // ¸ğµç Ä³¸¯ÅÍ¸¦ ¿ÀÇÁ¶óÀÎÀ¸·Î ¸¸µç´Ù.
+	COdbcManager::GetInstance()->SetAllCharacterOffline(); // ëª¨ë“  ìºë¦­í„°ë¥¼ ì˜¤í”„ë¼ì¸ìœ¼ë¡œ ë§Œë“ ë‹¤.
 	COdbcManager::GetInstance()->AllServerUserLogout(m_nServerGroup);
     GLDungeonAgent::Get().Shutdown();
     GLAgentServer::GetInstance().ShutdownActors();
@@ -1881,7 +1883,7 @@ void CAgentServer::EndUpdateThread()
 
 	TRACE ( "[UpdateProc End]\n" );
 
-	//	¾÷µ¥ÀÌÆ® ½º·¡µå »ç¶óÁü.
+	//	ì—…ë°ì´íŠ¸ ìŠ¤ë˜ë“œ ì‚¬ë¼ì§.
 	CloseHandle( m_hUpdateThread );
 	m_hUpdateThread = NULL;
 	m_bUpdateEnd	= true;
