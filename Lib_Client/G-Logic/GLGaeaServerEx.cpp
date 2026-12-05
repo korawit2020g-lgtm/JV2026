@@ -1165,33 +1165,61 @@ void GLGaeaServer::VariableCheckResult( DWORD dwClientID, DWORD dwGaeaID, GLMSG:
 	PGLCHAR pChar = GetChar( dwGaeaID );
 	if ( pChar )
 	{
+		const char* szReason = "unknown";
 		switch ( pNetMsg->emCheck )
 		{
 		case EMVARIABLE_CHECK_STUN:
+			szReason = "m_bSTATE_STUN";
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched m_bSTATE_STUN %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 
 		case EMVARIABLE_CHECK_PIERCE:
+			szReason = "m_nSUM_PIERCE";
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched m_nSUM_PIERCE %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 
 		case EMVARIABLE_CHECK_TARGET_RANGE:
+			szReason = "m_fSUM_TARGET_RANGE";
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched m_fSUM_TARGET_RANGE %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 
 		case EMVARIABLE_CHECK_ATTACK_RANGE:
+			szReason = "m_fSUM_ATTACK_RANGE";
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched m_fSUM_ATTACK_RANGE %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 
 		case EMVARIABLE_CHECK_APPLY_RANGE:
+			szReason = "m_fSUM_APPLY_RANGE";
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched m_fSUM_APPLY_RANGE %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
+			break;
+
+		case 100:
+			szReason = "CHEAT_TOOL_DETECTED";
+			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s CHEAT_TOOL_DETECTED %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
+			break;
+
+		case 101:
+			szReason = "DEBUGGER_DETECTED";
+			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s DEBUGGER_DETECTED %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
+			break;
+
+		case 102:
+			szReason = "SPEEDHACK_DETECTED";
+			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s SPEEDHACK_DETECTED %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 
 		default:
 			CDebugSet::ToFileWithTime( "variable_check.txt", "[%d] %s mismatched unknown %d %g %g", pChar->m_dwCharID, pChar->m_szName, pNetMsg->emCheck, pNetMsg->fVar1, pNetMsg->fVar2 );
 			break;
 		};
-		
+
+		CConsoleMessage::GetInstance()->Write( _T("SECURITY:AntiCheat violation [%u] %s reason=%s (%.2f, %.2f) - kicking"),
+			pChar->m_dwCharID, pChar->m_szName, szReason, pNetMsg->fVar1, pNetMsg->fVar2 );
+
+		// Force disconnect tampered client immediately
+		GLMSG::SNET_DROP_OUT_FORCED NetMsgOut;
+		SENDTOCLIENT( pChar->m_dwClientID, &NetMsgOut );
+		SENDTOAGENT( pChar->m_dwClientID, &NetMsgOut );
 	}
 }
 
@@ -1349,29 +1377,29 @@ BOOL GLGaeaServer::PVPPBGRequestReBirthOut (
 		GetConsoleMsg()->Write ( LOG_TEXT_CONSOLE, "State : %d , PVPClubDeathMatchRequestReBirthOut() : !pPC->IsSTATE(EM_ACT_DIE).", pPC->GetSTATE() );
 	}
 
-	//	ºÎÈ°½Ã Ã¤·Â È¸º¹.
+	//	ë¶€í™œì‹œ ì±„ë ¥ íšŒë³µ.
 	//
 	pPC->m_fGenAge = 0.0f;
 	pPC->INIT_RECOVER();
 
-	//	 Note : ÇöÁ¦ À§Ä¡¸¦ ¸¶Áö¸· ±ÍÈ¯ À§Ä¡·Î ÀúÀå.
+	//	 Note : í˜„ì œ ìœ„ì¹˜ë¥¼ ë§ˆì§€ë§‰ ê·€í™˜ ìœ„ì¹˜ë¡œ ì €ìž¥.
 	//
 	//
 	pPC->SaveLastCall ();
 
-	//	Note : ## »ç¸ÁÇÑ »óÅÂ·Î ºÎÈ°½Ã °æÇèÄ¡ °¨¼Ò´Â GLGaeaServer::DropOutPC() ¿¡¼­ Ã³¸®. ##
+	//	Note : ## ì‚¬ë§í•œ ìƒíƒœë¡œ ë¶€í™œì‹œ ê²½í—˜ì¹˜ ê°ì†ŒëŠ” GLGaeaServer::DropOutPC() ì—ì„œ ì²˜ë¦¬. ##
 
-	//	Note : CNetUser::m_dwGaeaID ¸¦ ¹«È¿È­ Ã³¸® ÇØ¾ßÇÔ.
+	//	Note : CNetUser::m_dwGaeaID ë¥¼ ë¬´íš¨í™” ì²˜ë¦¬ í•´ì•¼í•¨.
 	//
 	m_pMsgServer->ResetGaeaID ( dwClientID );
 
-	//	Note : AgentÀ¸·Î Ã³¸® ¿Ï·á ¾Ë¸², actor¿¡ ¿¹¾àÇÔ.	( new µÈ °´Ã¼´Â db actor ¿¡¼­ »èÁ¦µÈ´Ù. )
+	//	Note : Agentìœ¼ë¡œ ì²˜ë¦¬ ì™„ë£Œ ì•Œë¦¼, actorì— ì˜ˆì•½í•¨.	( new ëœ ê°ì²´ëŠ” db actor ì—ì„œ ì‚­ì œëœë‹¤. )
 	//
 	GLMSG::SNETPC_PVP_PBG_F2A_REVIVE_REQ_FIELD_OUT_FB NetMsg;
 	CDbActToAgentMsg *pDbActToAgentMsg = new CDbActToAgentMsg;
 	pDbActToAgentMsg->SetMsg ( dwClientID, (NET_MSG_GENERIC *)&NetMsg );
 
-	//	ÄÉ¸¯ÅÍ »èÁ¦ ¿äÃ».
+	//	ì¼€ë¦­í„° ì‚­ì œ ìš”ì²­.
 	ReserveDropOutPC ( pPC->m_dwGaeaID, pDbActToAgentMsg );
 
 	return TRUE;

@@ -9,6 +9,7 @@
 #include "./DxParamSet.h"
 
 #include "./G-Logic/GLGaeaClient.h"
+#include "./G-Logic/GLClientGuard.h"
 #include "./G-Logic/GLDungeonClient.h"
 #include "./G-Logic/GLQUEST.h"
 #include "./G-Logic/GLQUESTMAN.h"
@@ -367,6 +368,7 @@ HRESULT DxGameStage::FinalCleanup ()
 
 HRESULT DxGameStage::FrameMove ( float m_fTime, float m_fElapsedTime )
 {
+	GLClientGuard::Tick( m_fElapsedTime );
 	HRESULT hr;
 
 	//if ( DxGlobalStage::GetInstance().GetBlockDetectState() )
