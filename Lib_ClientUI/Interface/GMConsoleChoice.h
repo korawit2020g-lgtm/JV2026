@@ -65,7 +65,7 @@ class Model {
         if (p.label=="hour" && n>23) return false;
         if (p.label=="month" && (n<1 || n>12)) return false;
         if (m_prefix=="/km" && p.label=="amount" && n<1) return false;
-        if (m_prefix=="bot spawn" && p.label=="amount" && (n<1 || n>100)) return false;
+        if ((m_prefix=="bot spawn" || m_prefix=="bot quick") && p.label=="amount" && (n<1 || n>100)) return false;
         if (m_prefix=="bot spawn" && p.label=="class-index" && n>15) return false;
         if (m_prefix=="/event_ex_begin" && p.label=="rate" && (n<1 || n>50)) return false;
         return true;
@@ -295,6 +295,21 @@ public:
         }
         if(command.size()>=256) {command.clear();return false;}
         return true;
+    }
+    std::string Preview() const {
+        if (!m_valid) return "";
+        std::string cmd = m_prefix;
+        for (size_t i = 0; i < m_params.size(); ++i) {
+            const std::string& val = m_params[i].value;
+            if (val.empty()) continue;
+            if ((m_special == Point || m_special == AttackPoint) && i == 0 && val == "coordinates") continue;
+            if (m_special == MobDel && i == 0 && (val == "all" || val == "specific")) continue;
+            cmd += ' ';
+            if (m_params[i].label == "reason" && val.find(' ') != std::string::npos) cmd += '"' + val + '"';
+            else cmd += val;
+        }
+        if (!m_params.empty() && cmd.size() + 1 < 256) cmd += ' ';
+        return cmd;
     }
 };
 }

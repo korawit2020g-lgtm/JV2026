@@ -18,6 +18,17 @@ namespace
 {
 const char* CommandText(const GMConsole::Command* command, const char* part)
 {
+    if (command && command->textKey && strcmp(command->textKey, "RAW_BOT_QUICK") == 0)
+    {
+        if (strcmp(part, "NAME") == 0) return "Quick AI (Clone GM)";
+        if (strcmp(part, "DESC") == 0) return "\xE0\xCA\xA1\xBA\xCD\xB7\xA1\xE7\xCD\xBB\xAA\xD8\xB4/\xCA\xA1\xD4\xC5 GM \xCD\xCD\xA1\xC5\xE8\xD2\xB7\xD1\xB9\xB7\xD5";
+        return "bot quick <1..100>";
+    }
+    if (command && command->syntax && strcmp(part, "NAME") == 0)
+    {
+        if (strncmp(command->syntax, "/kick_cn ", 9) == 0) return "\xE0\xB5\xD0\xBC\xD9\xE9\xE0\xC5\xE8\xB9 (\xAA\xD7\xE8\xCD)";
+        if (strncmp(command->syntax, "/kick_ci ", 9) == 0) return "\xE0\xB5\xD0\xBC\xD9\xE9\xE0\xC5\xE8\xB9 (ChaNum)";
+    }
     CString key;
     key.Format("%s_%s", command->textKey, part);
     return ID2GAMEEXTEXT(key.GetString());
@@ -266,6 +277,7 @@ void CLiveAIConsole::CreateSubControl()
     m_details = CreateText("LIVE_AI_DETAILS", font);
     m_back = CreateButton("LIVE_AI_USE_TEMPLATE", ID2GAMEEXTEXT("TH_GMC_CHOICE_BACK"), LIVE_BACK);
     m_execute = CreateButton("LIVE_AI_EXECUTE", ID2GAMEEXTEXT("TH_GMC_CHOICE_SEND"), LIVE_EXECUTE);
+    m_execute->SetShortcutKey(DIK_RETURN, DIK_NUMPADENTER);
     m_input = CreateButton("LIVE_AI_INPUT", ID2GAMEEXTEXT("TH_GMC_CHOICE_INPUT"), LIVE_INPUT);
     m_skip = CreateButton("LIVE_AI_SKIP", ID2GAMEEXTEXT("TH_GMC_CHOICE_SKIP"), LIVE_SKIP);
     m_target = CreateButton("LIVE_AI_TARGET", ID2GAMEEXTEXT("TH_GMC_CHOICE_TARGET"), LIVE_TARGET);
@@ -278,22 +290,16 @@ void CLiveAIConsole::CreateSubControl()
     m_editBack = new CBasicLineBox;
     m_editBack->CreateSub(this, "BASIC_LINE_BOX_EDIT", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
     m_editBack->CreateBaseBoxEditBox("LIVE_AI_EDIT_BACK");
-    {
-        const UIRECT oldR = m_editBack->GetLocalPos(), newR(24, 148, 552, 28);
-        m_editBack->AlignSubControl(oldR, newR);
-        m_editBack->SetLocalPos(newR);
-        m_editBack->SetNoMessage(TRUE);
-    }
-    m_editBack->SetVisibleSingle(FALSE);
+    m_editBack->SetNoMessage(TRUE);
+    m_editBack->SetVisibleSingle(TRUE);
     RegisterControl(m_editBack);
 
     m_editBox = new CUIEditBox;
     m_editBox->CreateSub(this, "LIVE_AI_COMMAND", UI_FLAG_XSIZE | UI_FLAG_YSIZE, LIVE_EDIT_BOX);
     m_editBox->CreateCarrat("LIVE_AI_CARET", TRUE, UINT_MAX);
-    m_editBox->SetLocalPos(UIRECT(32, 153, 536, 18));
     m_editBox->SetLimitInput(GLSERVERBOT_COMMAND_BYTES - 1);
     m_editBox->SetFont(font);
-    m_editBox->SetVisibleSingle(FALSE);
+    m_editBox->SetVisibleSingle(TRUE);
     RegisterControl(m_editBox);
     m_status = CreateText("LIVE_AI_STATUS", font);
     SetReply("\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x3A\x20\xE0\xC5\xD7\xCD\xA1\xCB\xC1\xC7\xB4\xB4\xE9\xD2\xB9\xBA\xB9\x20\xE1\xC5\xE9\xC7\xA4\xC5\xD4\xA1\xA4\xD3\xCA\xD1\xE8\xA7\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\xE0\xBE\xD7\xE8\xCD\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xE1\xC5\xD0\xC3\xD1\xB9", true);
@@ -320,6 +326,16 @@ void CLiveAIConsole::SelectCategory(GMConsole::Category category)
     for (size_t i = 0; i < count; ++i) if (commands[i].category == category) m_commands.push_back(&commands[i]);
     Refresh();
 }
+void CLiveAIConsole::SyncCommandBox(const std::string& text, bool focusEdit)
+{
+    if (!m_editBox) return;
+    m_editBox->SetVisibleSingle(TRUE);
+    m_editBox->SetHide(FALSE);
+    m_editBox->DoUSE_NUMBER(false);
+    m_editBox->ClearEdit();
+    if (!text.empty()) m_editBox->SetEditString(text.c_str());
+    if (focusEdit) m_editBox->BeginEdit();
+}
 void CLiveAIConsole::SelectCommand(const GMConsole::Command* command)
 {
     ClearSensitive(); m_selected = command;
@@ -333,8 +349,9 @@ void CLiveAIConsole::SelectCommand(const GMConsole::Command* command)
     m_mode = ChooseParameter; m_parameter = 0; m_optionPage = 0;
     while (m_parameter < m_model.Count() && !m_model.Applicable(m_parameter)) ++m_parameter;
     PrepareCurrentParameter();
-    SetReply("\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x3A\x20\xE0\xC5\xD7\xCD\xA1\xCB\xC1\xC7\xB4\xB4\xE9\xD2\xB9\xBA\xB9\x20\xE1\xC5\xE9\xC7\xA4\xC5\xD4\xA1\xA4\xD3\xCA\xD1\xE8\xA7\xB7\xD5\xE8\xB5\xE9\xCD\xA7\xA1\xD2\xC3\xE0\xBE\xD7\xE8\xCD\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xE1\xC5\xD0\xC3\xD1\xB9", true);
+    SetReply("\xBE\xD4\xC1\xBE\xEC\xB5\xE8\xCD\xE3\xB9\xAA\xE8\xCD\xA7\xA4\xD3\xCA\xD1\xE8\xA7\xE1\xC5\xE9\xC7\xA1\xB4 Enter \xCB\xC3\xD7\xCD\xE0\xC5\xD7\xCD\xA1\xA4\xE8\xD2\xA8\xD2\xA1\xC3\xD2\xC2\xA1\xD2\xC3\xB4\xE9\xD2\xB9\xBA\xB9", true);
     Refresh();
+    SyncCommandBox(m_model.Preview(), true);
 }
 void CLiveAIConsole::RefreshKeyboard()
 {
@@ -376,11 +393,11 @@ void CLiveAIConsole::Refresh()
     m_keyClear->SetVisibleSingle(keyboard); m_keyAccept->SetVisibleSingle(keyboard);
     if (!keyboard)
     {
-        if (m_editBack) m_editBack->SetVisibleSingle(FALSE);
-        if (m_editBox) { m_editBox->EndEdit(); m_editBox->ClearEdit(); m_editBox->SetVisibleSingle(FALSE); }
+        if (m_editBack) m_editBack->SetVisibleSingle(TRUE);
+        if (m_editBox) { m_editBox->SetVisibleSingle(TRUE); m_editBox->SetHide(FALSE); m_editBox->DoUSE_NUMBER(false); }
     }
     m_back->SetVisibleSingle(!browse || m_selected != NULL);
-    m_execute->SetVisibleSingle(choosing && !needValue);
+    m_execute->SetVisibleSingle(!keyboard);
     m_input->SetVisibleSingle(needValue && m_model.Get(m_parameter).options.empty());
     m_skip->SetVisibleSingle(needValue && !m_model.Required(m_parameter));
     bool targetAvailable = false;
@@ -592,6 +609,7 @@ void CLiveAIConsole::AcceptDataEntry(size_t index)
     while (m_parameter < m_model.Count() && !m_model.Applicable(m_parameter)) ++m_parameter;
     m_optionPage = 0; m_mode = ChooseParameter; Erase(m_keyboardText);
     PrepareCurrentParameter(); SetReply(ID2GAMEEXTEXT("TH_GMC_NOT_SENT"), true); Refresh();
+    SyncCommandBox(m_model.Preview(), true);
 }
 void CLiveAIConsole::AcceptParameter(const std::string& value)
 {
@@ -599,17 +617,31 @@ void CLiveAIConsole::AcceptParameter(const std::string& value)
     ++m_parameter; while (m_parameter < m_model.Count() && !m_model.Applicable(m_parameter)) ++m_parameter;
     m_optionPage = 0; m_mode = ChooseParameter; Erase(m_keyboardText); PrepareCurrentParameter();
     SetReply(ID2GAMEEXTEXT("TH_GMC_NOT_SENT"), true); Refresh();
+    SyncCommandBox(m_model.Preview(), true);
 }
 void CLiveAIConsole::ExecuteCommand()
 {
     if (!GMConsole::HasPermission()) { SetReply(ID2GAMEEXTEXT("TH_GMC_REQUIRE30"), false); return; }
-    if (m_cooldown > 0.0f || m_mode != ChooseParameter || m_parameter != m_model.Count()) return;
+    if (m_cooldown > 0.0f) return;
     std::string command;
-    if (!m_model.Build(command)) { SetReply(ID2GAMEEXTEXT("TH_GMC_CHOICE_INVALID"), false); return; }
+    if (m_editBox)
+    {
+        command = m_editBox->GetEditString().GetString();
+        while (!command.empty() && (command.front() == ' ' || command.front() == '\t')) command.erase(command.begin());
+        while (!command.empty() && (command.back() == ' ' || command.back() == '\t')) command.pop_back();
+    }
+    if (command.empty())
+    {
+        if (m_mode != ChooseParameter || m_parameter != m_model.Count() || !m_model.Build(command))
+        {
+            SetReply(ID2GAMEEXTEXT("TH_GMC_CHOICE_INVALID"), false);
+            return;
+        }
+    }
     CString feedback;
     const bool sent = GMConsole::Execute(command.c_str(), feedback);
     Erase(command);
-    if (sent) { m_cooldown = 1.0f; ClearSensitive(); m_selected = NULL; m_mode = Browse; Refresh(); }
+    if (sent) { m_cooldown = 0.5f; ClearSensitive(); m_selected = NULL; m_mode = Browse; Refresh(); }
     SetReply(feedback, sent);
 }
 void CLiveAIConsole::Update(int x, int y, BYTE left, BYTE middle, BYTE right, int scroll, float elapsed, BOOL first)
@@ -631,7 +663,7 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
 {
     if (!GMConsole::HasPermission()) return;
     CUIWindowEx::TranslateUIMessage(id, message);
-    const bool activated = CHECK_MOUSEIN_LBUPLIKE(message) || (id == LIVE_KEY_ACCEPT && CHECK_KEYFOCUSED(message));
+    const bool activated = CHECK_MOUSEIN_LBUPLIKE(message) || ((id == LIVE_KEY_ACCEPT || id == LIVE_EXECUTE) && CHECK_KEYFOCUSED(message));
     if (!activated) return;
     if (m_mode != Keyboard && id >= LIVE_CATEGORY_0 && id < LIVE_ROW_0)
         SelectCategory(static_cast<GMConsole::Category>(id - LIVE_CATEGORY_0));
@@ -670,7 +702,7 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
         if (actor && (arg == "character-name" || arg == "character-name|off")) AcceptParameter(actor->GetName());
         else if (actor && arg == "character-id") { CString idText; idText.Format("%u", actor->GetCharID()); AcceptParameter(idText.GetString()); }
     }
-    else if (id == LIVE_EDIT_BOX && m_mode == Keyboard && m_editBox) { m_editBox->BeginEdit(); }
+    else if (id == LIVE_EDIT_BOX && m_editBox) { m_editBox->BeginEdit(); }
     else if (id == LIVE_KEY_CLEAR && m_mode == Keyboard) { Erase(m_keyboardText); if (m_editBox) { m_editBox->ClearEdit(); m_editBox->BeginEdit(); } RefreshKeyboard(); }
     else if (id == LIVE_KEY_ACCEPT && m_mode == Keyboard)
     {
@@ -679,7 +711,7 @@ void CLiveAIConsole::TranslateUIMessage(UIGUID id, DWORD message)
         AcceptParameter(value);
         Erase(value);
     }
-    else if (id == LIVE_EXECUTE) ExecuteCommand();
+    else if (id == LIVE_EXECUTE && m_mode != Keyboard) ExecuteCommand();
 }
 void CLiveAIConsole::SetVisibleSingle(BOOL visible)
 {

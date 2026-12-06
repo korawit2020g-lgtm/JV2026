@@ -38,6 +38,7 @@ private:
     void PrepareCurrentParameter();
     void AcceptDataEntry(size_t index);
     void AcceptParameter(const std::string& value);
+    void SyncCommandBox(const std::string& text, bool focusEdit);
     void ExecuteCommand();
     void ClearSensitive();
     CBasicTextButton* m_categories[GMConsole::CategoryCount];

@@ -343,10 +343,12 @@ namespace GLMSG
 		NET_MSG_GENERIC		nmg;
 
 		DWORD				dwID;
+		char				szNAME[CHAR_SZNAME];
 
 		SNET_GM_KICK_USER () :
 			dwID(0)
 		{
+			memset( szNAME, 0, sizeof(char) * CHAR_SZNAME );
 			nmg.dwSize = sizeof(*this);
 			nmg.nType = NET_MSG_GM_KICK_USER;
 			GASSERT(nmg.dwSize<=NET_DATA_BUFSIZE);
@@ -475,7 +477,7 @@ namespace GLMSG
 	struct  SNET_GM_LIMIT_EVENT_APPLY_START
 	{
 		NET_MSG_GENERIC nmg;
-		__time64_t loginTime;   // �α��� �ð��̳� �̺�Ʈ ���۽� �ð�
+		__time64_t loginTime;   // 로그인 시간이나 이벤트 시작시 시간
 
 		SNET_GM_LIMIT_EVENT_APPLY_START() :
 									loginTime( 0 )
@@ -489,7 +491,7 @@ namespace GLMSG
 	struct  SNET_GM_LIMIT_EVENT_APPLY_END
 	{
 		NET_MSG_GENERIC nmg;
-		__time64_t loginTime;   // �α��� �ð��̳� �̺�Ʈ ���۽� �ð�
+		__time64_t loginTime;   // 로그인 시간이나 이벤트 시작시 시간
 
 		SNET_GM_LIMIT_EVENT_APPLY_END() :
 									loginTime( 0 )
@@ -535,10 +537,10 @@ namespace GLMSG
 	{
 		NET_MSG_GENERIC nmg;
 
-		bool bEventStart;       // �̺�Ʈ ���� ���γ� ���� ����� �ƴϸ� FALSE ����
-		__time64_t loginTime;   // �α��� �ð��̳� �̺�Ʈ ���۽� �ð�
-		int play_Time;			// �̺�Ʈ ���� ���� �ð�
-		int buster_Time;		// �̺�Ʈ ���� �ð�
+		bool bEventStart;       // 이벤트 시작 여부나 적용 대상이 아니면 FALSE 리턴
+		__time64_t loginTime;   // 로그인 시간이나 이벤트 시작시 시간
+		int play_Time;			// 이벤트 적용 시작 시간
+		int buster_Time;		// 이벤트 적용 시간
 
 		int start_Lv;
 		int end_Lv;
@@ -879,11 +881,11 @@ namespace GLMSG
 	struct SNET_GM_PRINT_CROWLIST_FB
 	{
 		NET_MSG_GENERIC		nmg;
-		// crow�� MID, SID
+		// crow의 MID, SID
 		WORD				mID;
 		WORD				sID;
 		WORD				wNum;
-		// MOB���� NPC����
+		// MOB인지 NPC인지
 		EMCROW				emCrow;
 
 		SNET_GM_PRINT_CROWLIST_FB ()
@@ -1701,7 +1703,7 @@ namespace GLMSG
 		NET_MSG_GENERIC		nmg;
 		
 		//	fld->agt--clientid_fb-->clt
-		//	�ʵ忡�� ������Ʈ�� �۽��� ������Ʈ���� �亯�� Ŭ���̾�Ʈ ���̵�.
+		//	필드에서 에이젼트로 송신후 에이젼트에서 답변할 클라이언트 아이디.
 		DWORD				dwCLIENTID_FB;
 
 		DWORD				dwUSERID;

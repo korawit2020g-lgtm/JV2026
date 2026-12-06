@@ -328,6 +328,7 @@ bool GLServerBots::Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned cl
         data->m_emClass=CharIndexToClass(static_cast<EMCHARINDEX>(classIndex));
         data->m_wSchool=static_cast<WORD>(school); data->m_wLevel=static_cast<WORD>(level);
         data->m_wSex=static_cast<WORD>(CharIndexToSex(static_cast<EMCHARINDEX>(classIndex)));
+        if (preset.cloneStats) data->m_sStats = preset.stats;
         data->m_dwServerID=gm->m_dwServerID;
         data->m_dwGuild=CLUB_NULL; data->m_dwUserLvl=NSUSER_TYPE::USER_TYPE_COMMON;
         data->m_wCaptureTheFlagTeam=static_cast<WORD>(preset.team);
@@ -352,7 +353,14 @@ bool GLServerBots::Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned cl
                     !validator->SIMPLE_CHECK_ITEM(i->second,true)) { valid=false; break; }
             if (!valid) { reply="Configured equipment fails native class/level/slot requirements."; break; }
         }
-        GLChar* actor=server.CreateServerBot(data.get(),map,position);
+        D3DXVECTOR3 spawnPos = position;
+        if (count > 1)
+        {
+            const float angle = (6.2831853f * static_cast<float>(n)) / static_cast<float>(count);
+            spawnPos.x += cosf(angle) * 18.0f;
+            spawnPos.z += sinf(angle) * 18.0f;
+        }
+        GLChar* actor=server.CreateServerBot(data.get(),map,spawnPos);
         if (!actor) { reply="Native CreatePC failed; check server initialization/map logs."; break; }
         Actor state; state.gaeaID=actor->m_dwGaeaID; state.characterID=actor->m_dwCharID;
         state.userID=actor->GetUserID(); state.synthetic=true;
@@ -391,6 +399,33 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
     D3DXVECTOR3 point(0,0,0);
     if (args[0]=="status" && args.size()==1)
     { std::ostringstream s; s<<"Native bots "<<BotCount()<<"/100; party size "<<preset.partySize<<"; mode "<<preset.mode; reply=s.str(); return true; }
+    if ((args[0]=="quick" || args[0]=="clone") && (args.size()==1 || (args.size()==2 && Number(args[1],1,MAX_BOTS,a))))
+    {
+        if (args.size()==1) a=1;
+        Preset quick=preset;
+        quick.cloneStats=true;
+        quick.stats=gm->m_sStats;
+        quick.mode=HUNTING;
+        quick.equipment.clear();
+        for (unsigned slot=0; slot<SLOT_NSIZE_S_2; ++slot)
+        {
+            const SNATIVEID id=gm->m_PutOnItems[slot].sNativeID;
+            if (id!=NATIVEID_NULL() && GLItemMan::GetInstance().GetItem(id))
+                quick.equipment[slot]=id;
+        }
+        quick.skills.clear();
+        const DWORD classMask=gm->m_emClass;
+        for (auto it=gm->m_ExpSkills.begin(); it!=gm->m_ExpSkills.end(); ++it)
+        {
+            PGLSKILL sk=GLSkillMan::GetInstance().GetData(it->second.sNativeID);
+            if (sk && (sk->m_sLEARN.dwCLASS & classMask) && it->second.wLevel < sk->m_sBASIC.dwMAXLEVEL)
+                quick.skills[it->second.sNativeID.dwID]=it->second.wLevel;
+        }
+        const unsigned cls=static_cast<unsigned>(CharClassToIndex(gm->m_emClass));
+        const unsigned lvl=gm->m_wLevel ? static_cast<unsigned>(gm->m_wLevel) : 1u;
+        const unsigned sch=static_cast<unsigned>(gm->m_wSchool);
+        return Spawn(gm,quick,a,cls,lvl,sch,reply);
+    }
     if (args[0]=="spawn" && args.size()==5 && Number(args[1],1,MAX_BOTS,a) && Number(args[2],0,GLCI_NUM_8CLASS-1,b) &&
         Number(args[3],1,GLCONST_CHAR::wMAX_LEVEL,c) && Number(args[4],0,GLCONST_CHAR::wSCHOOLNUM-1,d))
         return Spawn(gm,preset,a,b,c,d,reply);

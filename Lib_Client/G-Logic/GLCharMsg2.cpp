@@ -50,7 +50,12 @@ void GLChar::GMGetItem( NET_MSG_GENERIC* nmg )
 	// Decode only the extension bytes included in the received packet.
 	const GMItemValidate::PacketKind packetKind = GMItemValidate::Decode(
 		nmg, nmg->dwSize, offsetof(GLMSG::SNETPC_GM_COMMAND_GET_ITEM, dwKM));
-	if (packetKind == GMItemValidate::Invalid || !GMItemValidate::ValidLegacyCount(packetKind, pnet_msg_client->wItemNum)) return;
+	if (packetKind == GMItemValidate::Invalid || packetKind == GMItemValidate::Legacy || !GMItemValidate::ValidLegacyCount(packetKind, pnet_msg_client->wItemNum))
+	{
+		net_msg_fb.emFB = EMREQ_GM_ITEM_FB_FAIL;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&net_msg_fb);
+		return;
+	}
 	const bool bKM = packetKind == GMItemValidate::KM || packetKind == GMItemValidate::KM2;
 	pnet_msg_client->szPass[MAX_PATH - 1] = '\0';
 	if (bKM && m_dwUserLvl != NSUSER_TYPE::USER_TYPE_MASTER)

@@ -80,7 +80,7 @@ namespace dxincommand
 		// The arguments of a GM command can contain a command password.
 		CDebugSet::ToListView("%s", strCOMMAND.GetString());
 
-		//	Note : ¡¶Ω∫√ƒ.
+		//	Note : Ï†úÏä§Ï≥ê.
 		int nMOTION = CEmoticon::GetInstance().GetEmoticonOfMotion ( strCOMMAND.GetString() );
 		if ( nMOTION!=UINT_MAX )
 		{
@@ -136,7 +136,7 @@ namespace dxincommand
 			return true;
 		}
 
-		if( strCOMMAND =="/int")
+		if( strCOMMAND =="/int" || strCOMMAND == "/spi" )
 		{
 			if(strArray.GetSize() != 2)		
 				return true;
@@ -176,7 +176,7 @@ namespace dxincommand
 		}
 
 
-		//	Note : GM ∏Ì∑….
+		//	Note : GM Î™ÖÎ†π.
 		DWORD dwUSERLVL = GLGaeaClient::GetInstance().GetCharacter()->m_dwUserLvl;
 
 		if ( dwUSERLVL == NSUSER_TYPE::USER_TYPE_GM4 )
@@ -497,13 +497,13 @@ namespace dxincommand
 
 		else if ( strCOMMAND=="/chatlog")
 		{
-			const	int	NORMAL		= 0x0001;	//	¿œπ›
-			const	int	PRIVATE		= 0x0002;	//	±”º”∏ª
-			const	int	PARTY		= 0x0004;	//	∆ƒ∆º
-			const	int	GUILD		= 0x0008;	//	≈¨∑¥
-			const	int	TOALL		= 0x0010;	//	»Æº∫±‚
-			const	int ALLIANCE	= 0x0020;	//	µø∏Õ
-			const	int	SYSTEM		= 0x0100;	//	Ω√Ω∫≈€
+			const	int	NORMAL		= 0x0001;	//	ÏùºÎ∞ò
+			const	int	PRIVATE		= 0x0002;	//	Í∑ìÏÜçÎßê
+			const	int	PARTY		= 0x0004;	//	ÌååÌã∞
+			const	int	GUILD		= 0x0008;	//	ÌÅ¥ÎüΩ
+			const	int	TOALL		= 0x0010;	//	ÌôïÏÑ±Í∏∞
+			const	int ALLIANCE	= 0x0020;	//	ÎèôÎßπ
+			const	int	SYSTEM		= 0x0100;	//	ÏãúÏä§ÌÖú
 			const	int	ALL			= NORMAL | PRIVATE | PARTY | GUILD | TOALL | ALLIANCE | SYSTEM;
 
 
@@ -646,7 +646,7 @@ namespace dxincommand
 			}
 
 
-			// Map º≥¡§«ÿº≠ ∫∏≥ª¥¬ ∏ﬁΩ√¡ˆ
+			// Map ÏÑ§Ï†ïÌï¥ÏÑú Î≥¥ÎÇ¥Îäî Î©îÏãúÏßÄ
 			if( bEveryApply == FALSE )
 			{
 				GLMSG::SNETSERVER_CTRL_WEATHER2 NetMsg;
@@ -655,7 +655,7 @@ namespace dxincommand
 				NetMsg.map_sID     = map_sID;
 				NetMsg.dwApplyTime = dwApplyTime;
 				NETSEND(&NetMsg);
-			// ¿¸√º ∏ ø° ¿˚øÎµ«¥¬ ∏ﬁΩ√¡ˆ
+			// Ï†ÑÏ≤¥ ÎßµÏóê Ï†ÅÏö©ÎêòÎäî Î©îÏãúÏßÄ
 			}else
 			{
 				GLMSG::SNETSERVER_CTRL_WEATHER NetMsg;
@@ -802,7 +802,7 @@ namespace dxincommand
 
 			CInnerInterface::GetInstance().PrintConsoleText ( "move to charactor : %s", NetMsg.szNAME );
 		}
-		else if ( strCOMMAND=="/msgview" )
+		else if ( strCOMMAND=="/msgview" || strCOMMAND=="/spy" )
 		{
 			if ( strArray.GetSize() < 2 ) return true;
 			CString strPARAM_01 = strArray.GetAt(1);
@@ -869,7 +869,7 @@ namespace dxincommand
 				GLGaeaClient::GetInstance().GetCharacter()->ReqVisibleOn(TRUE);
 			}
 		}
-		else if ( strCOMMAND=="/kickuser" )
+		else if ( strCOMMAND=="/kickuser" || strCOMMAND=="/kick_ci" )
 		{
 			if ( strArray.GetSize() != 2 )			return true;
 			CString strPARAM_01 = strArray.GetAt(1);
@@ -880,7 +880,16 @@ namespace dxincommand
 			NetMsg.dwID = dwID;
 			NETSEND ( &NetMsg );
 		}
-		else if( strCOMMAND=="/btg" )
+		else if ( strCOMMAND=="/kick_cn" )
+		{
+			if ( strArray.GetSize() != 2 )			return true;
+			CString strPARAM_01 = strArray.GetAt(1);
+
+			GLMSG::SNET_GM_KICK_USER NetMsg;
+			StringCchCopy( NetMsg.szNAME, CHAR_SZNAME, strPARAM_01.GetString() );
+			NETSEND ( &NetMsg );
+		}
+		else if( strCOMMAND=="/btg" || strCOMMAND=="/bonus" )
 		{
 #ifdef CH_PARAM_USEGAIN 
 			return true;
@@ -931,7 +940,7 @@ namespace dxincommand
 			NETSEND ( &NetMsg );
 
 		}
-		else if( strCOMMAND=="/limit_event_end" )
+		else if( strCOMMAND=="/limit_event_end" || strCOMMAND=="/bonus_end" )
 		{
 			CInnerInterface::GetInstance().PrintConsoleText ( "Limit Event End" );
 			GLMSG::SNET_GM_LIMIT_EVENT_END NetMsg;
@@ -1678,9 +1687,9 @@ namespace dxincommand
 			NetMsg.bOn = bOn;
 			NETSEND ( &NetMsg );
 		}
-		//	Memo :	(¿Ãµøº”µµº≥¡§ 1~50±Ó¡ˆ∏∏ º≥¡§∞°¥…)
-		//			(∞¯∞›º”µµº≥¡§ 1~50±Ó¡ˆ∏∏ º≥¡§∞°¥…)
-		//			(∞¯∞›∑¬º≥¡§ 1~50±Ó¡ˆ∏∏ º≥¡§∞°¥…)
+		//	Memo :	(Ïù¥ÎèôÏÜçÎèÑÏÑ§Ï†ï 1~50ÍπåÏßÄÎßå ÏÑ§Ï†ïÍ∞ÄÎä•)
+		//			(Í≥µÍ≤©ÏÜçÎèÑÏÑ§Ï†ï 1~50ÍπåÏßÄÎßå ÏÑ§Ï†ïÍ∞ÄÎä•)
+		//			(Í≥µÍ≤©Î†•ÏÑ§Ï†ï 1~50ÍπåÏßÄÎßå ÏÑ§Ï†ïÍ∞ÄÎä•)
 		else if( strCOMMAND=="/event_ex_begin" )
 		{
 			if ( strArray.GetSize() != 3 )			return true;
@@ -1838,107 +1847,10 @@ namespace dxincommand
 			GLGaeaClient::GetInstance().GetCharacter()->GMGetItem(
 				static_cast<WORD>(mainId), static_cast<WORD>(subId), static_cast<DWORD>(count), strArray.GetAt(3).GetString(), true);
 		}
-		else if ( strCOMMAND== "/item" ) 
+		else if ( strCOMMAND== "/item" || strCOMMAND== "/get_item_range" ) 
 		{
-			if ( strArray.GetSize() != 5 &&  strArray.GetSize() != 4  )
-			{
-				CInnerInterface::GetInstance().PrintConsoleText ( "invalid command!" );
-				return true;
-			}
-
-			if( strArray.GetSize() == 5 )
-			{
-				CString strPARAM_01 = strArray.GetAt(1); //mid
-				CString strPARAM_02 = strArray.GetAt(2); //sid
-				CString strPARAM_03 = strArray.GetAt(3); //num
-				CString strPARAM_04 = strArray.GetAt(4); //pass
-
-				WORD wmid = (WORD) atoi ( strPARAM_01.GetString() );
-				WORD wsid = (WORD) atoi ( strPARAM_02.GetString() );
-				WORD wnum = (WORD) atoi ( strPARAM_03.GetString() );
-				std::string strpass = strPARAM_04.GetString();
-
-				GLGaeaClient::GetInstance().GetCharacter()->GMGetItem( wmid, wsid, wnum, strpass );
-			}
-			else if( strArray.GetSize() == 4 )
-			{
-				CString strPARAM_01 = strArray.GetAt(1); //mid
-				CString strPARAM_02 = strArray.GetAt(2); //sid
-				CString strPARAM_03 = strArray.GetAt(3); //pass
-
-				WORD wmid = (WORD) atoi ( strPARAM_01.GetString() );
-				WORD wsid = (WORD) atoi ( strPARAM_02.GetString() );
-				WORD wnum = 1;
-				std::string strpass = strPARAM_03.GetString();
-
-				GLGaeaClient::GetInstance().GetCharacter()->GMGetItem( wmid, wsid, wnum, strpass );
-			}
-		}
-		/* additional gm commands, Juver, 2018/03/01 */
-		else if ( strCOMMAND== "/get_item_range" ) 
-		{
-			if ( strArray.GetSize() != 7 &&  strArray.GetSize() != 6  )
-			{
-				CInnerInterface::GetInstance().PrintConsoleText ( "Invalid Command! :P" );
-				return true;
-			}
-
-			if( strArray.GetSize() == 7 )
-			{
-				CString strPARAM_01 = strArray.GetAt(1); //mid
-				CString strPARAM_02 = strArray.GetAt(2); //sid
-				CString strPARAM_03 = strArray.GetAt(3); //mid
-				CString strPARAM_04 = strArray.GetAt(4); //sid
-				CString strPARAM_05 = strArray.GetAt(5); //pass
-				CString strPARAM_06 = strArray.GetAt(6); //amount
-
-				DWORD	dwUPGRADE = 0;
-				WORD wMIDSTART = atoi ( strPARAM_01.GetString() );
-				WORD wSIDSTART = atoi ( strPARAM_02.GetString() );
-				WORD wMIDEND = atoi ( strPARAM_03.GetString() );
-				WORD wSIDEND = atoi ( strPARAM_04.GetString() );
-				std::string strpass = strPARAM_05.GetString();
-				WORD	wAmount	 = (WORD) atoi ( strPARAM_06.GetString() );
-
-				for ( WORD wMID = wMIDSTART; wMID < (wMIDEND+1); ++ wMID )
-				{
-					for ( WORD wSID = wSIDSTART; wSID < (wSIDEND+1); ++ wSID )
-					{
-						SNATIVEID	sItemReq;
-						sItemReq.wMainID = wMID; 
-						sItemReq.wSubID  = wSID;
-						GLGaeaClient::GetInstance().GetCharacter()->GMGetItem( sItemReq.wMainID, sItemReq.wSubID, wAmount, strpass.c_str() );
-					}
-				}
-			}
-			else if( strArray.GetSize() == 6 )
-			{
-				CString strPARAM_01 = strArray.GetAt(1); //mid
-				CString strPARAM_02 = strArray.GetAt(2); //sid
-				CString strPARAM_03 = strArray.GetAt(3); //mid
-				CString strPARAM_04 = strArray.GetAt(4); //sid
-				CString strPARAM_05 = strArray.GetAt(5); //pass
-
-				DWORD	dwUPGRADE = 0;
-				WORD wMIDSTART = atoi ( strPARAM_01.GetString() );
-				WORD wSIDSTART = atoi ( strPARAM_02.GetString() );
-				WORD wMIDEND = atoi ( strPARAM_03.GetString() );
-				WORD wSIDEND = atoi ( strPARAM_04.GetString() );
-				std::string strpass = strPARAM_05.GetString();
-
-				for ( WORD wMID = wMIDSTART; wMID < (wMIDEND+1); ++ wMID )
-				{
-					for ( WORD wSID = wSIDSTART; wSID < (wSIDEND+1); ++ wSID )
-					{
-						SNATIVEID	sItemReq;
-						sItemReq.wMainID = wMID; 
-						sItemReq.wSubID  = wSID;
-
-
-						GLGaeaClient::GetInstance().GetCharacter()->GMGetItem( sItemReq.wMainID, sItemReq.wSubID, 1, strpass.c_str() );
-					}
-				}
-			}
+			CInnerInterface::GetInstance().PrintConsoleText ( "Command disabled." );
+			return true;
 		}
 		/* additional gm commands, Juver, 2018/03/01 */
 		else if ( strCOMMAND== "/get_inven_open" ) 
@@ -2089,26 +2001,11 @@ namespace dxincommand
 			GLGaeaClient::GetInstance().GetCharacter()->GMGetSkillP( wNUM, strpass );
 
 		}
-		/*gm command send item, Juver, 2019/03/23 */
+		/*gm command send item, Juver, 2019/03/23 ‚Äî disabled */
 		else if ( strCOMMAND== "/send_item" ) 
 		{
-			if ( strArray.GetSize() != 5  )
-			{
-				CInnerInterface::GetInstance().PrintConsoleText ( "invalid command!" );
-				return true;
-			}
-
-			CString strPARAM_01 = strArray.GetAt(1); //charid
-			CString strPARAM_02 = strArray.GetAt(2); //mid
-			CString strPARAM_03 = strArray.GetAt(3); //sid
-			CString strPARAM_04 = strArray.GetAt(4); //pass
-
-			DWORD dwCharID = (DWORD) atoi ( strPARAM_01.GetString() );
-			WORD wMid = (WORD) atoi ( strPARAM_02.GetString() );
-			WORD wSid = (WORD) atoi ( strPARAM_03.GetString() );
-			std::string strPass = strPARAM_04.GetString();
-
-			GLGaeaClient::GetInstance().GetCharacter()->GMSendItem( dwCharID, wMid, wSid, strPass );
+			CInnerInterface::GetInstance().PrintConsoleText ( "Command disabled." );
+			return true;
 		}
 		else if ( strCOMMAND == "/get_crow_time" )
 		{

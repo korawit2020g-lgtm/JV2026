@@ -4154,7 +4154,17 @@ BOOL GLAgentServer::MsgGmKickUser ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 
 	GLMSG::SNET_GM_KICK_USER *pNetMsg = (GLMSG::SNET_GM_KICK_USER*) nmg;
 
-	PGLCHARAG pTarChar = GetCharID ( pNetMsg->dwID );
+	PGLCHARAG pTarChar = NULL;
+	if ( pNetMsg->nmg.dwSize >= sizeof(GLMSG::SNET_GM_KICK_USER) && pNetMsg->szNAME[0] != '\0' )
+	{
+		char szName[CHAR_SZNAME] = {0};
+		StringCchCopy( szName, CHAR_SZNAME, pNetMsg->szNAME );
+		pTarChar = GetChar( szName );
+	}
+	else
+	{
+		pTarChar = GetCharID ( pNetMsg->dwID );
+	}
 	if ( !pTarChar )						return FALSE;
 
 	/*gm command logs, Juver, 2018/08/16 */
@@ -4169,7 +4179,7 @@ BOOL GLAgentServer::MsgGmKickUser ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 	}
 
 	GLMSG::SNET_GM_KICK_USER_PROC_FLD NetMsgFld;
-	NetMsgFld.dwID = pNetMsg->dwID;
+	NetMsgFld.dwID = pTarChar->m_dwCharID;
 	SENDTOALLCHANNEL ( &NetMsgFld );
 
 	GLMSG::SNET_GM_KICK_USER_PROC NetMsgProc;
@@ -7464,9 +7474,8 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 		MsgForceAutoRevive ( nmg );					
 		break;
 
-		/* gm command send item, Juver, 2021/02/14 */
+		/* gm command send item, Juver, 2021/02/14 — disabled per security policy */
 	case NET_MSG_GCTRL_GM_COMMAND_C2A_SEND_ITEM:
-		MsgGMSendItem ( nmg, dwClientID, dwGaeaID );		
 		break;
 
 		/* game notice, Juver, 2021/06/12 */

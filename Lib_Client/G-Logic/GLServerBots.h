@@ -52,8 +52,10 @@ private:
         std::string guild;
         std::map<unsigned, SNATIVEID> equipment;
         std::map<DWORD, WORD> skills;
+        bool cloneStats;
+        SCHARSTATS stats;
         Preset() : map(NATIVEID_NULL()), position(0,0,0), hasPoint(false),
-            partySize(1), guildRank(0), team(0), mode(STANDING) {}
+            partySize(1), guildRank(0), team(0), mode(STANDING), cloneStats(false) {}
     };
     std::map<DWORD, Actor> m_actors;
     std::map<DWORD, Preset> m_presets;
