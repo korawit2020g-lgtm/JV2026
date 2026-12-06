@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "./GLCharData.h"
+#include "./GLServerBotBrain.h"
 
 class GLChar;
 
@@ -38,8 +39,20 @@ private:
         DWORD gaeaID, characterID, userID, request;
         ULONGLONG armedAt;
         bool synthetic, offlineArmed, detached, hunting;
+        SBotBrainState brain;
         Actor() : gaeaID(GAEAID_NULL), characterID(0), userID(0),
             request(0), armedAt(0), synthetic(false), offlineArmed(false), detached(false), hunting(false) {}
+    };
+    struct Group
+    {
+        DWORD id;
+        EBotBehavior behavior;
+        SNATIVEID map;
+        D3DXVECTOR3 home;
+        std::string levelBand;
+        std::string classChoice;
+        std::vector<DWORD> members;
+        Group() : id(0), behavior(BOT_BEHAVIOR_NONE), map(NATIVEID_NULL()), home(0, 0, 0) {}
     };
     struct Preset
     {
@@ -59,11 +72,15 @@ private:
     };
     std::map<DWORD, Actor> m_actors;
     std::map<DWORD, Preset> m_presets;
+    std::map<DWORD, Group> m_groups;
     std::vector<DWORD> m_ownedGuilds;
     DWORD m_nameSequence;
+    DWORD m_groupSequence;
     GLServerBots();
     bool Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned classIndex,
         unsigned level, unsigned school, std::string& reply);
+    bool SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
+        const std::string& levelBand, const std::string& classChoice, std::string& reply);
     bool MakeParties(const std::vector<DWORD>& actors, unsigned partySize, std::string& error);
     bool MakeGuild(const std::vector<DWORD>& actors, const std::string& name, unsigned rank, std::string& error);
     void SetMode(GLChar* actor, Mode mode);

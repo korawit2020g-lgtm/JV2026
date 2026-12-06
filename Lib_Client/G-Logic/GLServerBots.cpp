@@ -53,7 +53,7 @@ namespace
     }
 }
 
-GLServerBots::GLServerBots() : m_nameSequence(0) {}
+GLServerBots::GLServerBots() : m_nameSequence(0), m_groupSequence(0) {}
 GLServerBots& GLServerBots::GetInstance() { static GLServerBots value; return value; }
 bool GLServerBots::IsSyntheticCharacterID(DWORD id) { return (id & 0xf0000000u)==SYNTHETIC_CHARACTER_BASE; }
 bool GLServerBots::IsDetachedClientID(DWORD id) { return (id & 0xf0000000u)==DETACHED_CLIENT_BASE; }
@@ -182,7 +182,22 @@ void GLServerBots::OnActorRemoved(GLChar* actor)
     GLBotCombatDriver::Forget(actor->m_dwGaeaID);
     if (!IsSyntheticCharacterID(actor->m_dwCharID)) CancelOffline(actor);
     std::map<DWORD,Actor>::iterator found=m_actors.find(actor->m_dwGaeaID);
-    if (found!=m_actors.end() && found->second.characterID==actor->m_dwCharID) m_actors.erase(found);
+    DWORD removedGroupID = 0;
+    if (found!=m_actors.end() && found->second.characterID==actor->m_dwCharID)
+    {
+        removedGroupID = found->second.brain.groupID;
+        m_actors.erase(found);
+    }
+    if (removedGroupID)
+    {
+        std::map<DWORD,Group>::iterator gi = m_groups.find(removedGroupID);
+        if (gi != m_groups.end())
+        {
+            std::vector<DWORD>& mem = gi->second.members;
+            mem.erase(std::remove(mem.begin(), mem.end(), actor->m_dwGaeaID), mem.end());
+            if (mem.empty()) m_groups.erase(gi);
+        }
+    }
     if (!IsSyntheticCharacterID(actor->m_dwCharID)) return;
     GLGaeaServer& server=GLGaeaServer::GetInstance();
     GLPARTY_FIELD* party=server.GetParty(actor->m_dwPartyID);
@@ -232,10 +247,14 @@ void GLServerBots::FrameMove(float elapsed)
             // Remain as standing AFK after the hunting quota expires.
             actor->ResetAction();
         }
+        if (i->second.synthetic)
+        {
+            GLServerBotBrain::Tick(actor, i->second.brain, elapsed);
+        }
         ++i;
     }
 }
-void GLServerBots::Reset() { GLFieldOfflineState::GetRegistry().Reset(); m_actors.clear(); m_presets.clear(); m_ownedGuilds.clear(); }
+void GLServerBots::Reset() { GLFieldOfflineState::GetRegistry().Reset(); m_actors.clear(); m_presets.clear(); m_groups.clear(); m_ownedGuilds.clear(); }
 
 bool GLServerBots::MakeParties(const std::vector<DWORD>& actors, unsigned size, std::string& error)
 {
@@ -379,8 +398,218 @@ bool GLServerBots::Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned cl
         for (size_t n=0;n<spawned.size();++n) server.ReserveDropOutPC(spawned[n]);
         return false;
     }
-    std::ostringstream answer; answer<<"Spawned "<<spawned.size()<<" native server characters; active bots "<<BotCount()<<"/100.";
+    std::ostringstream answer; answer<<"Spawned "<<spawned.size()<<" native server characters; active bots "<<BotCount()<<"/"<<GLServerBotConfig::GetInstance().maxBots<<".";
     reply=answer.str(); return true;
+}
+
+bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
+    const std::string& levelBand, const std::string& classChoice, std::string& reply)
+{
+    GLServerBotConfig& cfg = GLServerBotConfig::GetInstance();
+    cfg.EnsureLoaded();
+    if (!gm || !gm->m_pLandMan) { reply = "GM must be on a valid map."; return false; }
+    if (!count || BotCount() + count > cfg.maxBots)
+    {
+        std::ostringstream err;
+        err << "Bot limit reached (" << BotCount() << "/" << cfg.maxBots << ").";
+        reply = err.str();
+        return false;
+    }
+
+    GLGaeaServer& server = GLGaeaServer::GetInstance();
+    const SNATIVEID map = gm->m_sMapID;
+    const D3DXVECTOR3 center = gm->GetPosition();
+    if (!server.GetByMapID(map)) { reply = "Current map is not loaded on this Field server."; return false; }
+
+    // Collect all active character names on this Field server to prevent duplicates
+    std::set<std::string> usedNames;
+    for (DWORD id = 0; id < server.GetMaxClient(); ++id)
+    {
+        GLChar* ch = server.GetChar(id);
+        if (ch && ch->m_szName[0]) usedNames.insert(ch->m_szName);
+    }
+
+    const DWORD groupID = ++m_groupSequence;
+    std::vector<DWORD> spawned;
+    const unsigned maxLv = GLCONST_CHAR::wMAX_LEVEL ? static_cast<unsigned>(GLCONST_CHAR::wMAX_LEVEL) : 200u;
+
+    for (unsigned n = 0; n < count; ++n)
+    {
+        WORD school = static_cast<WORD>(rand() % (GLCONST_CHAR::wSCHOOLNUM ? GLCONST_CHAR::wSCHOOLNUM : 3));
+        if (behavior == BOT_BEHAVIOR_DUEL) school = static_cast<WORD>(n % 2);
+        else if (behavior == BOT_BEHAVIOR_WAR && GLCONST_CHAR::wSCHOOLNUM) school = static_cast<WORD>(n % GLCONST_CHAR::wSCHOOLNUM);
+
+        unsigned cls = static_cast<unsigned>(CharClassToIndex(gm->m_emClass));
+        if (classChoice == "gm")
+        {
+            cls = static_cast<unsigned>(CharClassToIndex(gm->m_emClass));
+        }
+        else if (classChoice != "random" && !classChoice.empty())
+        {
+            unsigned parsed = 0;
+            if (Number(classChoice, 0, GLCI_NUM_8CLASS - 1, parsed)) cls = parsed;
+        }
+        else
+        {
+            std::vector<unsigned> validClasses;
+            for (unsigned c = 0; c < GLCI_NUM_8CLASS; ++c)
+                if (GLCONST_CHAR::VAID_CHAR_DATA2(school, static_cast<EMCHARINDEX>(c)))
+                    validClasses.push_back(c);
+            if (!validClasses.empty()) cls = validClasses[static_cast<size_t>(rand()) % validClasses.size()];
+        }
+        if (!GLCONST_CHAR::VAID_CHAR_DATA2(school, static_cast<EMCHARINDEX>(cls)))
+        {
+            school = gm->m_wSchool;
+            cls = static_cast<unsigned>(CharClassToIndex(gm->m_emClass));
+        }
+
+        unsigned level = gm->m_wLevel ? static_cast<unsigned>(gm->m_wLevel) : 50u;
+        if (levelBand == "gm" || levelBand.empty())
+        {
+            const unsigned lo = level > 5 ? level - 5 : 1;
+            const unsigned hi = (std::min)(maxLv, level + 5);
+            level = lo + (hi > lo ? (static_cast<unsigned>(rand()) % (hi - lo + 1)) : 0);
+        }
+        else if (levelBand == "1-50")
+            level = 1 + (static_cast<unsigned>(rand()) % (std::min)(50u, maxLv));
+        else if (levelBand == "51-150")
+            level = (std::min)(maxLv, 51u + (static_cast<unsigned>(rand()) % 100u));
+        else if (levelBand == "151+")
+        {
+            const unsigned lo = (std::min)(151u, maxLv);
+            const unsigned hi = (std::min)(260u, maxLv);
+            level = lo + (hi > lo ? (static_cast<unsigned>(rand()) % (hi - lo + 1)) : 0);
+        }
+        else
+        {
+            unsigned explicitLv = 0;
+            if (Number(levelBand, 1, maxLv, explicitLv)) level = explicitLv;
+        }
+
+        std::unique_ptr<SCHARDATA2> data(new SCHARDATA2);
+        data->Assign(GLCONST_CHAR::GET_CHAR_DATA2(school, static_cast<EMCHARINDEX>(cls)));
+        const EMCHARCLASS charClass = CharIndexToClass(static_cast<EMCHARINDEX>(cls));
+        data->m_emClass = charClass;
+        data->m_wSchool = school;
+        data->m_wLevel = static_cast<WORD>(level);
+        data->m_wSex = static_cast<WORD>(CharIndexToSex(static_cast<EMCHARINDEX>(cls)));
+        data->m_dwServerID = gm->m_dwServerID;
+        data->m_dwGuild = CLUB_NULL;
+        data->m_dwUserLvl = NSUSER_TYPE::USER_TYPE_COMMON;
+        data->m_sStartMapID = map;
+        data->m_dwStartGate = UINT_MAX;
+
+        // Scale stats with level so preset gear & combat work naturally
+        const WORD statBonus = static_cast<WORD>((std::min)(level * 3u, 900u));
+        data->m_sStats.wPow += statBonus;
+        data->m_sStats.wStr += statBonus;
+        data->m_sStats.wSpi += statBonus;
+        data->m_sStats.wDex += statBonus;
+        data->m_sStats.wInt += statBonus;
+        data->m_sStats.wSta += statBonus;
+
+        // Unique realistic name from bot_names.txt
+        const std::string botName = cfg.PickUniqueName(usedNames);
+        usedNames.insert(botName);
+        StringCchCopy(data->m_szName, CHAR_SZNAME, botName.c_str());
+        StringCchCopy(data->m_szUID, USR_ID_LENGTH + 1, botName.c_str());
+
+        // Equipment from bot_presets.ini (or fallback to GM gear when cloning GM class)
+        const SBotEquipSet* equipSet = cfg.PickEquipSet(cls, level);
+        if (equipSet)
+        {
+            for (std::map<unsigned, SNATIVEID>::const_iterator it = equipSet->items.begin(); it != equipSet->items.end(); ++it)
+            {
+                if (it->first < SLOT_NSIZE_S_2 && GLItemMan::GetInstance().GetItem(it->second))
+                {
+                    data->m_PutOnItems[it->first] = SITEMCUSTOM();
+                    data->m_PutOnItems[it->first].sNativeID = it->second;
+                }
+            }
+        }
+        else if (classChoice == "gm")
+        {
+            data->m_sStats = gm->m_sStats;
+            for (unsigned slot = 0; slot < SLOT_NSIZE_S_2; ++slot)
+            {
+                const SNATIVEID id = gm->m_PutOnItems[slot].sNativeID;
+                if (id != NATIVEID_NULL() && GLItemMan::GetInstance().GetItem(id))
+                {
+                    data->m_PutOnItems[slot] = SITEMCUSTOM();
+                    data->m_PutOnItems[slot].sNativeID = id;
+                }
+            }
+        }
+
+        // Auto-learn class skills eligible at this level (up to 12 skills)
+        unsigned learnedCount = 0;
+        for (WORD mid = 0; mid < EMSKILLCLASS_NSIZE && learnedCount < 12; ++mid)
+        {
+            for (WORD sid = 0; sid < GLSkillMan::MAX_CLASSSKILL && learnedCount < 12; ++sid)
+            {
+                PGLSKILL sk = GLSkillMan::GetInstance().GetData(mid, sid);
+                if (!sk || !(sk->m_sLEARN.dwCLASS & charClass)) continue;
+                if (sk->m_sLEARN.sLVL_STEP[0].dwLEVEL > level) continue;
+                const WORD skLv = sk->m_sBASIC.dwMAXLEVEL > 1 ? static_cast<WORD>((std::min)(sk->m_sBASIC.dwMAXLEVEL - 1, static_cast<DWORD>(3))) : 0;
+                const SNATIVEID skId(mid, sid);
+                data->m_ExpSkills[skId.dwID] = SCHARSKILL(skId, skLv, NATIVEID_NULL(), 0);
+                ++learnedCount;
+            }
+        }
+
+        // Spawn within SpawnRadius (default 30m) around GM
+        const float minR = (behavior == BOT_BEHAVIOR_VENDOR) ? 4.0f : 3.0f;
+        const D3DXVECTOR3 spawnPos = GLServerBotBrain::RandomOffsetPos(center, minR, cfg.spawnRadius);
+        data->m_vStartPos = spawnPos;
+
+        GLChar* actor = server.CreateServerBot(data.get(), map, spawnPos);
+        if (!actor) { reply = "CreateServerBot failed; check Field map logs."; break; }
+
+        Actor state;
+        state.gaeaID = actor->m_dwGaeaID;
+        state.characterID = actor->m_dwCharID;
+        state.userID = actor->GetUserID();
+        state.synthetic = true;
+        state.brain.behavior = behavior;
+        state.brain.homeMap = map;
+        state.brain.home = spawnPos;
+        state.brain.groupID = groupID;
+        state.brain.ownerGMGaeaID = gm->m_dwGaeaID;
+        state.brain.duelSide = static_cast<WORD>(n % 2);
+        state.brain.idleTimer = GLServerBotBrain::RandRange(1.0f, 5.0f);
+        m_actors[state.gaeaID] = state;
+
+        GLServerBotBrain::ApplyCombatMode(actor, state.brain);
+        spawned.push_back(state.gaeaID);
+    }
+
+    if (spawned.empty())
+    {
+        if (reply.empty()) reply = "No bots were spawned.";
+        return false;
+    }
+
+    if (behavior == BOT_BEHAVIOR_PARTY && spawned.size() >= 2)
+    {
+        std::string partyErr;
+        MakeParties(spawned, 4, partyErr);
+    }
+
+    Group grp;
+    grp.id = groupID;
+    grp.behavior = behavior;
+    grp.map = map;
+    grp.home = center;
+    grp.levelBand = levelBand;
+    grp.classChoice = classChoice;
+    grp.members = spawned;
+    m_groups[groupID] = grp;
+
+    std::ostringstream ok;
+    ok << "Group #" << groupID << " (" << GLServerBotBrain::BehaviorName(behavior) << ") spawned "
+       << spawned.size() << " bots near GM; total " << BotCount() << "/" << cfg.maxBots << ".";
+    reply = ok.str();
+    return true;
 }
 
 bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string& reply)
@@ -397,8 +626,59 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
     Preset& preset=m_presets[gm->m_dwCharID];
     unsigned a=0,b=0,c=0,d=0;
     D3DXVECTOR3 point(0,0,0);
+    GLServerBotConfig::GetInstance().EnsureLoaded();
     if (args[0]=="status" && args.size()==1)
-    { std::ostringstream s; s<<"Native bots "<<BotCount()<<"/100; party size "<<preset.partySize<<"; mode "<<preset.mode; reply=s.str(); return true; }
+    { std::ostringstream s; s<<"Native bots "<<BotCount()<<"/"<<GLServerBotConfig::GetInstance().maxBots<<"; groups "<<m_groups.size()<<"; party size "<<preset.partySize<<"; mode "<<preset.mode; reply=s.str(); return true; }
+    if (args[0]=="reload" && args.size()==1)
+    {
+        GLServerBotConfig::GetInstance().Reload();
+        std::ostringstream s;
+        s<<"Reloaded bot config: names="<<GLServerBotConfig::GetInstance().names.size()
+         <<", presets="<<GLServerBotConfig::GetInstance().presets.size()
+         <<", shop="<<GLServerBotConfig::GetInstance().shopItems.size()
+         <<", maxBots="<<GLServerBotConfig::GetInstance().maxBots<<".";
+        reply=s.str(); return true;
+    }
+    if (args[0]=="groups" && args.size()==1)
+    {
+        if (m_groups.empty()) { reply="GROUPS:NONE"; return true; }
+        std::ostringstream s;
+        s<<"GROUPS:";
+        bool first=true;
+        for (std::map<DWORD,Group>::const_iterator it=m_groups.begin(); it!=m_groups.end(); ++it)
+        {
+            if (!first) s<<"|";
+            first=false;
+            s<<it->second.id<<","<<GLServerBotBrain::BehaviorName(it->second.behavior)<<","
+             <<it->second.members.size()<<","<<it->second.map.wMainID<<"/"<<it->second.map.wSubID;
+        }
+        reply=s.str(); return true;
+    }
+    if (args[0]=="remove" && args.size()==2 && Number(args[1],1,999999,a))
+    {
+        std::map<DWORD,Group>::iterator it=m_groups.find(a);
+        if (it==m_groups.end()) { reply="Group ID not found."; return false; }
+        const std::vector<DWORD> members=it->second.members;
+        for (size_t i=0;i<members.size();++i) GLGaeaServer::GetInstance().ReserveDropOutPC(members[i]);
+        m_groups.erase(it);
+        std::ostringstream s; s<<"Removed group #"<<a<<" ("<<members.size()<<" bots).";
+        reply=s.str(); return true;
+    }
+    if (args[0]=="mode" && args.size()>=3 && args.size()<=5 && Number(args[2],1,500,a))
+    {
+        EBotBehavior beh = BOT_BEHAVIOR_NONE;
+        if (args[1]=="town") beh=BOT_BEHAVIOR_TOWN;
+        else if (args[1]=="level" || args[1]=="hunt") beh=BOT_BEHAVIOR_LEVELING;
+        else if (args[1]=="party") beh=BOT_BEHAVIOR_PARTY;
+        else if (args[1]=="vendor" || args[1]=="shop") beh=BOT_BEHAVIOR_VENDOR;
+        else if (args[1]=="follow") beh=BOT_BEHAVIOR_FOLLOW_GM;
+        else if (args[1]=="duel" || args[1]=="pvp") beh=BOT_BEHAVIOR_DUEL;
+        else if (args[1]=="war") beh=BOT_BEHAVIOR_WAR;
+        if (beh==BOT_BEHAVIOR_NONE) { reply="Unknown mode: town|level|party|vendor|follow|duel|war"; return false; }
+        const std::string lvBand = args.size()>=4 ? args[3] : "gm";
+        const std::string clsChoice = args.size()>=5 ? args[4] : "random";
+        return SpawnMode(gm, beh, a, lvBand, clsChoice, reply);
+    }
     if ((args[0]=="quick" || args[0]=="clone") && (args.size()==1 || (args.size()==2 && Number(args[1],1,MAX_BOTS,a))))
     {
         if (args.size()==1) a=1;

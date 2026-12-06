@@ -22,6 +22,22 @@ HRESULT GLChar::ServerBotAction(NET_MSG_GENERIC* message)
     case NET_MSG_GCTRL_REQ_SKILL:
         if (message->dwSize!=sizeof(GLMSG::SNETPC_REQ_SKILL)) return E_INVALIDARG;
         return MsgReqSkill(message);
+    case NET_MSG_GCTRL_REQ_GESTURE:
+        if (!GLServerBots::IsSyntheticCharacterID(m_dwCharID) ||
+            message->dwSize!=sizeof(GLMSG::SNETPC_REQ_GESTURE)) return E_INVALIDARG;
+        return MsgReqGesture(message);
+    case NET_MSG_GCTRL_PMARKET_TITLE:
+        if (!GLServerBots::IsSyntheticCharacterID(m_dwCharID) ||
+            message->dwSize!=sizeof(GLMSG::SNETPC_PMARKET_TITLE)) return E_INVALIDARG;
+        return MsgPMarketTitle(message);
+    case NET_MSG_GCTRL_PMARKET_REGITEM:
+        if (!GLServerBots::IsSyntheticCharacterID(m_dwCharID) ||
+            message->dwSize!=sizeof(GLMSG::SNETPC_PMARKET_REGITEM)) return E_INVALIDARG;
+        return MsgPMarketReqItem(message);
+    case NET_MSG_GCTRL_PMARKET_OPEN:
+        if (!GLServerBots::IsSyntheticCharacterID(m_dwCharID) ||
+            message->dwSize!=sizeof(GLMSG::SNETPC_PMARKET_OPEN)) return E_INVALIDARG;
+        return MsgPMarketOpen(message);
     default:
         return E_INVALIDARG;
     }
