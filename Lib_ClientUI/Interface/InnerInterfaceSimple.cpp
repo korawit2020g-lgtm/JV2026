@@ -374,6 +374,7 @@
 #include "./LiveSystemsBar.h"
 #include "./DungeonWindow.h"
 #include "./LiveAIConsole.h"
+#include "./AIControlWindow.h"
 
 #include "./CharacterRebornAWindow.h"
 
@@ -4834,6 +4835,7 @@ HRESULT CInnerInterface::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
         m_liveAI->CreateSubControl();m_liveAI->SetTitleName("GM Console");
         m_liveAI->ResetAlignFlag();m_liveAI->SetAlignFlag(UI_FLAG_CENTER_X|UI_FLAG_CENTER_Y);
         RegisterControl(m_liveAI,true);HideGroup(LIVE_SERVER_AI_CONSOLE);
+        m_aiControl=new CAIControlWindow; m_aiControl->Create(AI_CONTROL_WINDOW,"BASIC_WINDOW",UI_FLAG_XSIZE|UI_FLAG_YSIZE); m_aiControl->CreateBaseWindowLightGray("LIVE_SERVER_AI_CONSOLE",NULL); m_aiControl->CreateSubControl(); m_aiControl->SetTitleName("AI Control (/ai)"); m_aiControl->ResetAlignFlag(); m_aiControl->SetAlignFlag(UI_FLAG_CENTER_X|UI_FLAG_CENTER_Y); RegisterControl(m_aiControl,true); HideGroup(AI_CONTROL_WINDOW);
         m_liveShop=new CGameItemShopWindow;
         m_liveShop->Create(GAME_ITEM_SHOP_WINDOW,"BASIC_WINDOW",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
         m_liveShop->CreateBaseWindowBlack("GAME_ITEM_SHOP_WINDOW",NULL);

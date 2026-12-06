@@ -69,6 +69,11 @@ bool GLServerBots::IsSyntheticGaea(DWORD gaea) const
     GLChar* actor=GLGaeaServer::GetInstance().GetChar(gaea);
     return actor && IsSyntheticCharacterID(actor->m_dwCharID);
 }
+bool GLServerBots::IsDuelBot(DWORD gaea) const
+{
+    std::map<DWORD,Actor>::const_iterator it=m_actors.find(gaea);
+    return it!=m_actors.end() && it->second.synthetic && it->second.brain.behavior==BOT_BEHAVIOR_DUEL;
+}
 bool GLServerBots::IsOffline(DWORD gaea) const
 {
     GLFieldOfflineState::State state;
@@ -403,7 +408,8 @@ bool GLServerBots::Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned cl
 }
 
 bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
-    const std::string& levelBand, const std::string& classChoice, std::string& reply)
+    const std::string& levelBand, const std::string& classChoice, std::string& reply,
+    const SNATIVEID* overrideMap, const D3DXVECTOR3* overridePos)
 {
     GLServerBotConfig& cfg = GLServerBotConfig::GetInstance();
     cfg.EnsureLoaded();
@@ -417,9 +423,9 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
     }
 
     GLGaeaServer& server = GLGaeaServer::GetInstance();
-    const SNATIVEID map = gm->m_sMapID;
-    const D3DXVECTOR3 center = gm->GetPosition();
-    if (!server.GetByMapID(map)) { reply = "Current map is not loaded on this Field server."; return false; }
+    const SNATIVEID map = overrideMap ? *overrideMap : gm->m_sMapID;
+    const D3DXVECTOR3 center = overridePos ? *overridePos : gm->GetPosition();
+    if (!server.GetByMapID(map)) { reply = "Target map is not loaded on this Field server."; return false; }
 
     // Collect all active character names on this Field server to prevent duplicates
     std::set<std::string> usedNames;
@@ -595,6 +601,22 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         MakeParties(spawned, 4, partyErr);
     }
 
+    if (behavior == BOT_BEHAVIOR_DUEL && spawned.size() >= 2)
+    {
+        for (size_t i = 0; i < spawned.size(); ++i)
+        {
+            GLChar* a = server.GetChar(spawned[i]);
+            if (!a) continue;
+            const WORD sideA = m_actors[spawned[i]].brain.duelSide;
+            for (size_t j = 0; j < spawned.size(); ++j)
+            {
+                if (i == j || m_actors[spawned[j]].brain.duelSide == sideA) continue;
+                GLChar* b = server.GetChar(spawned[j]);
+                if (b) a->ADD_PLAYHOSTILE(b->m_dwCharID, FALSE);
+            }
+        }
+    }
+
     Group grp;
     grp.id = groupID;
     grp.behavior = behavior;
@@ -609,6 +631,101 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
     ok << "Group #" << groupID << " (" << GLServerBotBrain::BehaviorName(behavior) << ") spawned "
        << spawned.size() << " bots near GM; total " << BotCount() << "/" << cfg.maxBots << ".";
     reply = ok.str();
+    return true;
+}
+
+static bool ValidSceneName(const std::string& name)
+{
+    if (name.empty() || name.size() > 24) return false;
+    return name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string::npos;
+}
+
+bool GLServerBots::SaveScene(const std::string& name, std::string& reply)
+{
+    if (!ValidSceneName(name)) { reply = "Invalid scene name (letters, digits, _ or -, max 24)."; return false; }
+    if (m_groups.empty()) { reply = "No active bot groups to save."; return false; }
+    const std::string dir = GLServerBotConfig::GetInstance().BaseDir() + "bot_scenes";
+    ::CreateDirectoryA(dir.c_str(), NULL);
+    const std::string path = dir + "\\" + name + ".ini";
+    std::ofstream out(path.c_str(), std::ios::trunc);
+    if (!out.is_open()) { reply = "Failed to write scene file."; return false; }
+    unsigned saved = 0;
+    for (std::map<DWORD, Group>::const_iterator it = m_groups.begin(); it != m_groups.end(); ++it)
+    {
+        const Group& g = it->second;
+        if (g.members.empty()) continue;
+        out << GLServerBotBrain::BehaviorName(g.behavior) << " "
+            << g.members.size() << " "
+            << g.map.wMainID << " " << g.map.wSubID << " "
+            << g.home.x << " " << g.home.y << " " << g.home.z << " "
+            << (g.levelBand.empty() ? "gm" : g.levelBand) << " "
+            << (g.classChoice.empty() ? "random" : g.classChoice) << "\n";
+        ++saved;
+    }
+    std::ostringstream s;
+    s << "Saved scene '" << name << "' (" << saved << " groups).";
+    reply = s.str();
+    return true;
+}
+
+bool GLServerBots::LoadScene(GLChar* gm, const std::string& name, std::string& reply)
+{
+    if (!ValidSceneName(name)) { reply = "Invalid scene name."; return false; }
+    const std::string path = GLServerBotConfig::GetInstance().BaseDir() + "bot_scenes\\" + name + ".ini";
+    std::ifstream in(path.c_str());
+    if (!in.is_open()) { reply = "Scene file not found."; return false; }
+    std::string line;
+    unsigned loadedGroups = 0;
+    while (std::getline(in, line))
+    {
+        std::istringstream ss(line);
+        std::string behName, lvBand, clsChoice;
+        unsigned count = 0, mapM = 0, mapS = 0;
+        D3DXVECTOR3 pos(0, 0, 0);
+        if (!(ss >> behName >> count >> mapM >> mapS >> pos.x >> pos.y >> pos.z)) continue;
+        if (!(ss >> lvBand)) lvBand = "gm";
+        if (!(ss >> clsChoice)) clsChoice = "random";
+        EBotBehavior beh = BOT_BEHAVIOR_NONE;
+        if (behName == "town") beh = BOT_BEHAVIOR_TOWN;
+        else if (behName == "level") beh = BOT_BEHAVIOR_LEVELING;
+        else if (behName == "party") beh = BOT_BEHAVIOR_PARTY;
+        else if (behName == "vendor") beh = BOT_BEHAVIOR_VENDOR;
+        else if (behName == "follow") beh = BOT_BEHAVIOR_FOLLOW_GM;
+        else if (behName == "duel") beh = BOT_BEHAVIOR_DUEL;
+        else if (behName == "war") beh = BOT_BEHAVIOR_WAR;
+        if (beh == BOT_BEHAVIOR_NONE) continue;
+        SNATIVEID mapId(static_cast<WORD>(mapM), static_cast<WORD>(mapS));
+        std::string subReply;
+        if (SpawnMode(gm, beh, count, lvBand, clsChoice, subReply, &mapId, &pos)) ++loadedGroups;
+    }
+    if (!loadedGroups) { reply = "No groups loaded from scene (check map/limit)."; return false; }
+    std::ostringstream s;
+    s << "Loaded scene '" << name << "' (" << loadedGroups << " groups); total " << BotCount() << "/" << GLServerBotConfig::GetInstance().maxBots << ".";
+    reply = s.str();
+    return true;
+}
+
+bool GLServerBots::ListScenes(std::string& reply)
+{
+    const std::string pattern = GLServerBotConfig::GetInstance().BaseDir() + "bot_scenes\\*.ini";
+    WIN32_FIND_DATAA fd;
+    HANDLE h = ::FindFirstFileA(pattern.c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) { reply = "SCENES:NONE"; return true; }
+    std::ostringstream s;
+    s << "SCENES:";
+    bool first = true;
+    do
+    {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        std::string fn(fd.cFileName);
+        if (fn.size() > 4) fn.resize(fn.size() - 4);
+        if (!first) s << "|";
+        first = false;
+        s << fn;
+    } while (::FindNextFileA(h, &fd));
+    ::FindClose(h);
+    if (first) { reply = "SCENES:NONE"; return true; }
+    reply = s.str();
     return true;
 }
 
@@ -663,6 +780,13 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
         m_groups.erase(it);
         std::ostringstream s; s<<"Removed group #"<<a<<" ("<<members.size()<<" bots).";
         reply=s.str(); return true;
+    }
+    if (args[0]=="scene" && args.size()>=2)
+    {
+        if (args[1]=="list" && args.size()==2) return ListScenes(reply);
+        if (args[1]=="save" && args.size()==3) return SaveScene(args[2], reply);
+        if (args[1]=="load" && args.size()==3) return LoadScene(gm, args[2], reply);
+        reply="Usage: bot scene save <name> | load <name> | list"; return false;
     }
     if (args[0]=="mode" && args.size()>=3 && args.size()<=5 && Number(args[2],1,500,a))
     {

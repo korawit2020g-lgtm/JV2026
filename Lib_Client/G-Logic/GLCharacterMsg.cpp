@@ -96,16 +96,16 @@ void GLCharacter::DisableSkillFact()
         PGLSKILL pSkill = GLSkillMan::GetInstance().GetData ( m_sSKILLFACT[i].sNATIVEID );
 		if ( !pSkill ) continue;
 
-		// ½ºÅ³ ÀÚ½Å ¹öÇÁ
+		// ìŠ¤í‚¬ ìì‹  ë²„í”„
 		if ( pSkill->m_sBASIC.emIMPACT_TAR != TAR_SELF || pSkill->m_sBASIC.emIMPACT_REALM != REALM_SELF ) continue;
 				
 		const bool bHiddenWeapon = pSkill->m_sLEARN.bHiddenWeapon;
 		GLSKILL_ATT emSKILL_RITEM = pSkill->m_sBASIC.emUSE_RITEM;
 
-		// ½ºÅ³ µµ±¸ Á¾¼Ó ¾øÀ½
+		// ìŠ¤í‚¬ ë„êµ¬ ì¢…ì† ì—†ìŒ
 		if ( emSKILL_RITEM == SKILLATT_NOCARE )	continue;
 
-		// ½ºÅ³ °ú ¹«±â°¡ ºÒÀÏÄ¡
+		// ìŠ¤í‚¬ ê³¼ ë¬´ê¸°ê°€ ë¶ˆì¼ì¹˜
 		if( !pRightItem || !CHECHSKILL_ITEM(emSKILL_RITEM,pRightItem->sSuitOp.emAttack,bHiddenWeapon) )
 		{
 			FACTEFF::DeleteSkillFactEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT[i].sNATIVEID );
@@ -119,13 +119,13 @@ void GLCharacter::ReceiveDamage ( WORD wDamage, DWORD dwDamageFlag, STARGETID sA
 {
 	if ( dwDamageFlag & DAMAGE_TYPE_SHOCK )	ReceiveShock ();
 	
-	//	Note : È­¸é¿¡ Å¸°İ °ª Ãâ·Â.
+	//	Note : í™”ë©´ì— íƒ€ê²© ê°’ ì¶œë ¥.
 	D3DXVECTOR3 vPos = GetPosBodyHeight();
 	CInnerInterface::GetInstance().SetDamage( vPos, wDamage, dwDamageFlag, UI_UNDERATTACK );
 
 	if ( dwDamageFlag & DAMAGE_TYPE_CRUSHING_BLOW )
 	{
-		// °­ÇÑÅ¸°İ ÀÌÆåÆ®
+		// ê°•í•œíƒ€ê²© ì´í™íŠ¸
 		D3DXVECTOR3 vDIR = sACTOR.vPos - m_vPos;
 
 		D3DXVECTOR3 vDIR_ORG(1,0,0);
@@ -137,14 +137,14 @@ void GLCharacter::ReceiveDamage ( WORD wDamage, DWORD dwDamageFlag, STARGETID sA
 		matTrans._42 = m_vPos.y + 10.0f;
 		matTrans._43 = m_vPos.z;
 
-		//	Note : ÀÚ±â À§Ä¡ ÀÌÆåÆ® ¹ß»ı½ÃÅ´.
+		//	Note : ìê¸° ìœ„ì¹˜ ì´í™íŠ¸ ë°œìƒì‹œí‚´.
 		DxEffGroupPlayer::GetInstance().NewEffGroup ( GLCONST_CHAR::strCRUSHING_BLOW_EFFECT.c_str(), matTrans, &sACTOR );
 	}
 
-	//	Note : Å¸°İ°ª ¹İ¿µ.
+	//	Note : íƒ€ê²©ê°’ ë°˜ì˜.
 	GLCHARLOGIC_CLIENT::RECEIVE_DAMAGE ( wDamage );
 
-	//	Note : ¹æ¾î½ºÅ³ÀÇ ÀÌÆåÆ®°¡ ÀÖÀ»¶§ ¹ßµ¿½ÃÅ´.
+	//	Note : ë°©ì–´ìŠ¤í‚¬ì˜ ì´í™íŠ¸ê°€ ìˆì„ë•Œ ë°œë™ì‹œí‚´.
 	SKT_EFF_HOLDOUT ( sACTOR, dwDamageFlag );
 }
 
@@ -637,7 +637,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 #endif
 
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->Data.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && pNetMsg->Data.sItemCustom.dwPetID != 0 )
 			{
@@ -647,7 +647,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			}
 
 			// VEHICLE
-			// Å»°Í Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íƒˆê²ƒ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->Data.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_VEHICLE && pNetMsg->Data.sItemCustom.dwVehicleID != 0)
 			{
@@ -672,7 +672,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNETPC_INVEN_DELETE *pNetMsg = (GLMSG::SNETPC_INVEN_DELETE *)nmg;
 /*
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ Á¦°ÅÇØÁØ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ì œê±°í•´ì¤€ë‹¤.
 			SINVENITEM* pInvenItem = m_cInventory.GetItem ( pNetMsg->wPosX, pNetMsg->wPosY );
 			if ( pInvenItem )
 			{
@@ -723,7 +723,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNETPC_INVEN_DEL_AND_INSERT *pNetMsg = (GLMSG::SNETPC_INVEN_DEL_AND_INSERT *)nmg;
 /*
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ Á¦°ÅÇØÁØ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ì œê±°í•´ì¤€ë‹¤.
 			SINVENITEM* pInvenItem = m_cInventory.GetItem ( pNetMsg->wDelX, pNetMsg->wDelX );
 			if ( pInvenItem )
 			{
@@ -741,7 +741,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				m_cInventory.InsertItem ( pNetMsg->sInsert.sItemCustom, pNetMsg->sInsert.wPosX, pNetMsg->sInsert.wPosY );
 
 				// PET
-				// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+				// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 				SITEM* pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->sInsert.sItemCustom.sNativeID );
 				if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && pNetMsg->sInsert.sItemCustom.dwPetID != 0  )
 				{
@@ -751,7 +751,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				}
 
 				// VEHICLE
-				// Å»°Í Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+				// íƒˆê²ƒ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 				pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->sInsert.sItemCustom.sNativeID );
 				if ( pItem && pItem->sBasicOp.emItemType == ITEM_VEHICLE && pNetMsg->sInsert.sItemCustom.dwVehicleID != 0 ) 
 				{
@@ -764,7 +764,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_cInventory.DeleteItem ( pNetMsg->wDelX, pNetMsg->wDelY );
 			m_cInventory.InsertItem ( pNetMsg->sInsert.sItemCustom, pNetMsg->sInsert.wPosX, pNetMsg->sInsert.wPosY );
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->sInsert.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && pNetMsg->sInsert.sItemCustom.dwPetID != 0 )
 			{
@@ -774,7 +774,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			}
 
 			// VEHICLE
-			// Å»°Í Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íƒˆê²ƒ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->sInsert.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_VEHICLE && pNetMsg->sInsert.sItemCustom.dwVehicleID != 0 )
 			{
@@ -799,7 +799,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			if ( pNetMsg->bRefresh )
 			{
-				//	ÀçÀåÀüÇÒ ¾ÆÀÌÅÆÀÎÁö ¾Ë¾Æº½.
+				//	ì¬ì¥ì „í•  ì•„ì´íƒ¬ì¸ì§€ ì•Œì•„ë´„.
 				if ( pNetMsg->emSlot == emLHand && GLCHARLOGIC_CLIENT::VALID_SLOT_ITEM(pNetMsg->emSlot) )
 				{
 					SITEMCUSTOM sItemCustom = GLCHARLOGIC_CLIENT::GET_SLOT_ITEM(pNetMsg->emSlot);
@@ -817,14 +817,14 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				}
 			}
 
-			//	SLOT º¯°æ.
+			//	SLOT ë³€ê²½.
 			GLCHARLOGIC_CLIENT::RELEASE_SLOT_ITEM ( pNetMsg->emSlot );
 			GLCHARLOGIC_CLIENT::INIT_DATA ( FALSE, FALSE );
 
-			//	Çü»ó º¯°æ.
+			//	í˜•ìƒ ë³€ê²½.
 			UpdateSuit( TRUE );
 
-			//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+			//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 			ReSelectAnimation();
 
 			if ( emTYPE_RELOAD!=ITEM_NSIZE )
@@ -840,7 +840,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				NETSENDTOFIELD ( &NetMsg );
 			}
 
-			// Å»°Í ¾ÆÀÌÅÛÀÌ¸é Á¤º¸ ºñÈ°¼º
+			// íƒˆê²ƒ ì•„ì´í…œì´ë©´ ì •ë³´ ë¹„í™œì„±
 			if ( pNetMsg->emSlot == SLOT_VEHICLE )
 			{
 				m_sVehicle.SetActiveValue( false );
@@ -853,16 +853,16 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_PUTON_UPDATE *pNetMsg = (GLMSG::SNETPC_PUTON_UPDATE *)nmg;
 
-			// È­»ìÀÌ³ª ºÎÀû°°Àº ¾ÆÀÌÅÛÀÌ ÀÚµ¿ ¿Å°ÜÁö´Â °æ¿ì
+			// í™”ì‚´ì´ë‚˜ ë¶€ì ê°™ì€ ì•„ì´í…œì´ ìë™ ì˜®ê²¨ì§€ëŠ” ê²½ìš°
 			if ( pNetMsg->emSlotRelease!=SLOT_TSIZE )
 			{
 				GLCHARLOGIC_CLIENT::RELEASE_SLOT_ITEM ( pNetMsg->emSlotRelease );
 			}
 
-			//	Note : ¾ÆÀÌÅÛ Âø¿ë ¿ä±¸Ä¡¿¡ ºÎÁ·ÇÒ °æ¿ì Á¤º¸ Ãâ·Â, SP Ãæ´ç ¼öÄ¡.
+			//	Note : ì•„ì´í…œ ì°©ìš© ìš”êµ¬ì¹˜ì— ë¶€ì¡±í•  ê²½ìš° ì •ë³´ ì¶œë ¥, SP ì¶©ë‹¹ ìˆ˜ì¹˜.
 			//
 
-			//	SLOT º¯°æ.
+			//	SLOT ë³€ê²½.
 			GLCHARLOGIC_CLIENT::SLOT_ITEM ( pNetMsg->sItemCustom, pNetMsg->emSlot );
 
 			if ( pNetMsg->emSlot != SLOT_HOLD )
@@ -872,17 +872,17 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 				GLCHARLOGIC_CLIENT::INIT_DATA ( FALSE, FALSE );
 
-				//	Çü»ó º¯°æ.
+				//	í˜•ìƒ ë³€ê²½.
 				UpdateSuit( TRUE );
 				
-				//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+				//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 				ReSelectAnimation();				
 			}
 
-			// ¹«±â¿¡ µû¸¥ ¹öÇÁ¸¦ ÃÊ±âÈ­ ÇÑ´Ù.
+			// ë¬´ê¸°ì— ë”°ë¥¸ ë²„í”„ë¥¼ ì´ˆê¸°í™” í•œë‹¤.
 			DisableSkillFact();
 
-			// Å»°Í ¾ÆÀÌÅÛ ÀåÂø½Ã Á¤º¸¸¦ °¡Á®¿É´Ï´Ù.
+			// íƒˆê²ƒ ì•„ì´í…œ ì¥ì°©ì‹œ ì •ë³´ë¥¼ ê°€ì ¸ì˜µë‹ˆë‹¤.
 			if ( pNetMsg->emSlot == SLOT_VEHICLE )
 			{
 				ReqVehicleUpdate();
@@ -894,21 +894,21 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_PUTON_CHANGE *pNetMsg = (GLMSG::SNETPC_PUTON_CHANGE *)nmg;
 
-			// ÁÖ/º¸Á¶¹«±â ¼ÂÆÃ
+			// ì£¼/ë³´ì¡°ë¬´ê¸° ì…‹íŒ…
 			SetUseArmSub( pNetMsg->bUseArmSub );
 
-			// ÀÎÅÍÆäÀÌ½º º¯°æ
+			// ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 			CInnerInterface::GetInstance().SetArmSwap( !pNetMsg->bUseArmSub );
 
 			GLCHARLOGIC_CLIENT::INIT_DATA ( FALSE, FALSE, pNetMsg->fCONFT_HP_RATE );
 
-			//	Çü»ó º¯°æ.
+			//	í˜•ìƒ ë³€ê²½.
 			UpdateSuit( TRUE );
 
-			//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+			//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 			ReSelectAnimation();
 
-			// ¹«±â¿¡ µû¸¥ ¹öÇÁ¸¦ ÃÊ±âÈ­ ÇÑ´Ù.
+			// ë¬´ê¸°ì— ë”°ë¥¸ ë²„í”„ë¥¼ ì´ˆê¸°í™” í•œë‹¤.
 			DisableSkillFact();
 
 		}
@@ -928,12 +928,12 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			LEVLEUP ( pNetMsg->bInitNowLevel );
 
-			//	Note : ·¾¾÷ÈÄ¿¡ º¯°æµÈ ¼öÄ¡ Àû¿ë.
+			//	Note : ë ™ì—…í›„ì— ë³€ê²½ëœ ìˆ˜ì¹˜ ì ìš©.
 			m_wLevel = pNetMsg->wLevel;
 			m_wStatsPoint = pNetMsg->wStatsPoint;
 			m_dwSkillPoint = pNetMsg->dwSkillPoint;
 
-			// ÁÖ¼®µ¹·Á
+			// ì£¼ì„ëŒë ¤
 			if ( m_dwUserLvl < NSUSER_TYPE::USER_TYPE_GM3 )
 			{
 				SMAPNODE *pMapNode = GLGaeaClient::GetInstance().FindMapNode ( pNetMsg->sMapID );
@@ -998,13 +998,13 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			if ( pNetMsg->emCHECK == EMSKILL_OK )
 			{
-				//	Note : ½ºÅ³ Á¤º¸ °¡Á®¿È.
+				//	Note : ìŠ¤í‚¬ ì •ë³´ ê°€ì ¸ì˜´.
 				PGLSKILL pSkill = GLSkillMan::GetInstance().GetData ( pNetMsg->skill_id );
 				if ( !pSkill )											break;
 
 				m_ExpSkills.insert ( std::make_pair ( pNetMsg->skill_id.dwID, SCHARSKILL(pNetMsg->skill_id,0,pNetMsg->item_id,pNetMsg->tBORNTIME) ) );
 
-				//	Note : Æä½Ãºê ½ºÅ³ÀÌ º¯È­ ÇÒ¶§ ÃÊ±â ¼öÄ¡µéÀ» ¸ğµÎ Àç °è»êÇÑ´Ù.
+				//	Note : í˜ì‹œë¸Œ ìŠ¤í‚¬ì´ ë³€í™” í• ë•Œ ì´ˆê¸° ìˆ˜ì¹˜ë“¤ì„ ëª¨ë‘ ì¬ ê³„ì‚°í•œë‹¤.
 				//
 				if ( pSkill->m_sBASIC.emROLE == SKILL::EMROLE_PASSIVE )
 				{
@@ -1021,7 +1021,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			}
 			else
 			{
-				//	°á°ú °ª¿¡ µû¶ó ¿¡·¯ ¸Ş½ÃÁö Ãâ·Â.
+				//	ê²°ê³¼ ê°’ì— ë”°ë¼ ì—ëŸ¬ ë©”ì‹œì§€ ì¶œë ¥.
 			}
 		}
 		break;
@@ -1045,7 +1045,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNETPC_REQ_SKILLUP_FB *pNetMsg = (GLMSG::SNETPC_REQ_SKILLUP_FB *)nmg;
 			if ( pNetMsg->emCHECK == EMSKILL_LEARN_OK )
 			{
-				//	Note : ½ºÅ³ Á¤º¸ °¡Á®¿È.
+				//	Note : ìŠ¤í‚¬ ì •ë³´ ê°€ì ¸ì˜´.
 				PGLSKILL pSkill = GLSkillMan::GetInstance().GetData ( pNetMsg->sSkill.sNativeID );
 				if ( !pSkill )											break;
 
@@ -1054,7 +1054,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 				m_ExpSkills[pNetMsg->sSkill.sNativeID.dwID] = pNetMsg->sSkill;
 
-				//	Note : Æä½Ãºê ½ºÅ³ÀÌ º¯È­ ÇÒ¶§ ÃÊ±â ¼öÄ¡µéÀ» ¸ğµÎ Àç °è»êÇÑ´Ù.
+				//	Note : í˜ì‹œë¸Œ ìŠ¤í‚¬ì´ ë³€í™” í• ë•Œ ì´ˆê¸° ìˆ˜ì¹˜ë“¤ì„ ëª¨ë‘ ì¬ ê³„ì‚°í•œë‹¤.
 				//
 				if ( pSkill->m_sBASIC.emROLE == SKILL::EMROLE_PASSIVE )
 				{
@@ -1141,7 +1141,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_sMP.VARIATION ( pNetMsg->nVAR_MP );
 			m_sSP.VARIATION ( pNetMsg->nVAR_SP );
 
-			//	µ¥¹ÌÁö ¸Ş½ÃÁö.
+			//	ë°ë¯¸ì§€ ë©”ì‹œì§€.
 			if ( pNetMsg->nVAR_HP < 0 )
 			{
 				if ( pNetMsg->dwDamageFlag & DAMAGE_TYPE_SHOCK )	ReceiveShock ();
@@ -1150,7 +1150,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				D3DXVECTOR3 vPos = GetPosBodyHeight();
 				CInnerInterface::GetInstance().SetDamage( vPos, static_cast<WORD>(-pNetMsg->nVAR_HP), pNetMsg->dwDamageFlag, UI_UNDERATTACK );
 
-				//	Note : ¹æ¾î½ºÅ³ÀÇ ÀÌÆåÆ®°¡ ÀÖÀ»¶§ ¹ßµ¿½ÃÅ´.
+				//	Note : ë°©ì–´ìŠ¤í‚¬ì˜ ì´í™íŠ¸ê°€ ìˆì„ë•Œ ë°œë™ì‹œí‚´.
 				STARGETID sACTOR(pNetMsg->sACTOR.GETCROW(),pNetMsg->sACTOR.GETID());
 				sACTOR.vPos = GLGaeaClient::GetInstance().GetTargetPos ( sACTOR );
 
@@ -1158,7 +1158,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 				if ( pNetMsg->dwDamageFlag & DAMAGE_TYPE_CRUSHING_BLOW )
 				{
-					// °­ÇÑÅ¸°İ ÀÌÆåÆ®
+					// ê°•í•œíƒ€ê²© ì´í™íŠ¸
 
 					D3DXVECTOR3 vDIR = sACTOR.vPos - m_vPos;
 
@@ -1171,13 +1171,13 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					matTrans._42 = m_vPos.y + 10.0f;
 					matTrans._43 = m_vPos.z;
 
-					//	Note : ÀÚ±â À§Ä¡ ÀÌÆåÆ® ¹ß»ı½ÃÅ´.
+					//	Note : ìê¸° ìœ„ì¹˜ ì´í™íŠ¸ ë°œìƒì‹œí‚´.
 					DxEffGroupPlayer::GetInstance().NewEffGroup ( GLCONST_CHAR::strCRUSHING_BLOW_EFFECT.c_str(), matTrans, &sACTOR );
 				}
 
 			}
 
-			//	Èú¸µ ¸Ş½ÃÁö.
+			//	íë§ ë©”ì‹œì§€.
 			//if ( pNetMsg->nVAR_HP > 0 )
 			//{
 			//	CPlayInterface::GetInstance().InsertText ( GetPosition(), static_cast<WORD>(pNetMsg->nVAR_HP), pNetMsg->bCRITICAL, 1 );
@@ -1298,8 +1298,8 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_SKILLHOLD_RS_BRD *pNetMsg = (GLMSG::SNETPC_SKILLHOLD_RS_BRD *)nmg;
 
-			//	Note : ½ºÅ³ fact µéÀ» Á¾·á.
-			//		¹Ù·Î ¸®»û ÇÏÁö ¾Ê°í ¿©±â¼­ ½Ã°£ Á¶Á¾ÇÏ¿© Á¤»ó Á¾·áµÇ°Ô ÇÔ. ( ÀÌÆÑÆ® Á¾·á ¶§¹®. )
+			//	Note : ìŠ¤í‚¬ fact ë“¤ì„ ì¢…ë£Œ.
+			//		ë°”ë¡œ ë¦¬ìƒ› í•˜ì§€ ì•Šê³  ì—¬ê¸°ì„œ ì‹œê°„ ì¡°ì¢…í•˜ì—¬ ì •ìƒ ì¢…ë£Œë˜ê²Œ í•¨. ( ì´íŒ©íŠ¸ ì¢…ë£Œ ë•Œë¬¸. )
 			for ( int i=0; i<SKILLFACT_SIZE; ++i )
 			{
 				if ( pNetMsg->bRESET[i] )
@@ -1341,7 +1341,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			pSTATEBLOW->fSTATE_VAR1 = pNetMsg->fSTATE_VAR1;
 			pSTATEBLOW->fSTATE_VAR2 = pNetMsg->fSTATE_VAR2;
 
-			//	Note : È¿°ú »ı¼º.
+			//	Note : íš¨ê³¼ ìƒì„±.
 			FACTEFF::NewBlowEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, pSTATEBLOW->emBLOW, m_matTrans, m_vDir );
 		}
 		break;
@@ -1402,7 +1402,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_REQ_GETSTORAGE_FB *pNetMsg = (GLMSG::SNETPC_REQ_GETSTORAGE_FB *)nmg;
 			
-			//	Note : Ã¢°í Á¤º¸ »õ·Î ¹Ş±â ½Ãµµ.
+			//	Note : ì°½ê³  ì •ë³´ ìƒˆë¡œ ë°›ê¸° ì‹œë„.
 			//
 			const DWORD dwChannel = pNetMsg->dwChannel;
 
@@ -1436,7 +1436,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			}
 
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( sInvenItem.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && sInvenItem.sItemCustom.dwPetID != 0 )
 			{
@@ -1457,7 +1457,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_cStorage[dwChannel].InsertItem ( sInvenItem.sItemCustom, sInvenItem.wPosX, sInvenItem.wPosY );
 
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( sInvenItem.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && sInvenItem.sItemCustom.dwPetID != 0 )
 			{
@@ -1475,7 +1475,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			const DWORD dwChannel = pNetMsg->dwChannel;
 /*
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ Á¦°ÅÇØÁØ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ì œê±°í•´ì¤€ë‹¤.
 			SINVENITEM* pInvenItem = m_cStorage[dwChannel].GetItem ( pNetMsg->wPosX, pNetMsg->wPosY );
 			if ( pInvenItem )
 			{
@@ -1507,7 +1507,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			DWORD dwChannel = pNetMsg->dwChannel;
 /*
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ Á¦°ÅÇØÁØ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ì œê±°í•´ì¤€ë‹¤.
 			SINVENITEM* pInvenItem = m_cStorage[dwChannel].GetItem ( pNetMsg->wDelX, pNetMsg->wDelX );
 			if ( pInvenItem )
 			{
@@ -1519,7 +1519,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			m_cStorage[dwChannel].InsertItem ( pNetMsg->sInsert.sItemCustom, pNetMsg->sInsert.wPosX, pNetMsg->sInsert.wPosY );
 
 			// PET
-			// ÆÖÄ«µå Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+			// íŒ»ì¹´ë“œ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( pNetMsg->sInsert.sItemCustom.sNativeID );
 			if ( pItem && pItem->sBasicOp.emItemType == ITEM_PET_CARD && pNetMsg->sInsert.sItemCustom.dwPetID != 0  )
 			{
@@ -1556,7 +1556,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNETPC_REQ_SKILLQUICK_FB *pNetMsg = (GLMSG::SNETPC_REQ_SKILLQUICK_FB *)nmg;
 			m_sSKILLQUICK[pNetMsg->wSLOT] = pNetMsg->skill_id;
 
-			//	Note : ·± ½ºÅ³·Î ÁöÁ¤µÈ ½ºÅ³ÀÌ Á¸Á¦ÇÏÁö ¾ÊÀ» °æ¿ì ÁöÁ¤ÇØÁÜ.
+			//	Note : ëŸ° ìŠ¤í‚¬ë¡œ ì§€ì •ëœ ìŠ¤í‚¬ì´ ì¡´ì œí•˜ì§€ ì•Šì„ ê²½ìš° ì§€ì •í•´ì¤Œ.
 			if ( GetskillRunSlot()==NATIVEID_NULL() )
 			{
 				ReqSkillRunSet(pNetMsg->wSLOT);
@@ -1888,7 +1888,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNET_PUSHPULL_BRD *pNetMsg = (GLMSG::SNET_PUSHPULL_BRD *)nmg;
 			const D3DXVECTOR3 &vMovePos = pNetMsg->vMovePos;
 
-			//	Note : ¹Ğ·Á³¯ À§Ä¡·Î ÀÌµ¿ ½Ãµµ.
+			//	Note : ë°€ë ¤ë‚  ìœ„ì¹˜ë¡œ ì´ë™ ì‹œë„.
 			//
 			BOOL bSucceed = m_actorMove.GotoLocation
 			(
@@ -1898,7 +1898,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			if ( bSucceed )
 			{
-				//	Note : ¹Ğ·Á³ª´Â ¿¢¼Ç ½ÃÀÛ.
+				//	Note : ë°€ë ¤ë‚˜ëŠ” ì—‘ì…˜ ì‹œì‘.
 				//
 				m_sTargetID.vPos = vMovePos;
 				
@@ -1918,7 +1918,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					TurnAction ( GLAT_PUSHPULL );
 				}
 
-				//	Note : ¹Ğ¸®´Â ¼Óµµ ¼³Á¤.
+				//	Note : ë°€ë¦¬ëŠ” ì†ë„ ì„¤ì •.
 				//
 				/*push pull skill logic, Juver, 2017/06/04 */
 				m_actorMove.SetMaxSpeed ( pNetMsg->fSpeed );
@@ -2042,7 +2042,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case EMREGEN_GATE_SUCCEED:
 				{
-					// Note : ½ÃÀÛ±ÍÈ¯Ä«µå¿¡¼­ »ç¿ëµÉ Á¤º¸¸¦ ¹Ş½À´Ï´Ù.
+					// Note : ì‹œì‘ê·€í™˜ì¹´ë“œì—ì„œ ì‚¬ìš©ë  ì •ë³´ë¥¼ ë°›ìŠµë‹ˆë‹¤.
 					m_sStartMapID = pNetMsg->sMapID;
 					m_dwStartGate = pNetMsg->dwGateID;
 					CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, ID2GAMEINTEXT("EMREGEN_GATE_SUCCEED") );
@@ -2072,7 +2072,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					SetDefenseSkill( false );
 					m_sREACTION.RESET();
 
-					//	Note : ¸¸¾à SKILL »ç¿ëÁßÀÌ¶ó¸é ¸ğµÎ ¸®¼Â.
+					//	Note : ë§Œì•½ SKILL ì‚¬ìš©ì¤‘ì´ë¼ë©´ ëª¨ë‘ ë¦¬ì…‹.
 					//
 					if ( IsACTION(GLAT_SKILL) )
 					{
@@ -2123,7 +2123,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			D3DXMATRIX matEffect;
 			D3DXMatrixTranslation ( &matEffect, pNetMsg->vPOS.x, pNetMsg->vPOS.y, pNetMsg->vPOS.z );
 
-			//	º¸ÀÌÁö ¾Ê´Â Å¸°¹ÀÏ °æ¿ì Å¸°İ ÀÌÆÑÆ®´Â »ı·«µÊ.
+			//	ë³´ì´ì§€ ì•ŠëŠ” íƒ€ê°¯ì¼ ê²½ìš° íƒ€ê²© ì´íŒ©íŠ¸ëŠ” ìƒëµë¨.
 			DxEffGroupPlayer::GetInstance().NewEffGroup
 			(
 				pITEM->GetTargetEffect(),
@@ -2324,10 +2324,10 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			case EMREQ_INVENLINE_FB_OK:
 				CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::PALEGREEN, ID2GAMEINTEXT("EMREQ_INVENLINE_FB_OK") );
 				
-				//	Note : ÀÎº¥ ÁÙ¼ö ¼³Á¤.
+				//	Note : ì¸ë²¤ ì¤„ìˆ˜ ì„¤ì •.
 				m_wINVENLINE = pNetMsg->wINVENLINE;
 
-				//	Note : ÇöÁ¦ È°¼ºÈ­µÈ ÀÎº¥ ¶óÀÎ ¼³Á¤.
+				//	Note : í˜„ì œ í™œì„±í™”ëœ ì¸ë²¤ ë¼ì¸ ì„¤ì •.
 				//
 				m_cInventory.SetAddLine ( GetOnINVENLINE(), true );
 				CInnerInterface::GetInstance().SetInventorySlotViewSize ( EM_INVEN_DEF_SIZE_Y + GetOnINVENLINE() );
@@ -2388,7 +2388,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		}
 		break;
 
-		// ¶ôÄ¿ °ü¸®ÀÎ°úÀÇ ´ëÈ­¸¦ Á¦¿ÜÇÑ ±×¹ÛÀÇ ¹æ¹ıÀ¸·Î Ã¢°í ¿­¶÷ ( ±ä±Ş Ã¢°í ¿¬°á Ä«µå... etc )
+		// ë½ì»¤ ê´€ë¦¬ì¸ê³¼ì˜ ëŒ€í™”ë¥¼ ì œì™¸í•œ ê·¸ë°–ì˜ ë°©ë²•ìœ¼ë¡œ ì°½ê³  ì—´ëŒ ( ê¸´ê¸‰ ì°½ê³  ì—°ê²° ì¹´ë“œ... etc )
 	case NET_MSG_GCTRL_INVEN_STORAGEOPEN_FB:
 		{
 			GLMSG::SNET_INVEN_STORAGEOPEN_FB *pNetMsg = (GLMSG::SNET_INVEN_STORAGEOPEN_FB *) nmg;
@@ -2402,7 +2402,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			case EMREQ_STORAGEOPEN_FB_OK:
 				CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::PALEGREEN, ID2GAMEINTEXT("EMREQ_STORAGEOPEN_FB_OK") );
 				
-				//	Note : Ã¢°í ¿­±â.
+				//	Note : ì°½ê³  ì—´ê¸°.
 				CInnerInterface::GetInstance().SetDefaultPosInterface( INVENTORY_WINDOW );
 				CInnerInterface::GetInstance().SetDefaultPosInterface( STORAGE_WINDOW );
 				CInnerInterface::GetInstance().ShowGroupFocus ( INVENTORY_WINDOW );
@@ -2438,7 +2438,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					m_tPREMIUM = pNetMsg->tLMT;
 					m_bPREMIUM = true;
 
-					//	Note : ÇöÁ¦ È°¼ºÈ­µÈ ÀÎº¥ ¶óÀÎ ¼³Á¤.
+					//	Note : í˜„ì œ í™œì„±í™”ëœ ì¸ë²¤ ë¼ì¸ ì„¤ì •.
 					//
 					m_cInventory.SetAddLine ( GetOnINVENLINE(), true );
 					CInnerInterface::GetInstance().SetInventorySlotViewSize ( EM_INVEN_DEF_SIZE_Y + GetOnINVENLINE() );
@@ -2616,29 +2616,29 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			GLMSG::SNETPC_REQ_GETEXP_RECOVERY_FB *pNetMsg = (GLMSG::SNETPC_REQ_GETEXP_RECOVERY_FB *)nmg;
 
-			// È¸º¹ÇÒ °æÇèÄ¡°¡ ¾ø½À´Ï´Ù.
+			// íšŒë³µí•  ê²½í—˜ì¹˜ê°€ ì—†ìŠµë‹ˆë‹¤.
 			if ( pNetMsg->nReExp <= 0 )	
 			{
 				CInnerInterface::GetInstance().PrintMsgText( 
 						NS_UITEXTCOLOR::NEGATIVE, ID2GAMEINTEXT( "EMREQ_RECOVERY_FB_NOREEXP" ) );
 
-				// ºÎÈ°ÇÏ±â
+				// ë¶€í™œí•˜ê¸°
 				ReqReBirth();					
-				// ¿­·ÁÁø Ã¢µé ´İ±â
+				// ì—´ë ¤ì§„ ì°½ë“¤ ë‹«ê¸°
 				CInnerInterface::GetInstance().CloseAllWindow ();
 
 				return;
 			}
 
-			// ¼ÒÁö ±İ¾×ÀÌ ¸ğÀÚ¸£´Ù¸é ºÎÈ°½ÃÅ²´Ù.
+			// ì†Œì§€ ê¸ˆì•¡ì´ ëª¨ìë¥´ë‹¤ë©´ ë¶€í™œì‹œí‚¨ë‹¤.
 			if ( pNetMsg->nDecMoney > m_lnMoney )	
 			{
 				CInnerInterface::GetInstance().PrintMsgText( 
 						NS_UITEXTCOLOR::NEGATIVE, ID2GAMEINTEXT( "EMREQ_RECOVERY_FB_NOMONEY" ) );
 
-				// ºÎÈ°ÇÏ±â
+				// ë¶€í™œí•˜ê¸°
 				ReqReBirth();					
-				// ¿­·ÁÁø Ã¢µé ´İ±â
+				// ì—´ë ¤ì§„ ì°½ë“¤ ë‹«ê¸°
 				CInnerInterface::GetInstance().CloseAllWindow ();
 
 				return;				
@@ -2655,11 +2655,11 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 	case NET_MSG_GCTRL_GETEXP_RECOVERY_NPC_FB:
 		{
-// °æÇèÄ¡È¸º¹_Á¤ÀÇ_Npc
+// ê²½í—˜ì¹˜íšŒë³µ_ì •ì˜_Npc
 #if defined( _RELEASED ) || defined ( KRT_PARAM ) || defined ( KR_PARAM ) || defined ( TH_PARAM ) || defined ( MYE_PARAM ) || defined ( MY_PARAM ) || defined ( PH_PARAM ) || defined ( CH_PARAM ) || defined ( TW_PARAM ) || defined ( HK_PARAM ) || defined ( GS_PARAM )
 			GLMSG::SNETPC_REQ_GETEXP_RECOVERY_NPC_FB *pNetMsg = (GLMSG::SNETPC_REQ_GETEXP_RECOVERY_NPC_FB *)nmg;
 
-			// È¸º¹ÇÒ °æÇèÄ¡°¡ ¾ø½À´Ï´Ù.
+			// íšŒë³µí•  ê²½í—˜ì¹˜ê°€ ì—†ìŠµë‹ˆë‹¤.
 			if ( pNetMsg->nReExp <= 0 )	
 			{
 				CInnerInterface::GetInstance().PrintMsgText( 
@@ -2668,7 +2668,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				return;
 			}
 
-			// ¼ÒÁö ±İ¾×ÀÌ ¸ğÀÚ¸£´Ù¸é ºÎÈ°½ÃÅ²´Ù.
+			// ì†Œì§€ ê¸ˆì•¡ì´ ëª¨ìë¥´ë‹¤ë©´ ë¶€í™œì‹œí‚¨ë‹¤.
 			if ( pNetMsg->nDecMoney > m_lnMoney )	
 			{
 				CInnerInterface::GetInstance().PrintMsgText( 
@@ -2721,7 +2721,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 	case NET_MSG_GCTRL_RECOVERY_NPC_FB:
 		{
-// °æÇèÄ¡È¸º¹_Á¤ÀÇ_Npc
+// ê²½í—˜ì¹˜íšŒë³µ_ì •ì˜_Npc
 #if defined( _RELEASED ) || defined ( KRT_PARAM ) || defined ( KR_PARAM ) || defined ( TH_PARAM ) || defined ( MYE_PARAM ) || defined ( MY_PARAM ) || defined ( PH_PARAM ) || defined ( CH_PARAM ) || defined ( TW_PARAM ) || defined ( HK_PARAM ) || defined ( GS_PARAM )
 			GLMSG::SNETPC_REQ_RECOVERY_NPC_FB *pNetNsg = (GLMSG::SNETPC_REQ_RECOVERY_NPC_FB *)nmg;
 
@@ -2758,7 +2758,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNETPC_PMARKET_TITLE_FB *pNetMsg = (GLMSG::SNETPC_PMARKET_TITLE_FB *) nmg;
 			m_sPMarket.SetTITLE ( pNetMsg->szPMarketTitle );
 
-			//	Note : ÀÎÅÍÆäÀÌ½º¿¡ °»½Å?
+			//	Note : ì¸í„°í˜ì´ìŠ¤ì— ê°±ì‹ ?
 		}
 		break;
 
@@ -2781,7 +2781,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					{
 						m_sPMarket.RegItem ( *pINVENITEM, pNetMsg->llMoney, pNetMsg->dwNum, pNetMsg->sSALEPOS );
 
-						//	Note : ÀÎÅÍÆäÀÌ½º¿¡ °»½Å?
+						//	Note : ì¸í„°í˜ì´ìŠ¤ì— ê°±ì‹ ?
 					}
 				}
 				break;
@@ -2807,7 +2807,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			m_sPMarket.DisItem ( pNetMsg->sSALEPOS );
 
-			//	Note : ÀÎÅÍÆäÀÌ½º¿¡ °»½Å?
+			//	Note : ì¸í„°í˜ì´ìŠ¤ì— ê°±ì‹ ?
 		}
 		break;
 
@@ -2980,7 +2980,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				bADD = ADD_PLAYHOSTILE ( pNetMsg->dwCharID, pNetMsg->bBAD );
 			}
 
-			// ÇĞ¿ø°£ ÀÚÀ¯ÇÇÄÉ ÁøÇàÁßÀÌ¸ç »ó´ë°¡ °°Àº ÇĞ±³ÀÏ°æ¿ì Àû´ëÇàÀ§ ´ë»óÀÚ·Î ±¸ºĞÇÏ¿© °ü¸®ÇÔ.
+			// í•™ì›ê°„ ììœ í”¼ì¼€ ì§„í–‰ì¤‘ì´ë©° ìƒëŒ€ê°€ ê°™ì€ í•™êµì¼ê²½ìš° ì ëŒ€í–‰ìœ„ ëŒ€ìƒìë¡œ êµ¬ë¶„í•˜ì—¬ ê´€ë¦¬í•¨.
 			if ( bSCHOOLFREEPK && m_wSchool == pNetMsg->wSchoolID )
 			{
 				bADD = ADD_PLAYHOSTILE ( pNetMsg->dwCharID, pNetMsg->bBAD );
@@ -3033,7 +3033,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					m_wHair = (WORD) pNetMsg->dwID;
 					UpdateSuit( TRUE );
 
-					// Çì¾î½ºÅ¸ÀÏ º¯°æ
+					// í—¤ì–´ìŠ¤íƒ€ì¼ ë³€ê²½
 					HairStyleChange( m_wHair );
 
 					CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, ID2GAMEINTEXT("EMINVEN_HAIR_CHANGE_FB_OK") );
@@ -3212,7 +3212,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				{
 					StringCchCopy ( m_szName, CHAR_SZNAME, pNetMsg->szName );
 
-					// ÀÌ¸§Ç¥ º¯°æ
+					// ì´ë¦„í‘œ ë³€ê²½
 					CNameDisplayMan *pDISP_NAME_MAN = CInnerInterface::GetInstance().GetDispName();
 					if ( pDISP_NAME_MAN )
 					{
@@ -3242,7 +3242,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 						StringCchCopy ( pPMember->m_szName, CHAR_SZNAME, pNetMsg->szName );
 					}
 
-					//	Note : ÀÎÅÍÆäÀÌ½º¿¡ º¯°æ ¾Ë¸².
+					//	Note : ì¸í„°í˜ì´ìŠ¤ì— ë³€ê²½ ì•Œë¦¼.
 					CInnerInterface::GetInstance().REFRESH_FRIEND_LIST ();
 					CInnerInterface::GetInstance().REFRESH_CLUB_LIST ();
 
@@ -3283,7 +3283,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			
  			if ( pNetMsg->sFACT.emType == QUESTION_NONE )	break;
 
-			// Å»°Í Å¾½Â½Ã Äù¼Ç¾ÆÀÌÅÛ ¹Ì Àû¿ë
+			// íƒˆê²ƒ íƒ‘ìŠ¹ì‹œ í€˜ì…˜ì•„ì´í…œ ë¯¸ ì ìš©
 			if ( m_bVehicle )	break;
 
 			DxSoundLib::GetInstance()->PlaySound ( "QITEM_FACT" );
@@ -3309,7 +3309,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case QUESTION_EXP_GET:
 				{
-					//	Note : ÀÚ±â À§Ä¡ ÀÌÆåÆ® ¹ß»ı½ÃÅ´.
+					//	Note : ìê¸° ìœ„ì¹˜ ì´í™íŠ¸ ë°œìƒì‹œí‚´.
 					STARGETID vTARID(CROW_PC,m_dwGaeaID,m_vPos);
 					DxEffGroupPlayer::GetInstance().NewEffGroup ( "QI_expget.egp", m_matTrans, &vTARID );
 				}
@@ -3317,7 +3317,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case QUESTION_BOMB:
 				{
-					//	Note : ÀÚ±â À§Ä¡ ÀÌÆåÆ® ¹ß»ı½ÃÅ´.
+					//	Note : ìê¸° ìœ„ì¹˜ ì´í™íŠ¸ ë°œìƒì‹œí‚´.
 					STARGETID vTARID(CROW_PC,m_dwGaeaID,m_vPos);
 					DxEffGroupPlayer::GetInstance().NewEffGroup ( "QI_bomb.egp", m_matTrans, &vTARID );
 				}
@@ -3328,7 +3328,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case QUESTION_HEAL:
 				{
-					//	Note : ÀÚ±â À§Ä¡ ÀÌÆåÆ® ¹ß»ı½ÃÅ´.
+					//	Note : ìê¸° ìœ„ì¹˜ ì´í™íŠ¸ ë°œìƒì‹œí‚´.
 					STARGETID vTARID(CROW_PC,m_dwGaeaID,m_vPos);
 					DxEffGroupPlayer::GetInstance().NewEffGroup ( "QI_heal.egp", m_matTrans, &vTARID );
 				}
@@ -3546,17 +3546,17 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			GLMSG::SNET_REBUILD_RESULT* pNetMsg = (GLMSG::SNET_REBUILD_RESULT*)nmg;
 			switch( pNetMsg->emResult )
 			{
-			case EMREBUILD_RESULT_MONEY:	// È®ÀÎ ¹öÆ° ´­·¶°í, ±İ¾×ÀÌ ¸ÂÁö ¾Ê¾Æ¼­ ¿À·ù Àü¼Û
+			case EMREBUILD_RESULT_MONEY:	// í™•ì¸ ë²„íŠ¼ ëˆŒë €ê³ , ê¸ˆì•¡ì´ ë§ì§€ ì•Šì•„ì„œ ì˜¤ë¥˜ ì „ì†¡
 				CInnerInterface::GetInstance().PrintMsgTextDlg( NS_UITEXTCOLOR::NEGATIVE, ID2GAMEINTEXT( "EMREBUILD_RESULT_MONEY" ) );
 				break;
 
-			case EMREBUILD_RESULT_DESTROY:	// È®ÀÎ ¹öÆ° ´­·¶°í, °³Á¶ ½ÇÆĞ, ¾ÆÀÌÅÛ ¼Ò¸ê
+			case EMREBUILD_RESULT_DESTROY:	// í™•ì¸ ë²„íŠ¼ ëˆŒë €ê³ , ê°œì¡° ì‹¤íŒ¨, ì•„ì´í…œ ì†Œë©¸
 				InitRebuildData();
 				CInnerInterface::GetInstance().HideGroup( ITEM_REBUILD_WINDOW );
 				CInnerInterface::GetInstance().PrintMsgTextDlg( NS_UITEXTCOLOR::NEGATIVE, ID2GAMEINTEXT( "EMREBUILD_RESULT_DESTROY" ) );
 				break;
 
-			case EMREBUILD_RESULT_SUCCESS:	// È®ÀÎ ¹öÆ° ´­·¶°í, °³Á¶ ¼º°ø
+			case EMREBUILD_RESULT_SUCCESS:	// í™•ì¸ ë²„íŠ¼ ëˆŒë €ê³ , ê°œì¡° ì„±ê³µ
 				InitRebuildData();
 				CInnerInterface::GetInstance().HideGroup( ITEM_REBUILD_WINDOW );
 				CInnerInterface::GetInstance().PrintMsgTextDlg( NS_UITEXTCOLOR::NEGATIVE, ID2GAMEINTEXT( "EMREBUILD_RESULT_SUCCESS" ) );
@@ -3640,7 +3640,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_UPDATE_LASTCALL *pNetMsg = (GLMSG::SNETPC_UPDATE_LASTCALL *)nmg;
 
-			// Note : Á÷Àü±ÍÈ¯Ä«µå¿¡¼­ »ç¿ëµÉ Á¤º¸¸¦ ¹Ş½À´Ï´Ù.
+			// Note : ì§ì „ê·€í™˜ì¹´ë“œì—ì„œ ì‚¬ìš©ë  ì •ë³´ë¥¼ ë°›ìŠµë‹ˆë‹¤.
 			m_sLastCallMapID = pNetMsg->sLastCallMapID;
 			m_vLastCallPos = pNetMsg->vLastCallPos;
 		}
@@ -3650,7 +3650,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNETPC_UPDATE_STARTCALL *pNetMsg = (GLMSG::SNETPC_UPDATE_STARTCALL *)nmg;
 			
-			// ½ÃÀÛÀ§Ä¡ º¯°æ
+			// ì‹œì‘ìœ„ì¹˜ ë³€ê²½
 			m_sStartMapID = pNetMsg->sStartMapID;
 			m_dwStartGate = pNetMsg->dwStartGateID;
 			m_vSavePos	  = pNetMsg->vStartPos;
@@ -3695,7 +3695,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 				{
 					StringCchCopy ( m_szPhoneNumber, SMS_RECEIVER, pNetMsg->szPhoneNumber );
 
-					// Ä³¸¯ÅÍ Á¤º¸Ã¢¿¡ Æù ¹øÈ£ º¯°æ
+					// ìºë¦­í„° ì •ë³´ì°½ì— í° ë²ˆí˜¸ ë³€ê²½
 #if defined( BUILD_EP7 ) || defined( BUILD_EP6 ) || defined( BUILD_EP4 )
 					CInnerInterface::GetInstance().GetCharacterWindow()->SetPhoneNumber( CString( pNetMsg->szPhoneNumber ) );
 #endif // 
@@ -3956,7 +3956,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNET_GM_LIMIT_EVENT_BEGIN_FB *pNetMsg = (GLMSG::SNET_GM_LIMIT_EVENT_BEGIN_FB *) nmg;
 			/*CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, 
-														  "%d ·¹º§ ºÎÅÍ %d ·¹º§ ±îÁö %dºĞ ÇÃ·¹ÀÌ %d ºÎ½ºÅÍ %.2f °æÇèÄ¡ %.2f µå¶øÀ²",
+														  "%d ë ˆë²¨ ë¶€í„° %d ë ˆë²¨ ê¹Œì§€ %dë¶„ í”Œë ˆì´ %d ë¶€ìŠ¤í„° %.2f ê²½í—˜ì¹˜ %.2f ë“œëìœ¨",
 														  pNetMsg->start_Lv, pNetMsg->end_Lv, pNetMsg->play_Time, pNetMsg->buster_Time,
 														  pNetMsg->expGain_Rate, pNetMsg->itemGain_Rate );*/
 
@@ -3989,7 +3989,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 	case NET_MSG_GM_LIMIT_EVENT_END_FB:
 		{
-			//CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, "ÀÌº¥Æ® Á¾·á!!" );
+			//CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, "ì´ë²¤íŠ¸ ì¢…ë£Œ!!" );
 
 			m_bEventApply  = FALSE;
 			m_bEventStart  = FALSE;
@@ -4187,16 +4187,16 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case EMVEHICLE_REQ_SLOT_EX_HOLD_FB_OK:
 				{
-					// ÀåÂøµÈ ¾ÆÀÌÅÛ BackUp
+					// ì¥ì°©ëœ ì•„ì´í…œ BackUp
 					SITEMCUSTOM sSlotItemCustom = m_sVehicle.GetSlotitembySuittype ( pNetMsg->emSuit );
 
-					// ¼Õ¿¡µç ¾ÆÀÌÅÛÀ» ÆÖ¿¡°Ô ÀåÂø½ÃÅ°°í
+					// ì†ì—ë“  ì•„ì´í…œì„ íŒ»ì—ê²Œ ì¥ì°©ì‹œí‚¤ê³ 
 					m_sVehicle.SetSlotItem ( pNetMsg->emSuit, GET_HOLD_ITEM () );
 					m_fVehicleSpeedRate = m_sVehicle.GetSpeedRate();
 					m_fVehicleSpeedVol = m_sVehicle.GetSpeedVol();
 
 
-					// Å»°ÍÀÇ Á¤º¸¸¦ °»½ÅÇØÁØ´Ù.
+					// íƒˆê²ƒì˜ ì •ë³´ë¥¼ ê°±ì‹ í•´ì¤€ë‹¤.
 					VEHICLEITEMINFO_MAP_ITER iter = m_mapVEHICLEItemInfo.find ( m_sVehicle.m_dwGUID );
 					if ( iter!= m_mapVEHICLEItemInfo.end() )
 					{
@@ -4204,7 +4204,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 						sVehicle.m_PutOnItems[(WORD)pNetMsg->emSuit-(WORD)SUIT_VEHICLE_SKIN] = GET_HOLD_ITEM ();
 					}
 
-					// ÀåÂøµÆ´ø ¾ÆÀÌÅÛÀ» ¼Õ¿¡ µç´Ù
+					// ì¥ì°©ëë˜ ì•„ì´í…œì„ ì†ì— ë“ ë‹¤
 					HOLD_ITEM ( sSlotItemCustom );
 					UpdateSuit ( FALSE );
 					INIT_DATA( FALSE, FALSE );
@@ -4236,12 +4236,12 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case EMVEHICLE_REQ_SLOT_EX_HOLD_FB_OK:
 				{
-					// ¼Õ¿¡µç ¾ÆÀÌÅÛÀ» ÆÖ¿¡°Ô ÀåÂø½ÃÅ°°í
+					// ì†ì—ë“  ì•„ì´í…œì„ íŒ»ì—ê²Œ ì¥ì°©ì‹œí‚¤ê³ 
 					m_sVehicle.SetSlotItem ( pNetMsg->emSuit, GET_HOLD_ITEM () );
 					m_fVehicleSpeedRate = m_sVehicle.GetSpeedRate();
 					m_fVehicleSpeedVol = m_sVehicle.GetSpeedVol();					
 
-					// Å»°ÍÀÇ Á¤º¸¸¦ °»½ÅÇØÁØ´Ù.
+					// íƒˆê²ƒì˜ ì •ë³´ë¥¼ ê°±ì‹ í•´ì¤€ë‹¤.
 					VEHICLEITEMINFO_MAP_ITER iter = m_mapVEHICLEItemInfo.find ( m_sVehicle.m_dwGUID );
 					if ( iter!= m_mapVEHICLEItemInfo.end() )
 					{
@@ -4249,7 +4249,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 						sVehicle.m_PutOnItems[(WORD)pNetMsg->emSuit-(WORD)SUIT_VEHICLE_SKIN] = GET_HOLD_ITEM ();
 					}
 
-					// ¼Õ¿¡µç ¾ÆÀÌÅÛÀ» Á¦°ÅÇÏ°í
+					// ì†ì—ë“  ì•„ì´í…œì„ ì œê±°í•˜ê³ 
 					RELEASE_HOLD_ITEM ();
 					UpdateSuit ( FALSE );
 					INIT_DATA( FALSE, FALSE );
@@ -4281,15 +4281,15 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			case EMVEHICLE_REQ_SLOT_EX_HOLD_FB_OK:
 				{
-					// ÀåÂøµÈ ¾ÆÀÌÅÛ BackUp
+					// ì¥ì°©ëœ ì•„ì´í…œ BackUp
 					SITEMCUSTOM sSlotItemCustom = m_sVehicle.GetSlotitembySuittype ( pNetMsg->emSuit );
 
-					// ÀåÂøµÈ ¾ÆÀÌÅÛ Á¦°Å
+					// ì¥ì°©ëœ ì•„ì´í…œ ì œê±°
 					m_sVehicle.ReSetSlotItem ( pNetMsg->emSuit );
 					m_fVehicleSpeedRate = m_sVehicle.GetSpeedRate();
 					m_fVehicleSpeedVol = m_sVehicle.GetSpeedVol();
 
-					// Å»°ÍÀÇ Á¤º¸¸¦ °»½ÅÇØÁØ´Ù.
+					// íƒˆê²ƒì˜ ì •ë³´ë¥¼ ê°±ì‹ í•´ì¤€ë‹¤.
 					VEHICLEITEMINFO_MAP_ITER iter = m_mapVEHICLEItemInfo.find ( m_sVehicle.m_dwGUID );
 					if ( iter!= m_mapVEHICLEItemInfo.end() )
 					{
@@ -4298,7 +4298,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 						if ( i < VEHICLE_ACCETYPE_SIZE ) sVehicle.m_PutOnItems[i] = SITEMCUSTOM ( NATIVEID_NULL() );
 					}
 
-					// ÀåÂøµÆ´ø ¾ÆÀÌÅÛÀ» ¼Õ¿¡ µç´Ù
+					// ì¥ì°©ëë˜ ì•„ì´í…œì„ ì†ì— ë“ ë‹¤
 					HOLD_ITEM ( sSlotItemCustom );
 					UpdateSuit ( FALSE );
 					INIT_DATA( FALSE, FALSE );
@@ -4329,28 +4329,28 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			SITEM* pSlotItem = GLItemMan::GetInstance().GetItem ( sSlotItemCustom.sNativeID );
 			if ( !pSlotItem ) 
 			{
-				// ÀÏ¹İ ¿À·ù
+				// ì¼ë°˜ ì˜¤ë¥˜
 				return;
 			}
 
 			BOOL bOk = m_cInventory.FindInsrtable ( pSlotItem->sBasicOp.wInvenSizeX, pSlotItem->sBasicOp.wInvenSizeY, wPosX, wPosY );
 			if ( !bOk )
 			{
-				//	ÀÎ¹êÀÌ °¡µæÂşÀ½.
+				//	ì¸ë°´ì´ ê°€ë“ì°»ìŒ.
 				return;
 			}
 
-			// ÀÎº¥¿¡ ³Ö±â
+			// ì¸ë²¤ì— ë„£ê¸°
 			m_cInventory.InsertItem ( sSlotItemCustom, wPosX, wPosY );
 
-			// ½½·Ô¾ÆÀÌÅÛ Á¦°Å
+			// ìŠ¬ë¡¯ì•„ì´í…œ ì œê±°
 			m_sVehicle.ReSetSlotItem ( pNetMsg->emSuit );
 
 			m_fVehicleSpeedRate = m_sVehicle.GetSpeedRate();
 			m_fVehicleSpeedVol = m_sVehicle.GetSpeedVol();
 
 
-			// Å»°ÍÀÇ Á¤º¸¸¦ °»½ÅÇØÁØ´Ù.
+			// íƒˆê²ƒì˜ ì •ë³´ë¥¼ ê°±ì‹ í•´ì¤€ë‹¤.
 			VEHICLEITEMINFO_MAP_ITER iter = m_mapVEHICLEItemInfo.find ( m_sVehicle.m_dwGUID );
 			if ( iter!= m_mapVEHICLEItemInfo.end() )
 			{
@@ -4381,7 +4381,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			if ( iter!=m_mapVEHICLEItemInfo.end() )
 			{
 				SVEHICLEITEMINFO& sVehicle = (*iter).second;
-				// ÆÖÄ«µåÀÇ Á¤º¸ °»½Å
+				// íŒ»ì¹´ë“œì˜ ì •ë³´ ê°±ì‹ 
 				sVehicle.m_PutOnItems[pNetMsg->accetype] = SITEMCUSTOM ();	
 			}
 
@@ -4398,7 +4398,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 			if ( iter!=m_mapVEHICLEItemInfo.end() )
 			{
 				SVEHICLEITEMINFO& sVehicle = (*iter).second;
-				// ÆÖÄ«µåÀÇ Á¤º¸ °»½Å
+				// íŒ»ì¹´ë“œì˜ ì •ë³´ ê°±ì‹ 
 				sVehicle.m_nFull = pNetMsg->nFull;
 			}
 
@@ -4416,7 +4416,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					SITEM* pVehicleItem	= GLItemMan::GetInstance().GetItem ( pNetMsg->sItemID );
 					if ( pItem && pVehicleItem )
 					{
-						// ÆÖÆ÷¸¸°¨ °»½Å
+						// íŒ»í¬ë§Œê° ê°±ì‹ 
 						if ( m_sVehicle.m_dwGUID == pNetMsg->dwVehicleID ) m_sVehicle.IncreaseFull ( pItem->sDrugOp.wCureVolume, pItem->sDrugOp.bRatio );
 
 						if ( DxGlobalStage::GetInstance().IsEmulator() )
@@ -4431,7 +4431,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 						if ( iter!=m_mapVEHICLEItemInfo.end() )
 						{
 							SVEHICLEITEMINFO& sVehicle = (*iter).second;
-							// ÆÖÄ«µåÀÇ Á¤º¸ °»½Å
+							// íŒ»ì¹´ë“œì˜ ì •ë³´ ê°±ì‹ 
 							sVehicle.m_nFull = pNetMsg->nFull;
 
 							CInnerInterface::GetInstance().PrintMsgText ( 
@@ -4587,7 +4587,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			GLMSG::SNET_VEHICLE_REQ_ITEM_INFO_FB* pNetMsg = ( GLMSG::SNET_VEHICLE_REQ_ITEM_INFO_FB* ) nmg;
 
-			// DB¿¡ ¾øÀ¸¸é ±×³É ÃÊ±â°ªÀ¸·Î ³Ñ¾î¿À´Â °æ¿ì°¡ ÀÖÀ¸¹Ç·Î Ã¼Å©ÇØÁØ´Ù.
+			// DBì— ì—†ìœ¼ë©´ ê·¸ëƒ¥ ì´ˆê¸°ê°’ìœ¼ë¡œ ë„˜ì–´ì˜¤ëŠ” ê²½ìš°ê°€ ìˆìœ¼ë¯€ë¡œ ì²´í¬í•´ì¤€ë‹¤.
 			if ( pNetMsg->emTYPE == VEHICLE_TYPE_NONE ) break;
 
 			SVEHICLEITEMINFO sVehicleItemInfo;
@@ -4863,7 +4863,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::PALEGREEN, 
 							ID2GAMEINTEXT("EMREQ_GATHER_RESULT_SUCCESS") );
 
-					m_dwANISUBGESTURE = 0;	//	¼º°ø
+					m_dwANISUBGESTURE = 0;	//	ì„±ê³µ
 				}
 				break;
 			case EMREQ_GATHER_RESULT_SUCCESS_EX:
@@ -4871,7 +4871,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					CInnerInterface::GetInstance().PrintMsgText 
 						( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_GATHER_RESULT_SUCCESS_EX") );	
 					
-					m_dwANISUBGESTURE = 0;	//	¼º°ø
+					m_dwANISUBGESTURE = 0;	//	ì„±ê³µ
 				}
 				break;
 			case EMREQ_GATHER_RESULT_FAIL:
@@ -4879,7 +4879,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					CInnerInterface::GetInstance().PrintMsgText 
 						( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_GATHER_RESULT_FAIL") );	
 
-					m_dwANISUBGESTURE = 1;	//	½ÇÆĞ
+					m_dwANISUBGESTURE = 1;	//	ì‹¤íŒ¨
 				}
 				break;
 			case EMREQ_GATHER_RESULT_ITEMFAIL:
@@ -4887,7 +4887,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 					CInnerInterface::GetInstance().PrintMsgText 
 						( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_GATHER_RESULT_ITEMFAIL") );					
 					
-					m_dwANISUBGESTURE = 1;	//	½ÇÆĞ
+					m_dwANISUBGESTURE = 1;	//	ì‹¤íŒ¨
 				}
 				break;
 			}			
@@ -7555,7 +7555,9 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
         if(fb->version!=GLSERVERBOT_WIRE_VERSION||!memchr(fb->message,0,sizeof(fb->message)))return;
         const CString display=FakeAIThaiFeedback::Translate(fb->message);
         CInnerInterface::GetInstance().LiveAIReply(display.GetString(),fb->result==0);
-        CInnerInterface::GetInstance().PrintMsgText(NS_UITEXTCOLOR::PALEGREEN,"%s",display.GetString());return;
+        if (strncmp(fb->message, "GROUPS:", 7) != 0)
+            CInnerInterface::GetInstance().PrintMsgText(NS_UITEXTCOLOR::PALEGREEN,"%s",display.GetString());
+        return;
     }
     case NET_MSG_GCTRL_OFFLINE_MODE_FB:
     {
@@ -8087,7 +8089,7 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		
 
 	default:
-		CDebugSet::ToListView ( "GLCharacter::MsgProcess() ºĞ·ùµÇÁö ¾ÊÀº ¸Ş½ÃÁö ¼ö½Å. TYPE[%d]", nmg->nType );
+		CDebugSet::ToListView ( "GLCharacter::MsgProcess() ë¶„ë¥˜ë˜ì§€ ì•Šì€ ë©”ì‹œì§€ ìˆ˜ì‹ . TYPE[%d]", nmg->nType );
 		break;
 	};
 
@@ -8111,7 +8113,7 @@ void GLCharacter::MsgDefenseSkillActive( GLMSG::SNETPC_DEFENSE_SKILL_ACTIVE* nmg
 		return;
 	}
 	
-	// ½ºÅ³ Äµ½½ ¸Ş¼¼Áö
+	// ìŠ¤í‚¬ ìº”ìŠ¬ ë©”ì„¸ì§€
 	if ( IsACTION(GLAT_SKILL) )
 	{
 		TurnAction(GLAT_IDLE);
@@ -8128,7 +8130,7 @@ void GLCharacter::MsgDefenseSkillActive( GLMSG::SNETPC_DEFENSE_SKILL_ACTIVE* nmg
 	m_sActiveSkill = nmg->sNativeID;
 	SkillReaction ( sTID, DXKEY_UP, false, bMove, vMoveTo );
 
-	//	Note : Reaction ¿¡¼­ ÀÌµ¿À» ¿äÃ»ÇÑ °æ¿ì.
+	//	Note : Reaction ì—ì„œ ì´ë™ì„ ìš”ì²­í•œ ê²½ìš°.
 	//
 	if ( bMove )
 	{

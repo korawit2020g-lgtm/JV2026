@@ -107,6 +107,7 @@ namespace GMConsole
             { System, "/gn_reload <password>", "TH_GMC_CMD_074" },
             { System, "/gis_reload <password>", "TH_GMC_CMD_075" },
 
+            { FakeAI, "/ai", "RAW_AI_WINDOW" },
             { FakeAI, "bot quick <amount>", "RAW_BOT_QUICK" },
             { FakeAI, "bot help", "TH_GMC_CMD_076" },
             { FakeAI, "bot status", "TH_GMC_CMD_077" },

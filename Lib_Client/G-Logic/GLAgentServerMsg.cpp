@@ -2087,7 +2087,14 @@ BOOL GLAgentServer::MsgPartyLure ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWORD
 	DWORD dwPartyID = pCharMaster->m_dwPartyID;
 
 	PGLCHARAG pCharTar = GetChar ( pNetMsg->dwGaeaID );
-	if ( !pCharTar )							return FALSE;
+	if ( !pCharTar )
+	{
+		GLMSG::SNET_PARTY_LURE_FB NetMsgFB;
+		NetMsgFB.dwGaeaID = pNetMsg->dwGaeaID;
+		NetMsgFB.emAnswer = EMPARTY_LURE_REFUSE;
+		SENDTOCLIENT ( pCharMaster->m_dwClientID, &NetMsgFB );
+		return FALSE;
+	}
 
 	if ( !pNetMsg->sOption.VALID_OPT() )
 	{

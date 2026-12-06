@@ -271,6 +271,7 @@ CPartyFinderWindow* g_pGuildFinderWindow = NULL;
 #include "./AutoPilotWindow.h"
 #include "./GameItemShopWindow.h"
 #include "./LiveAIConsole.h"
+#include "./AIControlWindow.h"
 #include "./DungeonWindow.h"
 #include "../../Lib_Client/G-Logic/GLDungeonClient.h"
 #include "../../Lib_Client/G-Logic/UserTypeDefine.h"
@@ -732,11 +733,11 @@ HRESULT CInnerInterface::FrameMove ( LPDIRECT3DDEVICEQ pd3dDevice, float fTime, 
 	if (!m_bDeviceObjectsReady) return E_FAIL;
 	GASSERT( pd3dDevice );
 
-	// Å»°Í µô·¹ÀÌ ÃøÁ¤
+	// íƒˆê²ƒ ë”œë ˆì´ ì¸¡ì •
 	m_fVehicleDelay += fElapsedTime;
 
-	//	¹«Á¶°Ç ¾È º¸ÀÌ°Ô ¸¸µê.
-	//	»ç¿ë½Ã¿¡ Update()¿¡¼­ ÄÑ°í µ¿ÀÛ.
+	//	ë¬´ì¡°ê±´ ì•ˆ ë³´ì´ê²Œ ë§Œë“¦.
+	//	ì‚¬ìš©ì‹œì— Update()ì—ì„œ ì¼œê³  ë™ì‘.
 	HideGroup ( INFO_DISPLAY_MAIN );
 	HideGroup ( INFO_DISPLAY_SUB );
 	HideGroup ( INFO_DISPLAY_ITEM_LINK ); /*item link, Juver, 2017/07/31 */
@@ -748,15 +749,15 @@ HRESULT CInnerInterface::FrameMove ( LPDIRECT3DDEVICEQ pd3dDevice, float fTime, 
 
 	/*woe Arc Development 08-06-2024*/
 	HideGroup(PVP_WOE_TOWER_PROGRESS);
-	ResetTargetInfo ();		//	Å¸°Ù Á¤º¸Ã¢ ¸®¼Â
-	ResetCharMoveBlock ();	//	Ä³¸¯ÅÍ ¿òÁ÷ÀÓ Àá±İ Ç®±â	
-	ResetSnapItem ();		//	¾ÆÀÌÅÛ ½º³À ¸®¼Â
-	ResetFirstItemSlot ();	//	¾ÆÀÌÅÛ½½·Ô ºÙ±â ¸®¼Â
+	ResetTargetInfo ();		//	íƒ€ê²Ÿ ì •ë³´ì°½ ë¦¬ì…‹
+	ResetCharMoveBlock ();	//	ìºë¦­í„° ì›€ì§ì„ ì ê¸ˆ í’€ê¸°	
+	ResetSnapItem ();		//	ì•„ì´í…œ ìŠ¤ëƒ… ë¦¬ì…‹
+	ResetFirstItemSlot ();	//	ì•„ì´í…œìŠ¬ë¡¯ ë¶™ê¸° ë¦¬ì…‹
 
 	m_bInfoDisplayActive = false;
 	m_bInfoDisplayModeItemLink = false; /*item link, Juver, 2017/07/31 */
 
-	// ¾ÆÀÌÅÛ ¹ğÅ©Ã¢ µô·¹ÀÌ ÃøÁ¤
+	// ì•„ì´í…œ ë±…í¬ì°½ ë”œë ˆì´ ì¸¡ì •
 	if( !IsVisibleGroup( ITEMBANK_WINDOW ) && m_fItemBankDelay < 5.0f )
 	{
 		m_fItemBankDelay += fElapsedTime;
@@ -777,15 +778,15 @@ HRESULT CInnerInterface::FrameMove ( LPDIRECT3DDEVICEQ pd3dDevice, float fTime, 
 		IsVisibleGroup ( REBIRTH_DIALOGUE_CLUB_DEATH_MATCH ) ||	/* pvp club death match, Juver, 2020/11/26 */
 		IsVisibleGroup ( REBIRTH_DIALOGUE_PBG ) ||
 		IsVisibleGroup ( REBIRTH_DIALOGUE_WOE ) ||	/*woe Arc Development 08-06-2024*/
-		//IsVisibleGroup ( HELP_WINDOW ) ||	// À¥ ºê¶ó¿ìÀú¿ë, ¾ÆÁ÷ »ç¿ë ¾ÈÇÔ ( ÁØÇõ )
+		//IsVisibleGroup ( HELP_WINDOW ) ||	// ì›¹ ë¸Œë¼ìš°ì €ìš©, ì•„ì§ ì‚¬ìš© ì•ˆí•¨ ( ì¤€í˜ )
 		IsVisibleGroup ( ITEMSHOP_WINDOW ) ||
 		DXInputString::GetInstance().IsOn () )
 	{
 		bKEYBOARD_BLOCK = true;
 	}
 
-	// WebBrowser°¡ ¹İÅõ¸íÀÌ Áö¿øµÇÁö ¾ÊÀ¸¹Ç·Î
-	// ÇÊ¿äÇÑ »óÈ²¿¡¼­´Â HELP_WINDOW¸¦ ´İ´Â´Ù ( ÁØÇõ )
+	// WebBrowserê°€ ë°˜íˆ¬ëª…ì´ ì§€ì›ë˜ì§€ ì•Šìœ¼ë¯€ë¡œ
+	// í•„ìš”í•œ ìƒí™©ì—ì„œëŠ” HELP_WINDOWë¥¼ ë‹«ëŠ”ë‹¤ ( ì¤€í˜ )
 	if( CCommonWeb::Get()->GetCreate() )
 	{
 		if( IsVisibleGroup ( MODAL_WINDOW ) ||
@@ -1056,17 +1057,17 @@ void CInnerInterface::UpdateShortcutBefore ()
 				return ;
 			}
 
-			//	ÆÄÆ¼
-			GLPARTY_CLIENT *pMaster = GLPartyClient::GetInstance().GetMaster();	//	¸¶½ºÅÍ
+			//	íŒŒí‹°
+			GLPARTY_CLIENT *pMaster = GLPartyClient::GetInstance().GetMaster();	//	ë§ˆìŠ¤í„°
 			if ( pMaster )
 			{
 				GLCharacter *pMyCharacter = GLGaeaClient::GetInstance().GetCharacter();			
 
-				if ( pMyCharacter->GetConfting().IsCONFRONTING() )	//	ÆÄÆ¼ ´ë·Ã ÁßÀÎ°¡?
+				if ( pMyCharacter->GetConfting().IsCONFRONTING() )	//	íŒŒí‹° ëŒ€ë ¨ ì¤‘ì¸ê°€?
 				{
 					m_pNameDisplayMan->SetNameType ( NAME_DISPLAY_PARTY_CONFT );			
 				}
-				else	//	ÆÄÆ¼ ±¸¼º µÈ °æ¿ì
+				else	//	íŒŒí‹° êµ¬ì„± ëœ ê²½ìš°
 				{
 					m_pNameDisplayMan->SetNameType ( NAME_DISPLAY_PARTY );		
 				}
@@ -1074,7 +1075,7 @@ void CInnerInterface::UpdateShortcutBefore ()
 			}
 			else
 			{
-				//	¹«Á¶°Ç »Ñ¸²
+				//	ë¬´ì¡°ê±´ ë¿Œë¦¼
 				m_pNameDisplayMan->SetNameType ( NAME_DISPLAY_DEFAULT );
 				ShowGroupBottom ( NAME_DISPLAY_MAN );
 			}
@@ -1089,9 +1090,9 @@ void CInnerInterface::UpdateShortcutAfter ()
 		bool bALLHIDE = true;
 
 		//	NOTE
-		//		µ¿½Ã¿¡ µÎ °÷¿¡¼­ FocusList¿¡
-		//		Á¢±ÙÇÒ °¡´É¼ºÀÌ ¾ø´Ù´Â °¡Á¤ÀÌ ÀÖ¾î¾ß ÇÑ´Ù.
-		//		À§ÇèÇÏ±º ¤Ñ.¤Ñ
+		//		ë™ì‹œì— ë‘ ê³³ì—ì„œ FocusListì—
+		//		ì ‘ê·¼í•  ê°€ëŠ¥ì„±ì´ ì—†ë‹¤ëŠ” ê°€ì •ì´ ìˆì–´ì•¼ í•œë‹¤.
+		//		ìœ„í—˜í•˜êµ° ã…¡.ã…¡
 		CUIFocusContainer::UICONTROL_FOCUSLIST list = GetFocusList()->GetFocusList ();
 		CUIFocusContainer::UICONTROL_FOCUSLIST_RITER riter = list.rbegin ();
 		CUIFocusContainer::UICONTROL_FOCUSLIST_RITER riter_end = list.rend ();
@@ -1151,7 +1152,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 				else if ( cID == MINIPARTY_WINDOW )
 				{
 					ShowGroupBottom ( MINIPARTY_OPEN );
-// #ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+// #ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 //					UpdatePotionTrayPosition();
 // #endif
 				}
@@ -1171,11 +1172,11 @@ void CInnerInterface::UpdateShortcutAfter ()
 				{
 					CloseItemRebuildWindow();
 				}
-				else if( cID == ITEM_GARBAGE_WINDOW || cID == GARBAGEINVENTORY_WINDOW )	// ÈŞÁöÅë
+				else if( cID == ITEM_GARBAGE_WINDOW || cID == GARBAGEINVENTORY_WINDOW )	// íœ´ì§€í†µ
 				{
 					CloseItemGarbageWindow();
 				}
-				else if( cID == ITEM_MIX_WINDOW || cID == ITEM_MIX_INVEN_WINDOW )	// ¾ÆÀÌÅÛ Á¶ÇÕ
+				else if( cID == ITEM_MIX_WINDOW || cID == ITEM_MIX_INVEN_WINDOW )	// ì•„ì´í…œ ì¡°í•©
 				{
 					CloseItemMixWindow();
 				}
@@ -1287,7 +1288,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 		}
 	}
 
-	// Tab Key ¿¹¾àÁßÀÌ¶ó¸é
+	// Tab Key ì˜ˆì•½ì¤‘ì´ë¼ë©´
 	if ( m_bTabReserve ) 
 	{
 		if ( !GLGaeaClient::GetInstance().GetCharacter()->IsACTION(GLAT_SKILL) )
@@ -1304,7 +1305,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 
 			if( emClass&GLCC_EXTREME_M || emClass&GLCC_EXTREME_W )
 			{
-				// ½ºÅ³ »ç¿ëÁßÀ¸·Î ½ÇÆĞÇÏ¸é Tab Key ¿¹¾à
+				// ìŠ¤í‚¬ ì‚¬ìš©ì¤‘ìœ¼ë¡œ ì‹¤íŒ¨í•˜ë©´ Tab Key ì˜ˆì•½
 				if ( E_FAIL == GLGaeaClient::GetInstance().GetCharacter()->ReqSlotChange() )
 					m_bTabReserve = true;
 			}
@@ -1330,7 +1331,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 			return;
 		}
 
-		pCharacter->ReqSetVehicle( !pCharacter->m_bVehicle ); // È°¼º ºñÈ°¼º
+		pCharacter->ReqSetVehicle( !pCharacter->m_bVehicle ); // í™œì„± ë¹„í™œì„±
 		m_fVehicleDelay = 0.0f;
 	}
 
@@ -1353,7 +1354,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 	GLCharacter* const pCharacter = GLGaeaClient::GetInstance().GetCharacter ();
 	if ( pCharacter )
 	{
-		//	Äü ½ºÅ³
+		//	í€µ ìŠ¤í‚¬
 		for( int i = 0; i < QUICK_SKILL_SLOT_MAX; ++i)
 		{
             if ( UIKeyCheck::GetInstance()->Check (RPROFILE::SkillSlot[i], DXKEY_DOWN ) )
@@ -1467,7 +1468,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 		//}
 	}
 
-#if defined ( CH_PARAM ) || defined ( TH_PARAM ) || defined( PH_PARAM ) || defined ( JP_PARAM ) || defined( _RELEASED ) // ÇÊ¸®ÇÉ ¾ÆÀÌÅÛ¼¥
+#if defined ( CH_PARAM ) || defined ( TH_PARAM ) || defined( PH_PARAM ) || defined ( JP_PARAM ) || defined( _RELEASED ) // í•„ë¦¬í•€ ì•„ì´í…œìƒµ
 	if ( UIKeyCheck::GetInstance()->Check ( RANPARAM::MenuShotcut[SHOTCUT_ITEMSHOP], DXKEY_DOWN) )
 	{
 		if ( !IsVisibleGroup ( ITEMSHOP_WINDOW ) )
@@ -1537,7 +1538,7 @@ void CInnerInterface::UpdateShortcutAfter ()
 		}
 	}
 
-//#ifndef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+//#ifndef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 	if( UIKeyCheck::GetInstance()->Check ( DIK_GRAVE, DXKEY_DOWN ) ||
 		UIKeyCheck::GetInstance()->Check ( DIK_Y, DXKEY_DOWN ) )
 	{
@@ -1825,7 +1826,7 @@ void CInnerInterface::UpdateStatus ()
 	}
 	
 	
-	//	Ä³¸¯ÅÍ »ıÁ¸ »óÅÂ È®ÀÎ
+	//	ìºë¦­í„° ìƒì¡´ ìƒíƒœ í™•ì¸
 	if ( pCharacter->IsDie () )
 	{
 		bool bPVPTyranny = false;			/*pvp tyranny, Juver, 2017/08/25 */
@@ -1964,7 +1965,7 @@ void CInnerInterface::UpdateStatus ()
 			bool bAutoRebirth = false;
 			bool bCantUseRebirth = FALSE;
 
-			//	±ÍÈ¥ÁÖ Äğ Å¸ÀÓ Ã¼Å©
+			//	ê·€í˜¼ì£¼ ì¿¨ íƒ€ì„ ì²´í¬
 			if ( bItemRebirth ) 
 			{
 				/*ep8 puton slots, Juver, 2018/03/30 */
@@ -1983,7 +1984,7 @@ void CInnerInterface::UpdateStatus ()
 
 			if ( bItemRebirth )
 			{
-				// ¼Ò¸ğ¼º ±ÍÈ¥ÁÖÀÌ¸é ÀÚµ¿ ±ÍÈ¥ÁÖ »ç¿ë
+				// ì†Œëª¨ì„± ê·€í˜¼ì£¼ì´ë©´ ìë™ ê·€í˜¼ì£¼ ì‚¬ìš©
 				/*ep8 puton slots, Juver, 2018/03/30 */
 				SITEM* pITEM = pCharacter->GET_SLOT_ITEMDATA(SLOT_LOGIC_NECKLACE);
 				if ( pITEM && !pITEM->ISINSTANCE() ) bAutoRebirth = true;
@@ -2030,7 +2031,7 @@ void CInnerInterface::UpdateStatus ()
 
 			if ( vecString.size() == 1 )
 			{
-				//	¸¸¾à ¸Ê ÀÌ¸§ÀÌ ¾ø´Ù¸é, ÀÌµ¿ÇÒ ¼ö ¾ø´Ù.
+				//	ë§Œì•½ ë§µ ì´ë¦„ì´ ì—†ë‹¤ë©´, ì´ë™í•  ìˆ˜ ì—†ë‹¤.
 				if ( m_pMapMoveDisplay )
 				{
 					std::string strMapName = strTEMP + ID2GAMEINTEXT ( "MAPMOVE_MESSAGE" );
@@ -2089,14 +2090,14 @@ void CInnerInterface::UpdateStatus ()
 		HideGroup(CAPTCHA_WINDOW);
 	}
 
-	//	½ºÇÙ, ¿ÀÅä ÇÁ·Î¼¼½º Ã¼Å©
+	//	ìŠ¤í•µ, ì˜¤í†  í”„ë¡œì„¸ìŠ¤ ì²´í¬
 	if ( IsBlockProgramFound () )
 	{
 		if ( !IsVisibleGroup ( WAITSERVER_DISPLAY ) )
 			DoModal ( ID2GAMEINTEXT("BLOCK_PROGRAM_FOUND"), MODAL_INFOMATION, OK, MODAL_CLOSEGAME );
 	}
 
-	if ( !DxGlobalStage::GetInstance().IsEmulator() )		//³×Æ®¿öÅ© ¿¬°áÀÌ ²÷¾îÁø °æ¿ì
+	if ( !DxGlobalStage::GetInstance().IsEmulator() )		//ë„¤íŠ¸ì›Œí¬ ì—°ê²°ì´ ëŠì–´ì§„ ê²½ìš°
 	{
 		if ( !DxGlobalStage::GetInstance().IsSTATE( DxGlobalStage::EM_CHANGE ) )
 		{
@@ -2131,7 +2132,7 @@ void CInnerInterface::UpdateStatus ()
 	//	}
 
 	BOOL bPartyState = FALSE;
-	GLPARTY_CLIENT *pMaster = GLPartyClient::GetInstance().GetMaster();	//	¸¶½ºÅÍ
+	GLPARTY_CLIENT *pMaster = GLPartyClient::GetInstance().GetMaster();	//	ë§ˆìŠ¤í„°
 	if ( pMaster )
 	{
 		bPartyState = TRUE;
@@ -2151,7 +2152,7 @@ void CInnerInterface::UpdateStatus ()
 		}
 		m_bPartyStateBack = bPartyState;
 
-// #ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+// #ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 //		UpdatePotionTrayPosition();
 // #endif
 	}
@@ -2180,7 +2181,7 @@ void CInnerInterface::MoveBasicInfoWindow ()
 {
 	CUIControl * pControl(NULL);
 
-//#ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+//#ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 //	pControl = m_pBasicQuickSkillSlot;
 //#else
 	pControl = m_pUILeftTopGroup;
@@ -2201,7 +2202,7 @@ void CInnerInterface::MoveBasicInfoWindow ()
 	const D3DXVECTOR2 vDist = vBasicInfoViewDummy - vBasicInfoView;
 	const float fDist = D3DXVec2LengthSq ( &vDist );
 
-	if ( fDist > 900.0f )	//	ÄÁÆ®·ÑÀÌ ¶³¾îÁ³³ª?
+	if ( fDist > 900.0f )	//	ì»¨íŠ¸ë¡¤ì´ ë–¨ì–´ì¡Œë‚˜?
 	{	
 		if ( vBasicInfoViewDummy != vLeftTopGroup ) pControl->SetGlobalPos ( vBasicInfoViewDummy );
 	}
@@ -2216,7 +2217,7 @@ void CInnerInterface::BasicInfoViewDoubleClick()
 {
 	CUIControl * pControl(NULL);
 
-//#ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+//#ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 //	pControl = m_pBasicQuickSkillSlot;
 //#else
 	pControl = m_pUILeftTopGroup;
@@ -2243,7 +2244,7 @@ void CInnerInterface::BasicInfoViewDoubleClick()
 //************************************
 BOOL CInnerInterface::IsOpenWindowToMoveBlock()
 {
-	// ¿©±â¿¡ Ãß°¡µÇ´Â ÄÁÆ®·ÑÀº ¹İµíÀÌ InitDeviceObjects¿¡¼­ »ı¼º½Ã SetVisibleSingle( FALSE )¸¦ ÇØÁà¾ß ÇÑ´Ù.
+	// ì—¬ê¸°ì— ì¶”ê°€ë˜ëŠ” ì»¨íŠ¸ë¡¤ì€ ë°˜ë“¯ì´ InitDeviceObjectsì—ì„œ ìƒì„±ì‹œ SetVisibleSingle( FALSE )ë¥¼ í•´ì¤˜ì•¼ í•œë‹¤.
 	if( IsVisibleGroup( TRADE_WINDOW ) || 
 		IsVisibleGroup( TRADEINVENTORY_WINDOW ) || 
 		IsVisibleGroup( MARKET_WINDOW ) || 
@@ -2269,10 +2270,10 @@ BOOL CInnerInterface::IsOpenWindowToMoveBlock()
 		IsVisibleGroup( ITEM_REBUILD_WINDOW ) || 
 		IsVisibleGroup( REBUILDINVENTORY_WINDOW ) ||	// ITEMREBUILD_MARK
 		IsVisibleGroup( ITEM_GARBAGE_WINDOW ) || 
-		IsVisibleGroup( GARBAGEINVENTORY_WINDOW ) ||	// ÈŞÁöÅë
+		IsVisibleGroup( GARBAGEINVENTORY_WINDOW ) ||	// íœ´ì§€í†µ
 		IsVisibleGroup( ITEMSHOP_WINDOW ) ||
 		IsVisibleGroup( ITEM_SHOP_SEARCH_WINDOW ) ||
-		IsVisibleGroup( ITEM_SEARCH_RESULT_WINDOW ) || // ¾ÆÀÌÅÛ °Ë»ö Ã¢
+		IsVisibleGroup( ITEM_SEARCH_RESULT_WINDOW ) || // ì•„ì´í…œ ê²€ìƒ‰ ì°½
 		IsVisibleGroup( PETSKIN_MIX_IMAGE_WINDOW ) ||
 		IsVisibleGroup( ITEM_MIX_WINDOW ) ||
 		IsVisibleGroup( ITEM_MIX_INVEN_WINDOW ) ||
@@ -2308,7 +2309,7 @@ BOOL CInnerInterface::IsOpenWindowToMoveBlock()
 }
 
 /*
-#ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+#ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 void CInnerInterface::UpdatePotionTrayPosition()
 {
 	m_pUILeftTopGroup->SetGlobalPos( m_pBasicPotionTrayDummy->GetGlobalPos() );
@@ -2320,7 +2321,7 @@ void CInnerInterface::UpdatePotionTrayPosition()
 	if( bVisibleQuest && bVisibleMini ) return;
 
 	UIRECT rcDummy = m_pUILeftTopGroup->GetGlobalPos();
-	rcDummy.left += 41; // Äù½ºÆ®, ¹Ì´ÏÆÄÆ¼ ¹öÆ°ÀÇ °¡·Î Å©±â°¡ 41
+	rcDummy.left += 41; // í€˜ìŠ¤íŠ¸, ë¯¸ë‹ˆíŒŒí‹° ë²„íŠ¼ì˜ ê°€ë¡œ í¬ê¸°ê°€ 41
 	rcDummy.right = rcDummy.left + rcDummy.sizeX;
 	m_pUILeftTopGroup->SetGlobalPos( rcDummy );
 
@@ -3777,9 +3778,24 @@ void CInnerInterface::ToggleLiveAIConsole()
         chat->EndChatEdit();
     ShowGroupFocus(LIVE_SERVER_AI_CONSOLE);
 }
+void CInnerInterface::ToggleAIControl()
+{
+    if (!m_aiControl || !GMConsole::HasPermission()) return;
+    if (IsVisibleGroup(AI_CONTROL_WINDOW))
+    {
+        HideGroup(AI_CONTROL_WINDOW);
+        return;
+    }
+
+    if (CBasicChat* chat = GetChat())
+        chat->EndChatEdit();
+    ShowGroupFocus(AI_CONTROL_WINDOW);
+}
 void CInnerInterface::LiveAIReply(const char* text,bool success)
 {
-    if (m_liveAI && GMConsole::HasPermission()) m_liveAI->SetReply(text, success);
+    if (!GMConsole::HasPermission()) return;
+    if (m_liveAI && strncmp(text ? text : "", "GROUPS:", 7) != 0) m_liveAI->SetReply(text, success);
+    if (m_aiControl) m_aiControl->SetReply(text, success);
 }
 void CInnerInterface::OpenAutoPilotWindow()
 {

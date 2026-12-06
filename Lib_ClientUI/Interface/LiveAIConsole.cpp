@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "./LiveAIConsole.h"
+#include "./InnerInterface.h"
 #include "./BasicTextButton.h"
 #include "./BasicTextBox.h"
 #include "./BasicLineBox.h"
@@ -18,6 +19,12 @@ namespace
 {
 const char* CommandText(const GMConsole::Command* command, const char* part)
 {
+    if (command && command->textKey && strcmp(command->textKey, "RAW_AI_WINDOW") == 0)
+    {
+        if (strcmp(part, "NAME") == 0) return "AI Control (/ai)";
+        if (strcmp(part, "DESC") == 0) return "\xE0\xBB\xD4\xB4\xCB\xB9\xE9\xD2\xB5\xE8\xD2\xA7 AI Control \xE1\xBA\xBA One-Click";
+        return "/ai";
+    }
     if (command && command->textKey && strcmp(command->textKey, "RAW_BOT_QUICK") == 0)
     {
         if (strcmp(part, "NAME") == 0) return "Quick AI (Clone GM)";
@@ -338,6 +345,11 @@ void CLiveAIConsole::SyncCommandBox(const std::string& text, bool focusEdit)
 }
 void CLiveAIConsole::SelectCommand(const GMConsole::Command* command)
 {
+    if (command && command->textKey && strcmp(command->textKey, "RAW_AI_WINDOW") == 0)
+    {
+        CInnerInterface::GetInstance().ToggleAIControl();
+        return;
+    }
     ClearSensitive(); m_selected = command;
     if (!command) { m_mode = Browse; Refresh(); return; }
     if (!m_model.Reset(command->syntax))

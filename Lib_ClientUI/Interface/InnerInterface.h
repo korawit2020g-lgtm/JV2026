@@ -425,6 +425,7 @@ class CAutoPotionWindow;
 class CAutoPilotWindow;
 class CGameItemShopWindow;
 class CLiveAIConsole;
+class CAIControlWindow;
 class CLiveSystemsBar;
 class CDungeonWindow;
 
@@ -463,7 +464,7 @@ class	CClubWarRankingsDisplayMain;
 class	CGlobalRankingWindow;
 /////////////////////////////////////////////////////////////////////////////
 //	NOTE
-//		´ë·Ã½Ã¿¡ Å°¿öµå
+//		ëŒ€ë ¨ì‹œì— í‚¤ì›Œë“œ
 enum
 {
 	CONFT_WIN_INDEX = 0,
@@ -472,7 +473,7 @@ enum
 };
 
 //	NOTE
-//		ÇĞ±³
+//		í•™êµ
 enum
 {	
 	SUNGMOON = 0,
@@ -486,7 +487,7 @@ const float fDEFAULT_WAITTIME_LEFT = 5.0f;
 class	CInnerInterface : public CUIMan
 {
 private:
-	//	Á¤º¸ Ç¥½Ã Å¸ÀÔ
+	//	ì •ë³´ í‘œì‹œ íƒ€ì…
 	enum ET_INFOTYPE
 	{		
 		ET_ITEM_INFO,
@@ -512,7 +513,7 @@ public:
 	static const int nOUTOFRANGE;
 	static const float fMENU_LIFTUP;
 
-private: //	µî·ÏµÇ´Â ¸ğµç ÄÁÆ®·Ñ
+private: //	ë“±ë¡ë˜ëŠ” ëª¨ë“  ì»¨íŠ¸ë¡¤
 	/////////////////////////////////////////////////////////////////////////////
 	/*woe Arc Development 08-06-2024*/
 	CWoeRanking* m_pWoeRanking;
@@ -649,7 +650,7 @@ private: //	µî·ÏµÇ´Â ¸ğµç ÄÁÆ®·Ñ
 	CSkillWindowToTray*			m_pSkillWindowToTray;				
 	CStorageChargeCard*			m_pStorageChargeCard;			
 	CStorageWindow*				m_pStorageWindow;			
-	CSubMasterSet*				m_pSubMasterSet;		// ºÎ¸¶½ºÅÍ ¼³Á¤ Ã¢
+	CSubMasterSet*				m_pSubMasterSet;		// ë¶€ë§ˆìŠ¤í„° ì„¤ì • ì°½
 	CSystemMessageWindow*		m_pSystemMessageWindow;				
 	CTargetInfoDisplay*			m_pTargetInfoDisplay;				
 					
@@ -938,6 +939,7 @@ private: //	µî·ÏµÇ´Â ¸ğµç ÄÁÆ®·Ñ
 
 	CGameItemShopWindow* m_liveShop;
 	CLiveAIConsole* m_liveAI;
+	CAIControlWindow* m_aiControl;
 	CLiveSystemsBar* m_liveBar;
 	CDungeonWindow* m_dungeonWindow;
 	CAutoPilotWindow*						m_pAutoPilotWindow;
@@ -1198,14 +1200,14 @@ public:
 	void	OpenItemRebuildWindow();	// ITEMREBUILD_MARK
 	void	CloseItemRebuildWindow();
 
-	void	OpenItemGarbageWindow( BOOL bUseCard );	// ÈŞÁöÅë
+	void	OpenItemGarbageWindow( BOOL bUseCard );	// íœ´ì§€í†µ
 	void	CloseItemGarbageWindow();
 
-	void	OpenItemMixWindow( DWORD dwNpcID );		// ¾ÆÀÌÅÛ Á¶ÇÕ
+	void	OpenItemMixWindow( DWORD dwNpcID );		// ì•„ì´í…œ ì¡°í•©
 	void	CloseItemMixWindow();
 	void	SetItemMixResult( CString strMsg, bool bSuccess = false, bool bFail = false );
 
-	void	OPEN_TAXI_WINDOW( WORD wPosX, WORD wPosY );			// ÅÃ½Ã Ä«µå
+	void	OPEN_TAXI_WINDOW( WORD wPosX, WORD wPosY );			// íƒì‹œ ì¹´ë“œ
 
 	void	SetPrivateMarketMake ();
 	void	SetPrivateMarketOpen ( const bool& bOPENER, const DWORD& dwGaeaID );
@@ -1270,7 +1272,7 @@ public:
 	BOOL IsMarketWindowOpen()				{ return IsVisibleGroup( MARKET_WINDOW ); }
 
 public:
-	// ÀÎÅÍÆäÀÌ½º »ç¿ë½Ã Ä³¸¯ÅÍÀÇ ¿òÁ÷ÀÓÀ» Á¦¾î
+	// ì¸í„°í˜ì´ìŠ¤ ì‚¬ìš©ì‹œ ìºë¦­í„°ì˜ ì›€ì§ì„ì„ ì œì–´
 	BOOL IsCharMoveBlock()							{ return m_bCharMoveBlock; }
 	void SetCharMoveBlock()							{ m_bCharMoveBlock = TRUE; }
 	void ResetCharMoveBlock()						{ m_bCharMoveBlock = FALSE; }
@@ -1288,7 +1290,7 @@ public:
 	const CString& GetFriendName() const			{ return m_strMoveFriendName; }
 
 	void SetThaiCCafeClass( DWORD dwClass );
-	void SetMyCCafeClass( int nClass );				// ¸»·¹ÀÌ½Ã¾Æ PC¹æ ÀÌº¥Æ®
+	void SetMyCCafeClass( int nClass );				// ë§ë ˆì´ì‹œì•„ PCë°© ì´ë²¤íŠ¸
 
 public:
 	bool	SET_QUESTION_ITEM_ID ( int nID );
@@ -1296,12 +1298,12 @@ public:
 	bool	SET_KEEP_QUESTION_ITEM_ID ( int nID );
 	void	RESET_KEEP_QUESTION_ITEM ();
 
-	void	BONUS_TIME_EVENT_START( bool bCharging ); // ÀÌº¥Æ® ½ÃÀÛ
-	void	BONUS_TIME_EVENT_END(); // ÀÌº¥Æ® Á¾·á
-	void	BONUS_TIME_BUSTER_START(); // °æÇèÄ¡ ½ÃÀÛ
-	void	BONUS_TIME_BUSTER_END(); // °æÇèÄ¡ Á¾·á
+	void	BONUS_TIME_EVENT_START( bool bCharging ); // ì´ë²¤íŠ¸ ì‹œì‘
+	void	BONUS_TIME_EVENT_END(); // ì´ë²¤íŠ¸ ì¢…ë£Œ
+	void	BONUS_TIME_BUSTER_START(); // ê²½í—˜ì¹˜ ì‹œì‘
+	void	BONUS_TIME_BUSTER_END(); // ê²½í—˜ì¹˜ ì¢…ë£Œ
 
-	// º£Æ®³² Å½´Ğ ¹æÁö ½Ã½ºÅÛ °ÔÀÌÁö
+	// ë² íŠ¸ë‚¨ íƒë‹‰ ë°©ì§€ ì‹œìŠ¤í…œ ê²Œì´ì§€
 	void	SET_VNGAINTYPE_GAUGE( int nPos, int nLimit );
 
 	void	SET_QUEST_HELPER( DWORD dwQuestID );
@@ -1443,8 +1445,8 @@ private:
 	void	UpdateSimpleMessage ();
 public:
 	void	ReqToggleRun ();
-	bool	ItemShopAuth ();		// ÀÏº» Ä¿½ºÅÒ ºê¶ó¿ìÀú ÀÎÁõ ¸ğµâ //	ItemShopAuth
-	void	ItemShopVisible();		// ÀÏº» Ä¿½ºÅÒ ºê¶ó¿ìÀú ·Îµù ´ë±â //	ItemShopAuth
+	bool	ItemShopAuth ();		// ì¼ë³¸ ì»¤ìŠ¤í…€ ë¸Œë¼ìš°ì € ì¸ì¦ ëª¨ë“ˆ //	ItemShopAuth
+	void	ItemShopVisible();		// ì¼ë³¸ ì»¤ìŠ¤í…€ ë¸Œë¼ìš°ì € ë¡œë”© ëŒ€ê¸° //	ItemShopAuth
 
 
 	void	VisibleCDMRanking( bool bVisible );
@@ -1640,7 +1642,7 @@ public:
 	void	SetGachaDraw();
 	void	GachaWindowSelect(WORD nSelected);
 
-//#ifdef CH_PARAM // Áß±¹ ÀÎÅÍÆäÀÌ½º º¯°æ
+//#ifdef CH_PARAM // ì¤‘êµ­ ì¸í„°í˜ì´ìŠ¤ ë³€ê²½
 //public:
 //	void UpdatePotionTrayPosition();
 //#endif
@@ -1670,6 +1672,7 @@ public:
 
 	void ToggleLiveShop();
 	void ToggleLiveAIConsole();
+	void ToggleAIControl();
 	void LiveAIReply(const char* text,bool success);
 	void OpenAutoPilotWindow();
 

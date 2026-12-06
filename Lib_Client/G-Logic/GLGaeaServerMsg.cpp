@@ -1362,6 +1362,7 @@ BOOL GLGaeaServer::RequestTrade ( DWORD dwClientID, DWORD dwGaeaID, GLMSG::SNET_
 
 	PGLCHAR pTarChar = GetChar ( pNetMsg->dwTargetID );
 	if ( !pTarChar )							return FALSE;
+	if ( GLServerBots::IsSyntheticCharacterID( pTarChar->m_dwCharID ) ) { GLMSG::SNET_TRADE_FB NetMsgFB; NetMsgFB.dwTargetID = pTarChar->m_dwGaeaID; NetMsgFB.emAns = EMTRADE_CANCEL; SENDTOAGENT( pMyChar->m_dwClientID, &NetMsgFB ); return FALSE; }
 
 	//	Note : 이미 트래이드 중이라면 취소.
 	if ( pMyChar->m_sTrade.Valid() )			return FALSE;

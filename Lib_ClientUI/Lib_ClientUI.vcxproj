@@ -2720,6 +2720,7 @@
     <ClCompile Include="Interface\GameItemShopPageTypeBase.cpp" />
     <ClCompile Include="Interface\LiveSystemsBar.cpp" />
     <ClCompile Include="Interface\LiveAIConsole.cpp" />
+    <ClCompile Include="Interface\AIControlWindow.cpp" />
     <ClInclude Include="Interface\GameItemShopWindow.h" />
     <ClInclude Include="Interface\GameItemShopFriendPicker.h" />
     <ClInclude Include="Interface\GameItemShopPage.h" />
@@ -2728,6 +2729,7 @@
     <ClInclude Include="Interface\GameItemShopPageTypeBase.h" />
     <ClInclude Include="Interface\LiveSystemsBar.h" />
     <ClInclude Include="Interface\LiveAIConsole.h" />
+    <ClInclude Include="Interface\AIControlWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Interface\DungeonWindow.cpp" />

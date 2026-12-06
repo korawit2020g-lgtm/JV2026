@@ -28,6 +28,7 @@ public:
     GLChar* FindOffline(DWORD userID, DWORD characterID);
     bool IsOffline(DWORD gaeaID) const;
     bool IsSyntheticGaea(DWORD gaeaID) const;
+    bool IsDuelBot(DWORD gaeaID) const;
     void OnActorRemoved(GLChar* actor);
     void FrameMove(float elapsed);
     void Reset();
@@ -80,7 +81,11 @@ private:
     bool Spawn(GLChar* gm, Preset& preset, unsigned count, unsigned classIndex,
         unsigned level, unsigned school, std::string& reply);
     bool SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
-        const std::string& levelBand, const std::string& classChoice, std::string& reply);
+        const std::string& levelBand, const std::string& classChoice, std::string& reply,
+        const SNATIVEID* overrideMap = NULL, const D3DXVECTOR3* overridePos = NULL);
+    bool SaveScene(const std::string& name, std::string& reply);
+    bool LoadScene(GLChar* gm, const std::string& name, std::string& reply);
+    bool ListScenes(std::string& reply);
     bool MakeParties(const std::vector<DWORD>& actors, unsigned partySize, std::string& error);
     bool MakeGuild(const std::vector<DWORD>& actors, const std::string& name, unsigned rank, std::string& error);
     void SetMode(GLChar* actor, Mode mode);

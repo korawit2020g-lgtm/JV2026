@@ -76,6 +76,14 @@ namespace dxincommand
 				CInnerInterface::GetInstance().PrintConsoleText(ID2GAMEEXTEXT("TH_GMC_REQUIRE30"));
 			return true;
 		}
+		if (strCOMMAND.CompareNoCase("/ai") == 0)
+		{
+			if (GMConsole::HasPermission())
+				CInnerInterface::GetInstance().ToggleAIControl();
+			else
+				CInnerInterface::GetInstance().PrintConsoleText(ID2GAMEEXTEXT("TH_GMC_REQUIRE30"));
+			return true;
+		}
 
 		// The arguments of a GM command can contain a command password.
 		CDebugSet::ToListView("%s", strCOMMAND.GetString());

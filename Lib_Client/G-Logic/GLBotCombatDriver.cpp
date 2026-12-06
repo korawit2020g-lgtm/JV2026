@@ -72,6 +72,8 @@ namespace
             Distance2(target->GetPosition(),anchor)>radius2) return false;
         if (pvp && target->GetCrow()!=CROW_PC) return false;
         if (!pvp && target->GetCrow()!=CROW_MOB) return false;
+        if (pvp && GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID))
+            return GLServerBots::IsSyntheticCharacterID(target->GetCharID()) && actor->IS_PLAYHOSTILE(target->GetCharID());
         return actor->IsReActionable(target,true);
     }
 }
@@ -114,7 +116,7 @@ bool GLBotCombatDriver::Tick(GLChar* actor, const GLAutoPilotConfig& config,
             if (TargetAllowed(actor,i->pChar,anchor,radius2,true))
             { const float d=Distance2(actor->GetPosition(),i->pChar->GetPosition()); if (d<best) {best=d;target=i->pChar;} }
     }
-    if (!pvp || !target)
+    if (!pvp || (!target && !GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID)))
     {
         ARRAY_CROW* candidates=actor->m_pLandMan->DetectCROW(actor->GetPosition(),static_cast<int>(config.huntRadius),128);
         if (candidates) for (ARRAY_CROW::const_iterator i=candidates->begin();i!=candidates->end();++i)
