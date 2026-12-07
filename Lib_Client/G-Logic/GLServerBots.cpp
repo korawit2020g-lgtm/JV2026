@@ -563,13 +563,24 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
             }
         }
 
-        // Spawn within SpawnRadius (default 30m) around GM
+        // Spawn within SpawnRadius (default 30m) around GM (fallback to GM pos if offset off-navmesh)
         const float minR = (behavior == BOT_BEHAVIOR_VENDOR) ? 4.0f : 3.0f;
-        const D3DXVECTOR3 spawnPos = GLServerBotBrain::RandomOffsetPos(center, minR, cfg.spawnRadius);
+        D3DXVECTOR3 spawnPos = GLServerBotBrain::RandomOffsetPos(center, minR, cfg.spawnRadius);
         data->m_vStartPos = spawnPos;
 
         GLChar* actor = server.CreateServerBot(data.get(), map, spawnPos);
-        if (!actor) { reply = "CreateServerBot failed; check Field map logs."; break; }
+        if (!actor)
+        {
+            spawnPos = center;
+            data->m_vStartPos = spawnPos;
+            actor = server.CreateServerBot(data.get(), map, spawnPos);
+        }
+        if (!actor)
+        {
+            CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT] SpawnMode FAIL at map=%u/%u pos=(%.1f,%.1f,%.1f)", map.wMainID, map.wSubID, center.x, center.y, center.z);
+            reply = "CreateServerBot failed; check _bot_audit.txt.";
+            break;
+        }
 
         Actor state;
         state.gaeaID = actor->m_dwGaeaID;
@@ -734,6 +745,10 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
     if (!text || strnlen_s(text,257)>256) { reply="Bot command is too long."; return false; }
     if (!gm || IsSyntheticCharacterID(gm->m_dwCharID) || gm->m_dwUserLvl != NSUSER_TYPE::USER_TYPE_MASTER)
     { reply="Fake AI requires GM level 30."; return false; }
+    CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT] CMD from GM '%s' map=%u/%u pos=(%.1f,%.1f,%.1f): %s",
+        gm->m_szName, gm->m_sMapID.wMainID, gm->m_sMapID.wSubID,
+        gm->GetPosition().x, gm->GetPosition().y, gm->GetPosition().z, text);
+    CONSOLEMSG_WRITE("[BOT] GM '%s' -> %s", gm->m_szName, text);
     std::istringstream input(text); std::vector<std::string> args; std::string word;
     while (input>>word) { if (args.size()==16) { reply="Too many command arguments."; return false; } args.push_back(word); }
     if (args.empty()) return false;

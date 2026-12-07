@@ -125,6 +125,9 @@ namespace GLServerBotBrain
                 brain.wasDead = false;
                 if (GLGaeaServer::GetInstance().RequestReBirth(actor->m_dwGaeaID, brain.homeMap, UINT_MAX, brain.home))
                 {
+                    if (actor->m_pLandMan && (!actor->m_pQuadNode || !actor->m_pCellNode))
+                        actor->m_pLandMan->RegistChar(actor);
+                    actor->SetSTATE(EM_GETVA_AFTER);
                     actor->ReSetSTATE(EM_ACT_DIE);
                     actor->m_fGenAge = 0.0f;
                     actor->INIT_RECOVER(100);
@@ -182,6 +185,9 @@ namespace GLServerBotBrain
                     const D3DXVECTOR3 nearGm = RandomOffsetPos(gm->GetPosition(), 4.0f, 12.0f);
                     if (GLGaeaServer::GetInstance().RequestReBirth(actor->m_dwGaeaID, gm->m_sMapID, UINT_MAX, nearGm))
                     {
+                        if (actor->m_pLandMan && (!actor->m_pQuadNode || !actor->m_pCellNode))
+                            actor->m_pLandMan->RegistChar(actor);
+                        actor->SetSTATE(EM_GETVA_AFTER);
                         brain.homeMap = gm->m_sMapID;
                         brain.home = nearGm;
                     }

@@ -43,7 +43,23 @@ PGLCHAR GLGaeaServer::CreateServerBot(PCHARDATA2 data, SNATIVEID map, const D3DX
     if (!actor) return NULL;
     GLMSG::SNETREQ_READY ready;
     if (FAILED(actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&ready))) || !actor->IsValidBody())
-    { ReserveDropOutPC(slot); return NULL; }
+    {
+        CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT] CreateServerBot FAIL: MsgReady/IsValidBody failed for %s", data->m_szName);
+        ReserveDropOutPC(slot);
+        return NULL;
+    }
+    // DropPC defers QuadTree registration until RequestLandIn; bots have no client
+    // to send REQ_LANDIN, so register them into the map cell immediately so players see them!
+    if (actor->m_pLandMan && (!actor->m_pQuadNode || !actor->m_pCellNode))
+    {
+        actor->m_pLandMan->RegistChar(actor);
+    }
+    actor->SetSTATE(EM_GETVA_AFTER);
+    CDebugSet::ToFileWithTime("_bot_audit.txt",
+        "[BOT] Spawned '%s' gaea=%u char=%u map=%u/%u pos=(%.1f,%.1f,%.1f) cell=%u quad=%d",
+        actor->m_szName, actor->m_dwGaeaID, actor->m_dwCharID,
+        map.wMainID, map.wSubID, point.x, point.y, point.z,
+        actor->m_dwCeID, actor->m_pQuadNode ? 1 : 0);
     return actor;
 }
 
