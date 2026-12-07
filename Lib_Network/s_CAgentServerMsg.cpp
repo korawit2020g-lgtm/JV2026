@@ -668,6 +668,7 @@ void CAgentServer::OtherMsgProcess(MSG_LIST* pMsg)
         if(!update->active){clubs.DelClub(update->guildID);return;}
         GLCLUB club;club.m_dwID=update->guildID;club.m_dwMasterID=update->masterCharID;club.m_dwRank=update->rank;club.m_dwMarkVER=update->markVersion;
         StringCchCopyA(club.m_szName,CHAR_SZNAME,update->name);StringCchCopyA(club.m_szMasterName,CHAR_SZNAME,update->masterName);
+        memcpy(club.m_aryMark, update->aryMark, sizeof(club.m_aryMark));
         clubs.AddClub(club);return;
     }
 

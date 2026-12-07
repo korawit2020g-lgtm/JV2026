@@ -41,6 +41,52 @@ namespace
         GLChar* actor = GLGaeaServer::GetInstance().GetChar(gaea);
         return actor && actor->m_dwCharID == character ? actor : NULL;
     }
+    void GenerateUniqueClubMark(unsigned seed, DWORD outMark[EMCLUB_MARK_SX * EMCLUB_MARK_SY])
+    {
+        static const DWORD kBg[16] = {
+            0xFF8B0000, 0xFF0B3D91, 0xFF006400, 0xFF4B0082,
+            0xFFB85D00, 0xFF006064, 0xFF880E4F, 0xFF1B1B2F,
+            0xFF2E4053, 0xFF7B241C, 0xFF145A32, 0xFF512E5F,
+            0xFF7E5109, 0xFF154360, 0xFF4A235A, 0xFF641E16
+        };
+        static const DWORD kFg[16] = {
+            0xFFFFD700, 0xFF00E5FF, 0xFF76FF03, 0xFFFF80AB,
+            0xFFFFFFFF, 0xFFFFEA00, 0xFF69F0AE, 0xFFFFAB40,
+            0xFF40C4FF, 0xFFFFD180, 0xFFB388FF, 0xFF80D8FF,
+            0xFFFFF59D, 0xFFA7FFEB, 0xFFFF8A80, 0xFFCCFF90
+        };
+        const DWORD bg = kBg[seed % 16];
+        const DWORD fg = kFg[(seed * 5 + (seed / 16)) % 16];
+        const DWORD border = 0xFFE0E0E0;
+        const unsigned pat = seed % 8;
+        for (int y = 0; y < EMCLUB_MARK_SY; ++y)
+        {
+            for (int x = 0; x < EMCLUB_MARK_SX; ++x)
+            {
+                DWORD col = bg;
+                if (x == 0 || y == 0 || x == EMCLUB_MARK_SX - 1 || y == EMCLUB_MARK_SY - 1)
+                {
+                    col = border;
+                }
+                else
+                {
+                    const int dx = abs(x * 2 - (EMCLUB_MARK_SX - 1));
+                    const int dy = abs(y * 2 - (EMCLUB_MARK_SY - 1));
+                    bool draw = false;
+                    if (pat == 0) draw = (dx <= 2 || dy <= 1); // Cross
+                    else if (pat == 1) draw = (dx + dy <= 8); // Diamond
+                    else if (pat == 2) draw = (abs(dx - dy) <= 2); // X-Blade
+                    else if (pat == 3) draw = (y == 3 || y == 7 || (y >= 3 && y <= 7 && (x == 4 || x == 11))); // Crest
+                    else if (pat == 4) draw = (dx + dy >= 6 && dx + dy <= 10); // Hollow Shield
+                    else if (pat == 5) draw = (y >= 4 && ((x == 3 || x == 7 || x == 8 || x == 12) || y == 8)); // Crown
+                    else if (pat == 6) draw = ((x + y) % 3 == 0); // Diagonal Stripes
+                    else draw = (dx <= 4 && dy <= 3 && (dx == 4 || dy == 3 || (dx <= 1 && dy <= 1))); // Bullseye
+                    if (draw) col = fg;
+                }
+                outMark[y * EMCLUB_MARK_SX + x] = col;
+            }
+        }
+    }
     void MirrorGuild(const GLCLUB& guild, bool active)
     {
         GLMSG::SNET_FAKEAI_GUILD_STATE message;
@@ -48,6 +94,7 @@ namespace
         message.rank=guild.m_dwRank; message.markVersion=guild.m_dwMarkVER;
         StringCchCopy(message.name,CHAR_SZNAME,guild.m_szName);
         StringCchCopy(message.masterName,CHAR_SZNAME,guild.m_szMasterName);
+        memcpy(message.aryMark, guild.m_aryMark, sizeof(message.aryMark));
         message.active=active?1:0;
         GLGaeaServer::GetInstance().SENDTOAGENT(&message);
     }
@@ -301,10 +348,13 @@ bool GLServerBots::MakeGuild(const std::vector<DWORD>& actors, const std::string
     if (server.GetClubMan().FindClub(name)!=CLUB_NULL) { error="That guild name already exists."; return false; }
     GLChar* leader=server.GetChar(actors.front());
     if (!leader) return false;
+    static unsigned s_emblemSeq = 0;
     GLCLUB club;
     club.m_dwID=leader->m_dwCharID;
     club.m_dwMasterID=leader->m_dwCharID;
     club.m_dwRank=rank;
+    club.m_dwMarkVER=1;
+    GenerateUniqueClubMark(++s_emblemSeq, club.m_aryMark);
     StringCchCopy(club.m_szName,CHAR_SZNAME,name.c_str());
     StringCchCopy(club.m_szMasterName,CHAR_SZNAME,leader->m_szName);
     for (size_t n=0;n<actors.size();++n)
@@ -320,6 +370,7 @@ bool GLServerBots::MakeGuild(const std::vector<DWORD>& actors, const std::string
     {
         GLChar* actor=server.GetChar(actors[n]);
         actor->m_dwGuild=installed->m_dwID;
+        StringCchCopy(actor->m_szNick, CHAR_SZNAME, installed->m_szName);
         installed->SetMemberState(actor->m_dwCharID,true,server.GetServerChannel(),actor->m_sMapID);
     }
     m_ownedGuilds.push_back(club.m_dwID);
@@ -548,13 +599,17 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         StringCchCopy(data->m_szName, CHAR_SZNAME, botName.c_str());
         StringCchCopy(data->m_szUID, USR_ID_LENGTH + 1, botName.c_str());
 
-        // Equipment from bot_presets.ini (or fallback to GM gear when cloning GM class)
+        // Equipment from bot_presets.ini (validated for class + real .cps wearing file)
+        const EMCHARINDEX emClsIdx = static_cast<EMCHARINDEX>(cls);
         const SBotEquipSet* equipSet = cfg.PickEquipSet(cls, level);
         if (equipSet)
         {
             for (std::map<unsigned, SNATIVEID>::const_iterator it = equipSet->items.begin(); it != equipSet->items.end(); ++it)
             {
-                if (it->first < SLOT_NSIZE_S_2 && GLItemMan::GetInstance().GetItem(it->second))
+                SITEM* pIt = (it->first < SLOT_NSIZE_S_2) ? GLItemMan::GetInstance().GetItem(it->second) : NULL;
+                if (pIt && pIt->sBasicOp.emItemType == ITEM_SUIT &&
+                    (pIt->sBasicOp.dwReqCharClass & charClass) &&
+                    pIt->GetWearingFileR(emClsIdx) && pIt->GetWearingFileR(emClsIdx)[0] != '\0')
                 {
                     data->m_PutOnItems[it->first] = SITEMCUSTOM();
                     data->m_PutOnItems[it->first].sNativeID = it->second;
@@ -575,7 +630,7 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
             }
         }
 
-        // Auto-equip real class armor & weapon from GLItemMan for any empty slot
+        // Auto-equip real class armor & weapon with valid .cps wearing file from GLItemMan
         {
             static const struct { EMSLOT slot; EMSUIT suit; } kAutoSlots[] = {
                 { SLOT_RHAND, SUIT_HANDHELD },
@@ -602,6 +657,8 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
                             if (pIt->sSuitOp.emSuit != kAutoSlots[si].suit) continue;
                             if (!(pIt->sBasicOp.dwReqCharClass & charClass)) continue;
                             if (pIt->sBasicOp.IsDISGUISE()) continue;
+                            const char* wearFile = pIt->GetWearingFileR(emClsIdx);
+                            if (!wearFile || !wearFile[0]) continue;
                             if (pIt->sBasicOp.wReqLevelDW > 260) continue;
                             pool.push_back(SNATIVEID(mid, sid));
                         }
@@ -762,21 +819,44 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         ? static_cast<unsigned>(GLCONST_CHAR::sCLUBRANK[maxGuildRank].m_dwMember)
         : 20u;
 
-    if (behavior == BOT_BEHAVIOR_GUILD && !spawned.empty())
-    {
-        unsigned gIdx = 0;
-        for (size_t off = 0; off < spawned.size(); off += maxGuildMembers)
+    static const char* kGuildNames[] = {
+        "DragonTH", "PhoenixTH", "ShadowX", "Valkyrie",
+        "RedLotus", "BlueWolf", "CyberTH", "KingSiam",
+        "IronFist", "NightOwl", "StormTH", "DarkSoul",
+        "TitanX", "SiamWar", "BloodMoon", "FrostTH"
+    };
+    static unsigned s_guildNameSeq = 0;
+    auto createDistributedGuilds = [&](const std::vector<DWORD>& list, unsigned perGuild) {
+        if (list.empty()) return;
+        const unsigned chunkSize = (std::max)(1u, (std::min)(perGuild, maxGuildMembers));
+        for (size_t off = 0; off < list.size(); off += chunkSize)
         {
-            const size_t end = (std::min)(spawned.size(), off + maxGuildMembers);
-            std::vector<DWORD> chunk(spawned.begin() + off, spawned.begin() + end);
-            char gName[16] = {0};
-            _snprintf_s(gName, sizeof(gName), _TRUNCATE, "BotG%u_%u", groupID, ++gIdx);
+            const size_t end = (std::min)(list.size(), off + chunkSize);
+            std::vector<DWORD> chunk(list.begin() + off, list.begin() + end);
+            std::string gName;
+            for (unsigned tries = 0; tries < 32; ++tries)
+            {
+                const unsigned idx = ++s_guildNameSeq;
+                char buf[16] = {0};
+                if (idx <= _countof(kGuildNames))
+                    _snprintf_s(buf, sizeof(buf), _TRUNCATE, "%s", kGuildNames[(idx - 1) % _countof(kGuildNames)]);
+                else
+                    _snprintf_s(buf, sizeof(buf), _TRUNCATE, "%.7s%u", kGuildNames[(idx - 1) % _countof(kGuildNames)], idx);
+                if (server.GetClubMan().FindClub(buf) == CLUB_NULL) { gName = buf; break; }
+            }
+            if (gName.empty()) continue;
             std::string gErr;
             if (MakeGuild(chunk, gName, maxGuildRank, gErr))
-                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Created guild '%s' rank=%u members=%u", gName, maxGuildRank, static_cast<unsigned>(chunk.size()));
+                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Created guild '%s' rank=%u members=%u", gName.c_str(), maxGuildRank, static_cast<unsigned>(chunk.size()));
             else
-                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Failed guild '%s': %s", gName, gErr.c_str());
+                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Failed guild '%s': %s", gName.c_str(), gErr.c_str());
         }
+    };
+
+    if (behavior == BOT_BEHAVIOR_GUILD && !spawned.empty())
+    {
+        // Split into multiple guilds (4 bots per guild) for guild events
+        createDistributedGuilds(spawned, 4u);
     }
 
     unsigned warEnrolled = 0;
@@ -790,15 +870,8 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         }
         else if ((strcmp(warEventName, "woe") == 0 || strcmp(warEventName, "clubdm") == 0 || strcmp(warEventName, "tyranny") == 0) && spawned.size() >= 2)
         {
-            const size_t half = spawned.size() / 2;
-            std::vector<DWORD> sideA(spawned.begin(), spawned.begin() + half);
-            std::vector<DWORD> sideB(spawned.begin() + half, spawned.end());
-            char gA[16] = {0}, gB[16] = {0};
-            _snprintf_s(gA, sizeof(gA), _TRUNCATE, "WarA_%u", groupID);
-            _snprintf_s(gB, sizeof(gB), _TRUNCATE, "WarB_%u", groupID);
-            std::string gErr;
-            if (sideA.size() <= maxGuildMembers) MakeGuild(sideA, gA, maxGuildRank, gErr);
-            if (sideB.size() <= maxGuildMembers) MakeGuild(sideB, gB, maxGuildRank, gErr);
+            // Distribute into multiple guilds (4-5 bots per guild)
+            createDistributedGuilds(spawned, 5u);
         }
         for (size_t i = 0; i < spawned.size(); ++i)
         {

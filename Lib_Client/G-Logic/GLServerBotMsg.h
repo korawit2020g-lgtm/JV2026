@@ -13,6 +13,7 @@ namespace GLMSG
         NET_MSG_GENERIC nmg;
         DWORD guildID, masterCharID, rank, markVersion;
         char name[CHAR_SZNAME], masterName[CHAR_SZNAME];
+        DWORD aryMark[EMCLUB_MARK_SX * EMCLUB_MARK_SY];
         BYTE active;
         SNET_FAKEAI_GUILD_STATE()
         {
