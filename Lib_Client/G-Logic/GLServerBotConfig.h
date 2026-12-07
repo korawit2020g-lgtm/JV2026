@@ -136,6 +136,13 @@ public:
         return matches[static_cast<size_t>(rand()) % matches.size()];
     }
 
+    bool IsUnlimitedShopItem(SNATIVEID id) const
+    {
+        for (size_t i = 0; i < shopItems.size(); ++i)
+            if (shopItems[i].itemID == id && shopItems[i].stock == 0) return true;
+        return false;
+    }
+
 private:
     bool m_loaded;
     GLServerBotConfig()

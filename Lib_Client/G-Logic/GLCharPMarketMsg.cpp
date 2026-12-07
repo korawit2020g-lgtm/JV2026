@@ -4,6 +4,8 @@
 #include "./UserTypeDefine.h"
 
 #include "./GLChar.h"
+#include "./GLServerBots.h"
+#include "./GLServerBotConfig.h"
 #include "./GLGaeaServer.h"
 
 #ifdef _DEBUG
@@ -759,10 +761,39 @@ HRESULT GLChar::MsgPMarketBuy ( NET_MSG_GENERIC* nmg )
 		}
 	}
 
-	pCHAR->CheckMoneyUpdate( pCHAR->m_lnMoney, lnGIVE, TRUE, "Sale To PC." );
-	pCHAR->m_bMoneyUpdate = TRUE;
-
-	pCHAR->m_lnMoney += lnGIVE;
+	if ( GLServerBots::IsSyntheticCharacterID( pCHAR->m_dwCharID ) )
+	{
+		// Gold sink: buyer paid lnPRICE, bot does NOT keep gold. Auto-restock if STOCK=0 in bot_shop.ini.
+		CDebugSet::ToFileWithTime( "_bot_audit.txt", "[BOT_SHOP] Buyer '%s' bought [%u,%u] x%u for %I64d gold from bot '%s' (gold sink)", m_szName, pSALEITEM->sITEMCUSTOM.sNativeID.wMainID, pSALEITEM->sITEMCUSTOM.sNativeID.wSubID, dwNum, lnPRICE, pCHAR->m_szName );
+		if ( pSALEITEM && GLServerBotConfig::GetInstance().IsUnlimitedShopItem( pSALEITEM->sITEMCUSTOM.sNativeID ) && (pSALEITEM->bSOLD || pSALEITEM->dwNUMBER == 0) )
+		{
+			SITEMCUSTOM restock( pSALEITEM->sITEMCUSTOM.sNativeID );
+			restock.cGenType = EMGEN_SHOP;
+			restock.wTurnNum = pITEM->ISPILE() ? pITEM->sDrugOp.wPileNum : 1;
+			WORD rx = 0, ry = 0;
+			if ( pCHAR->m_cInventory.FindInsrtable( wINVENX, wINVENY, rx, ry ) && pCHAR->m_cInventory.InsertItem( restock, rx, ry ) )
+			{
+				SSALEITEM* pMutSale = const_cast<SSALEITEM*>(pSALEITEM);
+				pMutSale->sINVENPOS = SNATIVEID( rx, ry );
+				pMutSale->sITEMCUSTOM = restock;
+				pMutSale->dwNUMBER = restock.wTurnNum;
+				pMutSale->bSOLD = false;
+				GLMSG::SNETPC_PMARKET_ITEM_UPDATE_BRD restockBrd;
+				restockBrd.dwGaeaID = pCHAR->m_dwGaeaID;
+				restockBrd.sSALEPOS = pNetMsg->sSALEPOS;
+				restockBrd.dwNUMBER = pSALEITEM->dwNUMBER;
+				restockBrd.bSOLD = false;
+				pCHAR->SendMsgViewAround( (NET_MSG_GENERIC*)&restockBrd );
+				GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, (NET_MSG_GENERIC*)&restockBrd );
+			}
+		}
+	}
+	else
+	{
+		pCHAR->CheckMoneyUpdate( pCHAR->m_lnMoney, lnGIVE, TRUE, "Sale To PC." );
+		pCHAR->m_bMoneyUpdate = TRUE;
+		pCHAR->m_lnMoney += lnGIVE;
+	}
 
 	CString strTemp;
 	strTemp.Format( ",Vend Logs, [%s][%s], PC Have Money:[%I64d], MarketPC[%s][%s], MarketPC Have Money:[%I64d], Buy price:[%I64d], Item:[%s], Quantity:[%d] ",

@@ -425,7 +425,24 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
     GLGaeaServer& server = GLGaeaServer::GetInstance();
     const SNATIVEID map = overrideMap ? *overrideMap : gm->m_sMapID;
     const D3DXVECTOR3 center = overridePos ? *overridePos : gm->GetPosition();
-    if (!server.GetByMapID(map)) { reply = "Target map is not loaded on this Field server."; return false; }
+    GLLandMan* targetLand = server.GetByMapID(map);
+    if (!targetLand) { reply = "Target map is not loaded on this Field server."; return false; }
+
+    const char* warEventName = NULL;
+    if (behavior == BOT_BEHAVIOR_WAR)
+    {
+        if (targetLand->m_bPVPTyrannyMap) warEventName = "tyranny";
+        else if (targetLand->m_bPVPSchoolWarsMap) warEventName = "schoolwars";
+        else if (targetLand->m_bPVPCaptureTheFlagMap) warEventName = "ctf";
+        else if (targetLand->m_bPVPWoeMap) warEventName = "woe";
+        else if (targetLand->m_bPVPClubDeathMatchBattleMap) warEventName = "clubdm";
+        else if (targetLand->m_bPVPPBGBattleMap) warEventName = "pbg";
+        else
+        {
+            reply = "Stand on an active War map (Tyranny/SchoolWars/CTF/WoE/ClubDM/PBG) before using War mode.";
+            return false;
+        }
+    }
 
     // Collect all active character names on this Field server to prevent duplicates
     std::set<std::string> usedNames;
@@ -502,6 +519,7 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         data->m_dwServerID = gm->m_dwServerID;
         data->m_dwGuild = CLUB_NULL;
         data->m_dwUserLvl = NSUSER_TYPE::USER_TYPE_COMMON;
+        data->m_wCaptureTheFlagTeam = static_cast<WORD>(n % 2);
         data->m_sStartMapID = map;
         data->m_dwStartGate = UINT_MAX;
 
@@ -597,6 +615,45 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         m_actors[state.gaeaID] = state;
 
         GLServerBotBrain::ApplyCombatMode(actor, state.brain);
+
+        // Open real private market shop if VENDOR mode
+        if (behavior == BOT_BEHAVIOR_VENDOR)
+        {
+            const std::string title = cfg.shopTitles.empty()
+                ? "Bot Shop"
+                : cfg.shopTitles[static_cast<size_t>(rand()) % cfg.shopTitles.size()];
+            actor->m_sPMarket.SetTITLE(title);
+            unsigned regCount = 0;
+            for (size_t si = 0; si < cfg.shopItems.size() && regCount < 12; ++si)
+            {
+                const SBotShopEntry& se = cfg.shopItems[si];
+                SITEM* pItem = GLItemMan::GetInstance().GetItem(se.itemID);
+                if (!pItem) continue;
+                SITEMCUSTOM sc(se.itemID);
+                sc.cGenType = EMGEN_SHOP;
+                const WORD pileMax = pItem->ISPILE() ? (pItem->sDrugOp.wPileNum ? pItem->sDrugOp.wPileNum : 1) : 1;
+                sc.wTurnNum = pItem->ISPILE()
+                    ? (se.stock > 0 ? static_cast<WORD>((std::min)(se.stock, static_cast<unsigned>(pileMax))) : pileMax)
+                    : 1;
+                WORD px = 0, py = 0;
+                if (actor->m_cInventory.FindInsrtable(pItem->sBasicOp.wInvenSizeX, pItem->sBasicOp.wInvenSizeY, px, py) &&
+                    actor->m_cInventory.InsertItem(sc, px, py))
+                {
+                    SINVENITEM* pInv = actor->m_cInventory.GetItem(px, py);
+                    if (pInv && actor->m_sPMarket.RegItem(*pInv, se.price, sc.wTurnNum, SNATIVEID(false), false))
+                        ++regCount;
+                }
+            }
+            if (actor->m_sPMarket.DoMarketOpen())
+            {
+                GLMSG::SNETPC_PMARKET_OPEN_BRD brd;
+                brd.dwGaeaID = actor->m_dwGaeaID;
+                StringCchCopy(brd.szPMarketTitle, CHAT_MSG_SIZE + 1, title.c_str());
+                actor->SendMsgViewAround(reinterpret_cast<NET_MSG_GENERIC*>(&brd));
+                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_SHOP] Opened shop '%s' on '%s' with %u items", title.c_str(), actor->m_szName, regCount);
+            }
+        }
+
         spawned.push_back(state.gaeaID);
     }
 
@@ -628,6 +685,36 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         }
     }
 
+    unsigned warEnrolled = 0;
+    std::string warErr;
+    if (behavior == BOT_BEHAVIOR_WAR && warEventName)
+    {
+        if (strcmp(warEventName, "pbg") == 0 && spawned.size() >= 2)
+        {
+            std::string pErr;
+            MakeParties(spawned, 4, pErr);
+        }
+        else if ((strcmp(warEventName, "woe") == 0 || strcmp(warEventName, "clubdm") == 0) && spawned.size() >= 2)
+        {
+            const size_t half = spawned.size() / 2;
+            std::vector<DWORD> sideA(spawned.begin(), spawned.begin() + half);
+            std::vector<DWORD> sideB(spawned.begin() + half, spawned.end());
+            char gA[16] = {0}, gB[16] = {0};
+            _snprintf_s(gA, sizeof(gA), _TRUNCATE, "WarA_%u", groupID);
+            _snprintf_s(gB, sizeof(gB), _TRUNCATE, "WarB_%u", groupID);
+            std::string gErr;
+            MakeGuild(sideA, gA, 0, gErr);
+            MakeGuild(sideB, gB, 0, gErr);
+        }
+        for (size_t i = 0; i < spawned.size(); ++i)
+        {
+            GLChar* actor = server.GetChar(spawned[i]);
+            if (actor && GLServerBotEvents::Join(actor, warEventName, warErr)) ++warEnrolled;
+        }
+        CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_WAR] Event=%s enrolled=%u/%u err=%s",
+            warEventName, warEnrolled, static_cast<unsigned>(spawned.size()), warErr.c_str());
+    }
+
     Group grp;
     grp.id = groupID;
     grp.behavior = behavior;
@@ -640,7 +727,10 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
 
     std::ostringstream ok;
     ok << "Group #" << groupID << " (" << GLServerBotBrain::BehaviorName(behavior) << ") spawned "
-       << spawned.size() << " bots near GM; total " << BotCount() << "/" << cfg.maxBots << ".";
+       << spawned.size() << " bots near GM";
+    if (behavior == BOT_BEHAVIOR_WAR && warEventName)
+        ok << " [" << warEventName << " enrolled " << warEnrolled << "/" << spawned.size() << "]";
+    ok << "; total " << BotCount() << "/" << cfg.maxBots << ".";
     reply = ok.str();
     return true;
 }
