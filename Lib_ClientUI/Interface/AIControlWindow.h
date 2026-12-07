@@ -22,7 +22,7 @@ public:
 private:
     enum
     {
-        ModeCount = 7,
+        ModeCount = 8,
         AmountCount = 4,
         LevelCount = 4,
         ClassCount = 2,

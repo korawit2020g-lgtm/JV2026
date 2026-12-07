@@ -685,6 +685,30 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         }
     }
 
+    const unsigned maxGuildRank = (GLCONST_CHAR::dwMAX_CLUBRANK && MAX_CLUBRANK)
+        ? static_cast<unsigned>((std::min)(GLCONST_CHAR::dwMAX_CLUBRANK, static_cast<DWORD>(MAX_CLUBRANK)) - 1)
+        : 0u;
+    const unsigned maxGuildMembers = (maxGuildRank < MAX_CLUBRANK && GLCONST_CHAR::sCLUBRANK[maxGuildRank].m_dwMember)
+        ? static_cast<unsigned>(GLCONST_CHAR::sCLUBRANK[maxGuildRank].m_dwMember)
+        : 20u;
+
+    if (behavior == BOT_BEHAVIOR_GUILD && !spawned.empty())
+    {
+        unsigned gIdx = 0;
+        for (size_t off = 0; off < spawned.size(); off += maxGuildMembers)
+        {
+            const size_t end = (std::min)(spawned.size(), off + maxGuildMembers);
+            std::vector<DWORD> chunk(spawned.begin() + off, spawned.begin() + end);
+            char gName[16] = {0};
+            _snprintf_s(gName, sizeof(gName), _TRUNCATE, "BotG%u_%u", groupID, ++gIdx);
+            std::string gErr;
+            if (MakeGuild(chunk, gName, maxGuildRank, gErr))
+                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Created guild '%s' rank=%u members=%u", gName, maxGuildRank, static_cast<unsigned>(chunk.size()));
+            else
+                CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT_GUILD] Failed guild '%s': %s", gName, gErr.c_str());
+        }
+    }
+
     unsigned warEnrolled = 0;
     std::string warErr;
     if (behavior == BOT_BEHAVIOR_WAR && warEventName)
@@ -694,7 +718,7 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
             std::string pErr;
             MakeParties(spawned, 4, pErr);
         }
-        else if ((strcmp(warEventName, "woe") == 0 || strcmp(warEventName, "clubdm") == 0) && spawned.size() >= 2)
+        else if ((strcmp(warEventName, "woe") == 0 || strcmp(warEventName, "clubdm") == 0 || strcmp(warEventName, "tyranny") == 0) && spawned.size() >= 2)
         {
             const size_t half = spawned.size() / 2;
             std::vector<DWORD> sideA(spawned.begin(), spawned.begin() + half);
@@ -703,8 +727,8 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
             _snprintf_s(gA, sizeof(gA), _TRUNCATE, "WarA_%u", groupID);
             _snprintf_s(gB, sizeof(gB), _TRUNCATE, "WarB_%u", groupID);
             std::string gErr;
-            MakeGuild(sideA, gA, 0, gErr);
-            MakeGuild(sideB, gB, 0, gErr);
+            if (sideA.size() <= maxGuildMembers) MakeGuild(sideA, gA, maxGuildRank, gErr);
+            if (sideB.size() <= maxGuildMembers) MakeGuild(sideB, gB, maxGuildRank, gErr);
         }
         for (size_t i = 0; i < spawned.size(); ++i)
         {
@@ -794,6 +818,7 @@ bool GLServerBots::LoadScene(GLChar* gm, const std::string& name, std::string& r
         else if (behName == "follow") beh = BOT_BEHAVIOR_FOLLOW_GM;
         else if (behName == "duel") beh = BOT_BEHAVIOR_DUEL;
         else if (behName == "war") beh = BOT_BEHAVIOR_WAR;
+        else if (behName == "guild") beh = BOT_BEHAVIOR_GUILD;
         if (beh == BOT_BEHAVIOR_NONE) continue;
         SNATIVEID mapId(static_cast<WORD>(mapM), static_cast<WORD>(mapS));
         std::string subReply;
@@ -903,7 +928,8 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
         else if (args[1]=="follow") beh=BOT_BEHAVIOR_FOLLOW_GM;
         else if (args[1]=="duel" || args[1]=="pvp") beh=BOT_BEHAVIOR_DUEL;
         else if (args[1]=="war") beh=BOT_BEHAVIOR_WAR;
-        if (beh==BOT_BEHAVIOR_NONE) { reply="Unknown mode: town|level|party|vendor|follow|duel|war"; return false; }
+        else if (args[1]=="guild") beh=BOT_BEHAVIOR_GUILD;
+        if (beh==BOT_BEHAVIOR_NONE) { reply="Unknown mode: town|level|party|vendor|follow|duel|war|guild"; return false; }
         const std::string lvBand = args.size()>=4 ? args[3] : "gm";
         const std::string clsChoice = args.size()>=5 ? args[4] : "random";
         return SpawnMode(gm, beh, a, lvBand, clsChoice, reply);

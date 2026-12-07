@@ -12,16 +12,17 @@
 
 namespace
 {
-    const char* kModeIds[7] = { "town", "level", "party", "vendor", "follow", "duel", "war" };
-    // TIS-620 Thai labels: Town, Level, Party, Vendor, Follow GM, PvP, War
-    const char* kModeLabels[7] = {
+    const char* kModeIds[8] = { "town", "level", "party", "vendor", "follow", "duel", "war", "guild" };
+    // TIS-620 Thai labels: Town, Level, Party, Vendor, Follow GM, PvP, War, Guild
+    const char* kModeLabels[8] = {
         "\xE0\xC1\xD7\xCD\xA7",
         "\xE0\xA1\xE7\xBA\xE0\xC7\xC5",
         "\xBB\xD2\xC3\xEC\xB5\xD5\xE9",
         "\xC3\xE9\xD2\xB9\xA4\xE9\xD2",
         "\xB5\xD2\xC1 GM",
         "PvP",
-        "\xE0\xA2\xE9\xD2\xC7\xCD\xC3\xEC"
+        "\xE0\xA2\xE9\xD2\xC7\xCD\xC3\xEC",
+        "\xA1\xD4\xC5\xB4\xEC"
     };
 
     const char* kAmountIds[4] = { "5", "10", "20", "50" };
@@ -32,7 +33,7 @@ namespace
 
     const char* ThaiModeName(const std::string& id)
     {
-        for (int i = 0; i < 7; ++i)
+        for (int i = 0; i < 8; ++i)
             if (id == kModeIds[i]) return kModeLabels[i];
         return id.c_str();
     }
@@ -95,9 +96,9 @@ void CAIControlWindow::CreateSubControl()
     addPanel(UIRECT(10, 164, 580, 214));
     addPanel(UIRECT(10, 384, 580, 106));
 
-    // Row 1: 7 Mode buttons
+    // Row 1: 8 Mode buttons
     for (int i = 0; i < ModeCount; ++i)
-        m_modeBtns[i] = MakeButton(UIRECT(16.0f + i * 81.5f, 36.0f, 78.0f, 22.0f), kModeLabels[i], AI_MODE_0 + i);
+        m_modeBtns[i] = MakeButton(UIRECT(16.0f + i * 71.5f, 36.0f, 68.0f, 22.0f), kModeLabels[i], AI_MODE_0 + i);
 
     // Row 2: Amount (4) + Level (4)
     for (int i = 0; i < AmountCount; ++i)

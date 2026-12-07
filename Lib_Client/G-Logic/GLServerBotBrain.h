@@ -16,7 +16,8 @@ enum EBotBehavior
     BOT_BEHAVIOR_VENDOR = 4,
     BOT_BEHAVIOR_FOLLOW_GM = 5,
     BOT_BEHAVIOR_DUEL = 6,
-    BOT_BEHAVIOR_WAR = 7
+    BOT_BEHAVIOR_WAR = 7,
+    BOT_BEHAVIOR_GUILD = 8
 };
 
 struct SBotBrainState
@@ -51,6 +52,7 @@ namespace GLServerBotBrain
         case BOT_BEHAVIOR_FOLLOW_GM: return "follow";
         case BOT_BEHAVIOR_DUEL:      return "duel";
         case BOT_BEHAVIOR_WAR:       return "war";
+        case BOT_BEHAVIOR_GUILD:     return "guild";
         default:                     return "custom";
         }
     }
@@ -96,8 +98,11 @@ namespace GLServerBotBrain
         const bool combat = (brain.behavior == BOT_BEHAVIOR_LEVELING ||
                              brain.behavior == BOT_BEHAVIOR_PARTY ||
                              brain.behavior == BOT_BEHAVIOR_DUEL ||
-                             brain.behavior == BOT_BEHAVIOR_WAR);
-        const bool pvp = (brain.behavior == BOT_BEHAVIOR_DUEL || brain.behavior == BOT_BEHAVIOR_WAR);
+                             brain.behavior == BOT_BEHAVIOR_WAR ||
+                             brain.behavior == BOT_BEHAVIOR_GUILD);
+        const bool pvp = (brain.behavior == BOT_BEHAVIOR_DUEL ||
+                          brain.behavior == BOT_BEHAVIOR_WAR ||
+                          brain.behavior == BOT_BEHAVIOR_GUILD);
         actor->m_pAutoPilot->SetServerControlled(combat, pvp, cfg.leashRadius);
         if (combat)
         {
