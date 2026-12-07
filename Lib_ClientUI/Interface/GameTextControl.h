@@ -2,7 +2,7 @@
 
 #include "../../Lib_Engine/GUInterface/GameTextLoader.h"
 
-//	°ÔÀÓ ÅØ½ºÆ®
+//	ê²Œì„ í…ìŠ¤íŠ¸
 struct SGAMEWORD
 {
 	/////////////////////////////////////////////////////////////////////////////
@@ -12,7 +12,7 @@ struct SGAMEWORD
 	NS_TEXT_LOADER::STRFLAG		mapFlags;
 };
 
-//	°ÔÀÓ ÅØ½ºÆ®
+//	ê²Œì„ í…ìŠ¤íŠ¸
 struct SGAMEINTEXT
 {
 	/////////////////////////////////////////////////////////////////////////////
@@ -22,7 +22,7 @@ struct SGAMEINTEXT
 	NS_TEXT_LOADER::STRFLAG		mapFlags;
 };
 
-//	°ÔÀÓ ÅØ½ºÆ®
+//	ê²Œì„ í…ìŠ¤íŠ¸
 struct SGAMEEXTEXT
 {
 	/////////////////////////////////////////////////////////////////////////////
@@ -32,7 +32,7 @@ struct SGAMEEXTEXT
 	NS_TEXT_LOADER::STRFLAG		mapFlags;
 };
 
-//	¼­¹ö ÅØ½ºÆ®
+//	ì„œë²„ í…ìŠ¤íŠ¸
 struct SSERVERTEXT
 {
 	/////////////////////////////////////////////////////////////////////////////
@@ -68,6 +68,7 @@ public:
 
 public:
 	const CString & GetGameWord( std::string strKey, int Index = 0 );
+	bool HasGameWord( const std::string& strKey ) const { return m_GameWord.mapFlags.find( strKey ) != m_GameWord.mapFlags.end(); }
 	const CString & GetGameInText( std::string strKey, int Index = 0 );
 	const CString & GetGameExText( std::string strKey, int Index = 0 );
 	const CString & GetServerText( std::string strKey, int nIndex = 0 );

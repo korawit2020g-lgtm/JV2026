@@ -120,7 +120,7 @@ void CGlobalRankingWindow::DefaultPos()
 		m_RcButton[4] = UIRECT(245.00, 22.00, 58.00, 19.00);
 	}
 	
-	if ( RPARAM::dwGlobalRankingClass == 4 ) // Shamman
+	if ( RPARAM::dwGlobalRankingClass == 4 ) // Brawler, Swords, Archer, Shaman + Gunner (Extreme/Assassin disabled)
 	{
 		m_RcButton[0] = UIRECT(5.00, 22.00, 58.00, 19.00);
 		m_RcButton[1] = UIRECT(65.00, 22.00, 58.00, 19.00);
@@ -128,9 +128,10 @@ void CGlobalRankingWindow::DefaultPos()
 		m_RcButton[3] = UIRECT(185.00, 22.00, 58.00, 19.00);
 		m_RcButton[4] = UIRECT(245.00, 22.00, 58.00, 19.00);
 		m_RcButton[5] = UIRECT(305.00, 22.00, 58.00, 19.00);
-		m_RcButton[6] = UIRECT(365.00, 22.00, 58.00, 19.00);		//shaman 4class button
-		m_RcButton[7] = UIRECT(425.00, 22.00, 58.00, 19.00);//archer
-		m_RcButton[8] = UIRECT(485.00, 22.00, 58.00, 19.00);//shamman
+		m_RcButton[6] = UIRECT(365.00, 22.00, 58.00, 19.00);
+		m_RcButton[7] = UIRECT(425.00, 22.00, 58.00, 19.00);
+		m_RcButton[8] = UIRECT(485.00, 22.00, 58.00, 19.00);
+		m_RcButton[10] = UIRECT(545.00, 22.00, 58.00, 19.00); // Gunner
 	}
 	else if ( RPARAM::dwGlobalRankingClass == 5 ) // Extreme
 	{
@@ -186,7 +187,10 @@ void CGlobalRankingWindow::DefaultPos()
 		m_pButtonTab_[i]->AlignSubControl(RcOLD, RcNEW1);
 		m_pButtonTab_[i]->SetLocalPos(RcNEW1);
 		m_pButtonTab_[i]->SetGlobalPos(RcNEW1);
-		m_pButtonTab_[i]->SetOneLineText((char*)ID2GAMEWORD("GLOBAL_RANKING_WINDOW_BUTTON", i));
+		const char* szTab = (i == 10) ? "Gunner" : ID2GAMEWORD("GLOBAL_RANKING_WINDOW_BUTTON", i);
+		m_pButtonTab_[i]->SetOneLineText((char*)szTab);
+		if (i == 9 || i == 11)
+			m_pButtonTab_[i]->SetVisibleSingle(FALSE);
 	}
 
 	// m_pWhiteBG

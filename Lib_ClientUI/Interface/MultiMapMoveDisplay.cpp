@@ -110,7 +110,10 @@ void CMultiMapMoveDisplay::CreateSubControl ()
 
 void CMultiMapMoveDisplay::DoMAPMOVE ()
 {
-	GLGaeaClient::GetInstance().GetCharacter()->ReqGateOut( m_dwSelected );
+	DWORD dwIndex = ( m_dwSelected < MAX_SELECTION && m_dwSelectionIndex[m_dwSelected] != DxLandGate::GATE_OUT_INDEX_NULL )
+		? m_dwSelectionIndex[m_dwSelected]
+		: m_dwSelected;
+	GLGaeaClient::GetInstance().GetCharacter()->ReqGateOut( dwIndex );
 }
 
 void CMultiMapMoveDisplay::TranslateUIMessage ( UIGUID ControlID, DWORD dwMsg )
@@ -260,7 +263,12 @@ void CMultiMapMoveDisplay::SetSelectionData()
 					sData.dwIndex = i;
 
 					if ( dwNameINDEX != DxLandGate::GATE_OUT_INDEX_NULL && strNameKEY.size() )
-						sData.strText = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+					{
+						if ( CGameTextMan::GetInstance().HasGameWord( strNameKEY ) )
+							sData.strText = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+						else
+							sData.strText = strNameKEY;
+					}
 
 					if ( sData.strText.empty() )
 						sData.strText = pMapNode->strMapName.c_str();

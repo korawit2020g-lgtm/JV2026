@@ -22,8 +22,8 @@
 
 CCharacterCreatePageSet::CCharacterCreatePageSet ()
 	: m_bUseCancel( TRUE )
-	, m_bCreateClassExtremeM( TRUE )
-	, m_bCreateClassExtremeW( TRUE )
+	, m_bCreateClassExtremeM( FALSE )
+	, m_bCreateClassExtremeW( FALSE )
 	, m_nSelectedSchool( -1 )
 	, m_nSelectedSex( -1 )
 	, m_nSelectedClass( -1 )
@@ -33,7 +33,7 @@ CCharacterCreatePageSet::CCharacterCreatePageSet ()
 
 	/* class create control, Juver, 2018/02/28 */
 	, m_bCreateClassGunner(RPARAM::bCreateGunner)
-	, m_bCreateClassAssassin(RPARAM::bCreateAssassin)
+	, m_bCreateClassAssassin( FALSE )
 	, m_bCreateClassMagician(RPARAM::bCreateMagician)
 {
 	for( int i=0; i<GLSCHOOL_NUM; ++i ){

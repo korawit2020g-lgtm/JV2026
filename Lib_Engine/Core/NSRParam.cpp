@@ -133,7 +133,7 @@ namespace RPARAM
 	BOOL use_login_control_md5 = FALSE;
 
 	BOOL bCreateGunner = TRUE;
-	BOOL bCreateAssassin = TRUE;
+	BOOL bCreateAssassin = FALSE;
 	BOOL bCreateMagician = FALSE;
 
 	std::string strLoginMapFile = "log_in.wld";

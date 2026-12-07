@@ -154,7 +154,7 @@ void CNameDisplay::CreateSubControl ()
 //	m_pNameBox = pNameBox;
 //#endif
 
-	m_rcNameBox = m_pNameBox->GetLocalPos(); // MEMO : ±âº» ·ÎÄÃÆ÷Áö¼Ç ÀúÀå
+	m_rcNameBox = m_pNameBox->GetLocalPos(); // MEMO : ê¸°ë³¸ ë¡œì»¬í¬ì§€ì…˜ ì €ìž¥
 
 	{
 		CString strSchoolMark[] = 
@@ -464,7 +464,7 @@ void CNameDisplay::SetClubName ( const CString& strName, const D3DCOLOR& dwColor
 {
 	if ( m_pNameBox->GetCount () )
 	{
-		GASSERT ( 0 && "Å¬·´ ÀÌ¸§ ¼³Á¤ ¼ø¼­°¡ ÀûÀýÇÏÁö ¾Ê½À´Ï´Ù." );
+		GASSERT ( 0 && "í´ëŸ½ ì´ë¦„ ì„¤ì • ìˆœì„œê°€ ì ì ˆí•˜ì§€ ì•ŠìŠµë‹ˆë‹¤." );
 		return ;
 	}
 	
@@ -477,20 +477,20 @@ void CNameDisplay::SetClubName ( const CString& strName, const D3DCOLOR& dwColor
 	}
 	
 	m_pNameBox->AddTextNoSplit( strName, dwColor );
-	m_pClubMark->SetVisibleSingle ( TRUE );
-	m_bClub = true; // MEMO : Å¬·´À¸·Î ¼³Á¤
+	m_pClubMark->SetVisibleSingle ( m_sDISP_INFO.m_dwCLUB_MARK_VER != 0 );
+	m_bClub = true; // MEMO : í´ëŸ½ìœ¼ë¡œ ì„¤ì •
 }
 
 void CNameDisplay::SetPetOwnerName( const CString& strName, const D3DCOLOR& dwColor )
 {
 	if ( m_pNameBox->GetCount () )
 	{
-		GASSERT ( 0 && "Æê ÀÌ¸§ ¼³Á¤ ¼ø¼­°¡ ÀûÀýÇÏÁö ¾Ê½À´Ï´Ù." );
+		GASSERT ( 0 && "íŽ« ì´ë¦„ ì„¤ì • ìˆœì„œê°€ ì ì ˆí•˜ì§€ ì•ŠìŠµë‹ˆë‹¤." );
 		return ;
 	}
 
 	m_pNameBox->AddTextNoSplit( strName, dwColor );
-	m_bClub = true; // MEMO : Å¬·´À¸·Î ¼³Á¤
+	m_bClub = true; // MEMO : í´ëŸ½ìœ¼ë¡œ ì„¤ì •
 }
 
 HRESULT CNameDisplay::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
@@ -506,8 +506,8 @@ HRESULT CNameDisplay::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
 	HRESULT hr = S_OK;
 
 //#if defined( BUILD_EP7 ) || defined( BUILD_EP6 ) || defined( BUILD_EP4 )
-	// MEMO : ¾Æ·¡ ÄÚµå´Â Å×½ºÆ® ¿ëÀÔ´Ï´Ù.
-	// ³ªÁß¿¡ ¸Þ¼¼Áö¸¦ ¹ÞÀ» ¶§¸¸ º¯°æµÇµµ·Ï ¼öÁ¤ÇØ¾ß ÇÕ´Ï´Ù.
+	// MEMO : ì•„ëž˜ ì½”ë“œëŠ” í…ŒìŠ¤íŠ¸ ìš©ìž…ë‹ˆë‹¤.
+	// ë‚˜ì¤‘ì— ë©”ì„¸ì§€ë¥¼ ë°›ì„ ë•Œë§Œ ë³€ê²½ë˜ë„ë¡ ìˆ˜ì •í•´ì•¼ í•©ë‹ˆë‹¤.
 
 	if ( ROPTION::bShowNameBackground )
 	{
@@ -537,6 +537,9 @@ HRESULT CNameDisplay::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
 		hr = CUIGroup::Render ( pd3dDevice );
 		if ( FAILED ( hr ) ) return hr;
 	}
+	if ( m_sDISP_INFO.m_dwCLUB_MARK_VER == 0 )
+		return hr;
+
 	m_pClubMark->SetVisibleSingle ( TRUE );
 
 	const int nSERVER = GLGaeaClient::GetInstance().GetCharacter()->m_dwServerID;
@@ -551,7 +554,7 @@ HRESULT CNameDisplay::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
 	m_pClubMark->SetGlobalPos( UIRECT( ceil(rcGlobalPos.left), ceil(rcGlobalPos.top),
 										ceil(rcGlobalPos.sizeX), ceil(rcGlobalPos.sizeY) ) );
 
-	//	¸¸µé¾î¾ßÇÔ
+	//	ë§Œë“¤ì–´ì•¼í•¨
 	m_pClubMark->SetTexture ( sMarkData.pddsTexture );
 	hr = m_pClubMark->Render ( pd3dDevice );
 

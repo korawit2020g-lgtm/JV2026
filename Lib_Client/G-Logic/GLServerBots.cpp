@@ -476,14 +476,22 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         {
             std::vector<unsigned> validClasses;
             for (unsigned c = 0; c < GLCI_NUM_8CLASS; ++c)
+            {
+                // Disable Extreme (4,5) and Assassin (12,13) in AI
+                if (c == GLCI_EXTREME_M || c == GLCI_EXTREME_W || c == GLCI_ASSASSIN_M || c == GLCI_ASSASSIN_W) continue;
                 if (GLCONST_CHAR::VAID_CHAR_DATA2(school, static_cast<EMCHARINDEX>(c)))
                     validClasses.push_back(c);
+            }
             if (!validClasses.empty()) cls = validClasses[static_cast<size_t>(rand()) % validClasses.size()];
         }
+        if (cls == GLCI_EXTREME_M || cls == GLCI_EXTREME_W || cls == GLCI_ASSASSIN_M || cls == GLCI_ASSASSIN_W)
+            cls = GLCI_BRAWLER_M;
         if (!GLCONST_CHAR::VAID_CHAR_DATA2(school, static_cast<EMCHARINDEX>(cls)))
         {
             school = gm->m_wSchool;
             cls = static_cast<unsigned>(CharClassToIndex(gm->m_emClass));
+            if (cls == GLCI_EXTREME_M || cls == GLCI_EXTREME_W || cls == GLCI_ASSASSIN_M || cls == GLCI_ASSASSIN_W)
+                cls = GLCI_BRAWLER_M;
         }
 
         unsigned level = gm->m_wLevel ? static_cast<unsigned>(gm->m_wLevel) : 50u;
@@ -519,7 +527,9 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         data->m_dwServerID = gm->m_dwServerID;
         data->m_dwGuild = CLUB_NULL;
         data->m_dwUserLvl = NSUSER_TYPE::USER_TYPE_COMMON;
-        data->m_wCaptureTheFlagTeam = static_cast<WORD>(n % 2);
+        data->m_wCaptureTheFlagTeam = (behavior == BOT_BEHAVIOR_WAR && warEventName && strcmp(warEventName, "ctf") == 0)
+            ? static_cast<WORD>(n % 2)
+            : static_cast<WORD>(CAPTURE_THE_FLAG_TEAM_SIZE);
         data->m_sStartMapID = map;
         data->m_dwStartGate = UINT_MAX;
 
@@ -561,6 +571,66 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
                 {
                     data->m_PutOnItems[slot] = SITEMCUSTOM();
                     data->m_PutOnItems[slot].sNativeID = id;
+                }
+            }
+        }
+
+        // Auto-equip real class armor & weapon from GLItemMan for any empty slot
+        {
+            static const struct { EMSLOT slot; EMSUIT suit; } kAutoSlots[] = {
+                { SLOT_RHAND, SUIT_HANDHELD },
+                { SLOT_UPPER, SUIT_UPPER },
+                { SLOT_LOWER, SUIT_LOWER },
+                { SLOT_HAND,  SUIT_HAND },
+                { SLOT_FOOT,  SUIT_FOOT }
+            };
+            static std::map<DWORD, std::vector<SNATIVEID>> s_gearCache;
+            for (size_t si = 0; si < _countof(kAutoSlots); ++si)
+            {
+                const unsigned slot = static_cast<unsigned>(kAutoSlots[si].slot);
+                if (data->m_PutOnItems[slot].sNativeID != NATIVEID_NULL()) continue;
+                const DWORD cacheKey = (cls << 8) | slot;
+                std::vector<SNATIVEID>& pool = s_gearCache[cacheKey];
+                if (pool.empty())
+                {
+                    for (WORD mid = 0; mid < GLItemMan::MAX_MID; ++mid)
+                    {
+                        for (WORD sid = 0; sid < GLItemMan::MAX_SID; ++sid)
+                        {
+                            SITEM* pIt = GLItemMan::GetInstance().GetItem(mid, sid);
+                            if (!pIt || pIt->sBasicOp.emItemType != ITEM_SUIT) continue;
+                            if (pIt->sSuitOp.emSuit != kAutoSlots[si].suit) continue;
+                            if (!(pIt->sBasicOp.dwReqCharClass & charClass)) continue;
+                            if (pIt->sBasicOp.IsDISGUISE()) continue;
+                            if (pIt->sBasicOp.wReqLevelDW > 260) continue;
+                            pool.push_back(SNATIVEID(mid, sid));
+                        }
+                    }
+                }
+                if (!pool.empty())
+                {
+                    std::vector<SNATIVEID> eligible;
+                    const WORD minPref = level > 30 ? static_cast<WORD>(level / 2) : 0;
+                    for (size_t k = 0; k < pool.size(); ++k)
+                    {
+                        SITEM* pIt = GLItemMan::GetInstance().GetItem(pool[k]);
+                        if (pIt && pIt->sBasicOp.wReqLevelDW <= level && pIt->sBasicOp.wReqLevelDW >= minPref)
+                            eligible.push_back(pool[k]);
+                    }
+                    if (eligible.empty())
+                    {
+                        for (size_t k = 0; k < pool.size(); ++k)
+                        {
+                            SITEM* pIt = GLItemMan::GetInstance().GetItem(pool[k]);
+                            if (pIt && pIt->sBasicOp.wReqLevelDW <= level)
+                                eligible.push_back(pool[k]);
+                        }
+                    }
+                    const SNATIVEID chosenId = !eligible.empty()
+                        ? eligible[static_cast<size_t>(rand()) % eligible.size()]
+                        : pool[static_cast<size_t>(rand()) % pool.size()];
+                    data->m_PutOnItems[slot] = SITEMCUSTOM();
+                    data->m_PutOnItems[slot].sNativeID = chosenId;
                 }
             }
         }
