@@ -248,7 +248,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 		MsgSelcharChangeMail( pMsg );
 		break;
 
-	// Field/DB->Agent messages routed with client's dwClientID (< m_nMaxClient)
+	// Field->Agent messages routed on paired Field transport slot (dwClient >= m_nMaxClient)
 	case NET_MSG_GCTRL_REQ_RECALL_AG:
 	case NET_MSG_REQ_MUST_LEAVE_MAP_AG:
 	case NET_MSG_GCTRL_REQ_TELEPORT_AG:
@@ -258,7 +258,20 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	case NET_MSG_GCTRL_REQ_REBIRTH_FB:
 	case NET_MSG_GCTRL_REQ_SERVER_CLUB_BATTLE_REMAIN_AG:
 	case NET_MSG_GCTRL_REQ_SERVER_CLUB_DEATHMATCH_REMAIN_AG:
-		GLAgentServer::GetInstance().MsgProcess( nmg, dwClient, dwGaeaID );
+		{
+			DWORD dwMAX_CLIENT = (DWORD) m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT )
+			{
+				CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed internal msg %d from client %u"), nmg->nType, dwClient );
+				CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+					"Action=DISCONNECTED Reason=SPOOFED_INTERNAL_MSG ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
+					dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
+				CloseClient( dwClient );
+				return NET_ERROR;
+			}
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
+			GLAgentServer::GetInstance().MsgProcess( nmg, dwAgentClient, dwGaeaID );
+		}
 		break;
 
 	case NET_MSG_GCTRL_ACTSTATE:
