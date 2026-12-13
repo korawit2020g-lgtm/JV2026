@@ -887,11 +887,11 @@ HRESULT GLCharacter::SkinLoad ( LPDIRECT3DDEVICEQ pd3dDevice )
 
 
 
-	// Note : 1.AABB Box¸¦ °¡Á®¿Â´Ù. 2.³ôÀÌ¸¦ °è»êÇØ ³õ´Â´Ù.
+	// Note : 1.AABB Boxë¥¼ ê°€ì ¸ì˜¨ë‹¤. 2.ë†’ì´ë¥¼ ê³„ì‚°í•´ ë†“ëŠ”ë‹¤.
 	m_pSkinChar->GetAABBBox( m_vMaxOrg, m_vMinOrg );
 	m_fHeight = m_vMaxOrg.y - m_vMinOrg.y;
 
-	//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+	//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 	//
 	if ( m_pSkinChar )
 	{
@@ -904,7 +904,7 @@ HRESULT GLCharacter::SkinLoad ( LPDIRECT3DDEVICEQ pd3dDevice )
 		}
 	}
 
-	//	Note : ½ºÅ³ ¹öÇÁ, »óÅÂÀÌ»ó È¿°ú »ı¼º.
+	//	Note : ìŠ¤í‚¬ ë²„í”„, ìƒíƒœì´ìƒ íš¨ê³¼ ìƒì„±.
 	FACTEFF::ReNewEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT, m_sSTATEBLOWS, m_matTrans, m_vDir );
 
 	if( GLCONST_CHAR::cCONSTCLASS[emIndex].strCLASS_EFFECT.size() != 0 )
@@ -934,11 +934,11 @@ HRESULT GLCharacter::SkinLoadForTool( LPDIRECT3DDEVICEQ pd3dDevice, const char* 
 
 
 
-	// Note : 1.AABB Box¸¦ °¡Á®¿Â´Ù. 2.³ôÀÌ¸¦ °è»êÇØ ³õ´Â´Ù.
+	// Note : 1.AABB Boxë¥¼ ê°€ì ¸ì˜¨ë‹¤. 2.ë†’ì´ë¥¼ ê³„ì‚°í•´ ë†“ëŠ”ë‹¤.
 	m_pSkinChar->GetAABBBox( m_vMaxOrg, m_vMinOrg );
 	m_fHeight = m_vMaxOrg.y - m_vMinOrg.y;
 
-	//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+	//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 	//
 	if ( m_pSkinChar )
 	{
@@ -951,7 +951,7 @@ HRESULT GLCharacter::SkinLoadForTool( LPDIRECT3DDEVICEQ pd3dDevice, const char* 
 		}
 	}
 
-	//	Note : ½ºÅ³ ¹öÇÁ, »óÅÂÀÌ»ó È¿°ú »ı¼º.
+	//	Note : ìŠ¤í‚¬ ë²„í”„, ìƒíƒœì´ìƒ íš¨ê³¼ ìƒì„±.
 	FACTEFF::ReNewEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT, m_sSTATEBLOWS, m_matTrans, m_vDir );
 
 	if( GLCONST_CHAR::cCONSTCLASS[emIndex].strCLASS_EFFECT.size() != 0 )
@@ -973,14 +973,14 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 
 	m_dwTransfromSkill = SNATIVEID::ID_NULL;
 
-	//	Note : ÄÉ¸¯ÅÍÀÇ ¿ÜÇüÀ» ¼³Á¤.
+	//	Note : ì¼€ë¦­í„°ì˜ ì™¸í˜•ì„ ì„¤ì •.
 	if ( pCharData2 )										SCHARDATA2::Assign ( *pCharData2 );
 	else if ( GLCONST_CHAR::VAID_CHAR_DATA2(0,GLCI_SWORDSMAN_M) )	SCHARDATA2::Assign ( GLCONST_CHAR::GET_CHAR_DATA2(0,GLCI_SWORDSMAN_M) );
 
     m_cInventory.SetAddLine ( GetOnINVENLINE(), true );
 	CInnerInterface::GetInstance().SetInventorySlotViewSize ( EM_INVEN_DEF_SIZE_Y + GetOnINVENLINE() );
 
-	// º£Æ®³² ÀÎº¥Åä¸®´Â ¼¼·Î°¡ 10Ä­ÀÌ¹Ç·Î 6Ä­À» ´õ Ãß°¡ÇÑ´Ù.
+	// ë² íŠ¸ë‚¨ ì¸ë²¤í† ë¦¬ëŠ” ì„¸ë¡œê°€ 10ì¹¸ì´ë¯€ë¡œ 6ì¹¸ì„ ë” ì¶”ê°€í•œë‹¤.
 #if defined(VN_PARAM) //vietnamtest%%%
 	m_cVietnamInventory.SetAddLine ( 6, true );
 #endif	
@@ -988,7 +988,7 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 	GLCHARLOGIC_CLIENT::INIT_DATA ( FALSE, TRUE );
 	m_sCONFTING.RESET();
 
-	//	ÃÊ±â ·± ½ºÅ³ ÁöÁ¤.
+	//	ì´ˆê¸° ëŸ° ìŠ¤í‚¬ ì§€ì •.
 	if ( m_wSKILLQUICK_ACT < EMSKILLQUICK_SIZE )
 	{
 		m_sRunSkill = m_sSKILLQUICK[m_wSKILLQUICK_ACT];
@@ -998,11 +998,11 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 	if ( FAILED(hr) )	return hr;
 
 
-	//	Note : ÀÌµ¿ Á¦¾î ÃÊ±âÈ­.
+	//	Note : ì´ë™ ì œì–´ ì´ˆê¸°í™”.
 	if ( pvPos )	m_vPos = *pvPos;
 	else			m_vPos = m_vStartPos;
 	
-	//	Note : Çü»ó À§Ä¡ ÃÊ±âÈ­.
+	//	Note : í˜•ìƒ ìœ„ì¹˜ ì´ˆê¸°í™”.
 	D3DXMatrixTranslation ( &m_matTrans, m_vPos.x, m_vPos.y, m_vPos.z );
 
 	m_actorMove.SetMaxSpeed ( GLCONST_CHAR::cCONSTCLASS[m_CHARINDEX].fWALKVELO );
@@ -1050,7 +1050,7 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 	NETSEND ( &NetMsg );
 
 #if defined(VN_PARAM) //vietnamtest%%%
-	// ÀÌµ¿ ÇÒ ¶§¸¶´Ù º£Æ®³² Å½´Ğ ½Ã½ºÅÛ ½Ã°£À» ¿äÃ»ÇÑ´Ù.
+	// ì´ë™ í•  ë•Œë§ˆë‹¤ ë² íŠ¸ë‚¨ íƒë‹‰ ì‹œìŠ¤í…œ ì‹œê°„ì„ ìš”ì²­í•œë‹¤.
 	GLMSG::SNETPC_VIETNAM_TIME_REQ NetVietnamMsg;
 	NetMsg.dwGaeaID	= m_dwGaeaID;	
 	NETSENDTOFIELD ( &NetVietnamMsg );
@@ -1142,10 +1142,10 @@ const SITEMCUSTOM& GLCharacter::GET_PRETRADE_ITEM ()
 
 void GLCharacter::ReSelectAnimation ()
 {
-	// Á¦½ºÃ³ÁßÀÌ¸é ¾Ö´Ï¸ŞÀÌ¼Ç ¸®¼Â ¾ÈÇÔ.
+	// ì œìŠ¤ì²˜ì¤‘ì´ë©´ ì• ë‹ˆë©”ì´ì…˜ ë¦¬ì…‹ ì•ˆí•¨.
 	if ( !IsACTION ( GLAT_TALK ) && !IsACTION( GLAT_GATHERING ) )
 	{
-		//	Note : ¿¡´Ï¸ŞÀÌ¼Ç ÃÊ±âÈ­.
+		//	Note : ì—ë‹ˆë©”ì´ì…˜ ì´ˆê¸°í™”.
 		//
 
 		/*vehicle system, Juver, 2017/08/07 */
@@ -1181,14 +1181,14 @@ HRESULT GLCharacter::ReBirth ( WORD wHP, WORD wMP, WORD wSP, D3DXVECTOR3 vPos, b
 {
 	FACTEFF::DeleteEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT, m_sSTATEBLOWS );
 
-	//	ºÎÈ°½Ã Ã¤·ÂÄ¡ È¸º¹°ª.
+	//	ë¶€í™œì‹œ ì±„ë ¥ì¹˜ íšŒë³µê°’.
 	INIT_RECOVER ();
 
 	m_sHP.wNow = wHP;
 	m_sMP.wNow = wMP;
 	m_sSP.wNow = wSP;
 
-	//	ÀÌµ¿µÈ ¸ã¿¡ ÀûÀÀ.
+	//	ì´ë™ëœ ë©¥ì— ì ì‘.
 	MoveActiveMap ( GLGaeaClient::GetInstance().GetActiveMap()->GetNaviMesh(), vPos, bWait );
 
 	TurnAction ( GLAT_IDLE );
@@ -1213,7 +1213,7 @@ HRESULT GLCharacter::MoveActiveMap ( NavigationMesh* pNavi, const D3DXVECTOR3 &v
 {
 	if ( bWait ) DoActWait ();
 
-	//	Note : ÀÌµ¿ Á¦¾î ÃÊ±âÈ­.
+	//	Note : ì´ë™ ì œì–´ ì´ˆê¸°í™”.
 	m_vPos = vPos;
 
 	m_actorMove.Stop ();
@@ -1225,13 +1225,13 @@ HRESULT GLCharacter::MoveActiveMap ( NavigationMesh* pNavi, const D3DXVECTOR3 &v
 
 	ReSetSTATE(EM_REQ_GATEOUT);
 
-	// ÀÌµ¿ ÇÒ ¶§¸¶´Ù ÀÌº¥Æ® ½Ã°£À» ¿äÃ»ÇÑ´Ù.
+	// ì´ë™ í•  ë•Œë§ˆë‹¤ ì´ë²¤íŠ¸ ì‹œê°„ì„ ìš”ì²­í•œë‹¤.
 	GLMSG::SNET_GM_LIMIT_EVENT_TIME_REQ NetMsg;
 	NetMsg.dwGaeaID	= m_dwGaeaID;
 	NETSEND ( &NetMsg );
 
 #if defined(VN_PARAM) //vietnamtest%%%
-	// ÀÌµ¿ ÇÒ ¶§¸¶´Ù º£Æ®³² Å½´Ğ ½Ã½ºÅÛ ½Ã°£À» ¿äÃ»ÇÑ´Ù.
+	// ì´ë™ í•  ë•Œë§ˆë‹¤ ë² íŠ¸ë‚¨ íƒë‹‰ ì‹œìŠ¤í…œ ì‹œê°„ì„ ìš”ì²­í•œë‹¤.
 	GLMSG::SNETPC_VIETNAM_TIME_REQ NetVietnamMsg;
 	NetMsg.dwGaeaID	= m_dwGaeaID;	
 	NETSENDTOFIELD ( &NetVietnamMsg );
@@ -1275,7 +1275,7 @@ HRESULT GLCharacter::MoveActiveMap ( NavigationMesh* pNavi, const D3DXVECTOR3 &v
 }
 
 // *****************************************************
-// Desc: ÀåÂøÇÑ ¾ÆÀÌÅÛ ¾÷µ¥ÀÌÆ®
+// Desc: ì¥ì°©í•œ ì•„ì´í…œ ì—…ë°ì´íŠ¸
 // *****************************************************
 HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 {
@@ -1292,13 +1292,13 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 
 	if ( bChangeFace )
 	{
-		// ¾ó±¼
+		// ì–¼êµ´
 		if ( sCONST.dwHEADNUM > m_wFace )
 		{
 			std::string strHEAD_CPS = sCONST.strHEAD_CPS[m_wFace];
 		
 			PDXCHARPART pCharPart = NULL;
-			pCharPart = m_pSkinChar->GetPiece(PIECE_HEAD);		//	ÇöÀç ÀåÂø ½ºÅ².
+			pCharPart = m_pSkinChar->GetPiece(PIECE_HEAD);		//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 			if ( pCharPart && strcmp(strHEAD_CPS.c_str(),pCharPart->m_szFileName) )
 			{
@@ -1306,7 +1306,7 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 			}
 		}
 	}
-	// Çì¾î½ºÅ¸ÀÏ
+	// í—¤ì–´ìŠ¤íƒ€ì¼
 	if( bChangeHair )
 	{
 		if ( sCONST.dwHAIRNUM > m_wHair )
@@ -1314,7 +1314,7 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 			std::string strHAIR_CPS = sCONST.strHAIR_CPS[m_wHair];
 		
 			PDXCHARPART pCharPart = NULL;
-			pCharPart = m_pSkinChar->GetPiece(PIECE_HAIR);		//	ÇöÀç ÀåÂø ½ºÅ².
+			pCharPart = m_pSkinChar->GetPiece(PIECE_HAIR);		//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 			if ( pCharPart && strcmp(strHAIR_CPS.c_str(),pCharPart->m_szFileName) )
 			{
@@ -1325,10 +1325,10 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 
 	m_pSkinChar->SetHairColor( m_wHairColor );
 
-	// ÀåÂøÇÑ ¾ÆÀÌÅÛ ¾÷µ¥ÀÌÆ®
+	// ì¥ì°©í•œ ì•„ì´í…œ ì—…ë°ì´íŠ¸
 	for ( int i=0; i<SLOT_NSIZE_S_2; i++ )
 	{	
-		// ÇöÀç ÀåÂøÁßÀÎ ¹«±â°¡ ¾Æ´Ï¸é ³Ñ¾î°£´Ù.
+		// í˜„ì¬ ì¥ì°©ì¤‘ì¸ ë¬´ê¸°ê°€ ì•„ë‹ˆë©´ ë„˜ì–´ê°„ë‹¤.
 		if( !IsCurUseArm( EMSLOT(i) ) ) continue;
 
 		SITEMCUSTOM ItemCustom = m_PutOnItems[i];
@@ -1337,7 +1337,7 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 		if ( i == SLOT_LHAND  )	ItemCustom = m_PutOnItems[SLOT_RHAND];
 		if ( i == SLOT_LHAND_S  )	ItemCustom = m_PutOnItems[SLOT_RHAND_S];
 
-		// º¹Àå ¾ÆÀÌÅÛ
+		// ë³µì¥ ì•„ì´í…œ
 		SNATIVEID nidITEM = ItemCustom.nidDISGUISE;
 		if ( nidITEM==SNATIVEID(false) )	nidITEM = ItemCustom.sNativeID;
 
@@ -1508,13 +1508,13 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 		//	};
 		//}
 
-		// À¯È¿ÇÏÁö ¾ÊÀ¸¸é
+		// ìœ íš¨í•˜ì§€ ì•Šìœ¼ë©´
 		if ( nidITEM == SNATIVEID(false) /*|| bReset*/ )
 		{
-			//	Note : ±âº» ½ºÅ²°ú Áö±İ ÀåÂøµÈ ½ºÅ²ÀÌ Æ²¸± °æ¿ì.
+			//	Note : ê¸°ë³¸ ìŠ¤í‚¨ê³¼ ì§€ê¸ˆ ì¥ì°©ëœ ìŠ¤í‚¨ì´ í‹€ë¦´ ê²½ìš°.
 			//	SLOT->PIECE.
-			PDXSKINPIECE pSkinPiece = NULL;	//	±âº» ½ºÅ².
-			PDXCHARPART pCharPart = NULL;	//	ÇöÀç ÀåÂø ½ºÅ².
+			PDXSKINPIECE pSkinPiece = NULL;	//	ê¸°ë³¸ ìŠ¤í‚¨.
+			PDXCHARPART pCharPart = NULL;	//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 			/*ABL system, Juver, 2017/06/02 */
 			DxAttBoneLink* pBoneLink = NULL;
@@ -1523,8 +1523,8 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 			EMPIECECHAR emPiece = SLOT_2_PIECE(EMSLOT(i));
 			if ( emPiece!=PIECE_SIZE )
 			{
-				pSkinPiece = pSkinChar->GetPiece(emPiece);	//	±âº» ½ºÅ².
-				pCharPart = m_pSkinChar->GetPiece(emPiece);	//	ÇöÀç ÀåÂø ½ºÅ².
+				pSkinPiece = pSkinChar->GetPiece(emPiece);	//	ê¸°ë³¸ ìŠ¤í‚¨.
+				pCharPart = m_pSkinChar->GetPiece(emPiece);	//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 				/*ABL system, Juver, 2017/06/02 */
 				pBoneLink = pSkinChar->GetAttBone(emPiece);
@@ -1558,7 +1558,7 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 			if ( piece_reset != PIECE_SIZE )	
 				m_pSkinChar->ResetPiece( piece_reset );
 		}
-		// À¯È¿ÇÏ¸é
+		// ìœ íš¨í•˜ë©´
 		else
 		{
 			SITEM* pItem = GLItemMan::GetInstance().GetItem ( nidITEM );
@@ -1705,7 +1705,7 @@ HRESULT GLCharacter::UpdateSuit( BOOL bChangeHair, BOOL bChangeFace )
 		}
 	}
 
-	//	Note : ½ºÅ³ ¹öÇÁ, »óÅÂÀÌ»ó È¿°ú »ı¼º.
+	//	Note : ìŠ¤í‚¬ ë²„í”„, ìƒíƒœì´ìƒ íš¨ê³¼ ìƒì„±.
 	FACTEFF::ReNewEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT, m_sSTATEBLOWS, m_matTrans, m_vDir );
 
 	if( GLCONST_CHAR::cCONSTCLASS[emIndex].strCLASS_EFFECT.size() != 0 )
@@ -1826,7 +1826,7 @@ enum
 
 BOOL GLCharacter::ActionMoveTo ( float fTime, D3DXVECTOR3 vFromPt, D3DXVECTOR3 vTargetPt, BOOL bContinue, BOOL bREACT )
 {
-	// »óÁ¡ÀÌ °³¼³µÈ »óÅÂ¿¡¼­ ÀÌµ¿ÇÒ ¼ö ¾ø´Ù.
+	// ìƒì ì´ ê°œì„¤ëœ ìƒíƒœì—ì„œ ì´ë™í•  ìˆ˜ ì—†ë‹¤.
 	if ( m_sPMarket.IsOpen() ) return FALSE;
 
 	if ( StateStunGet() )	   return FALSE;
@@ -1840,7 +1840,7 @@ BOOL GLCharacter::ActionMoveTo ( float fTime, D3DXVECTOR3 vFromPt, D3DXVECTOR3 v
 	}
 	if ( !bColl )	return FALSE;
 	
-	//	ÀÌµ¿ÇÏ°íÀÚ ÇÏ´Â ¿µ¿ªÀÌ ¸÷ÀÌ ÀÖ´Â ¿µ¿ª°ú °ãÄ¥ °æ¿ì ÀÌµ¿ ºÒ°¡.
+	//	ì´ë™í•˜ê³ ì í•˜ëŠ” ì˜ì—­ì´ ëª¹ì´ ìˆëŠ” ì˜ì—­ê³¼ ê²¹ì¹  ê²½ìš° ì´ë™ ë¶ˆê°€.
 	bColl = GLGaeaClient::GetInstance().IsCollisionMobToPoint ( vCollPos, CHARACTER_BODY_RADIUS );
 	if ( bColl )	return FALSE;
 
@@ -1855,7 +1855,7 @@ BOOL GLCharacter::ActionMoveTo ( float fTime, D3DXVECTOR3 vFromPt, D3DXVECTOR3 v
 		TurnAction ( GLAT_MOVE );
 		m_sTargetID.vPos = vCollPos;
 
-		//	Note : ÀÌµ¿ ¸Ş½ÃÁö Á¤º¸.
+		//	Note : ì´ë™ ë©”ì‹œì§€ ì •ë³´.
 		GLMSG::SNETPC_GOTO NetMsg;
 		NetMsg.dwActState = m_dwActState;
 		NetMsg.vCurPos = m_vPos;
@@ -1871,7 +1871,7 @@ BOOL GLCharacter::ActionMoveTo ( float fTime, D3DXVECTOR3 vFromPt, D3DXVECTOR3 v
 			DxEffExtra::GetInstance().NewClickEff ( GLCONST_CHAR::strCLICK_EFFECT.c_str(), matTrans, &sTargetID );
 		}
 
-		//	Note : ¸Ş¼¼Áö ¹ß»ı. ( Áö¼ÓÀûÀ¸·Î ¹ß»ıÇÏ´Â ÀÌµ¿ ÄÜÆ®·ÑÁß ÀÏºÎ¸¸ ¸Ş½ÃÁö ¹ß»ı. )
+		//	Note : ë©”ì„¸ì§€ ë°œìƒ. ( ì§€ì†ì ìœ¼ë¡œ ë°œìƒí•˜ëŠ” ì´ë™ ì½˜íŠ¸ë¡¤ì¤‘ ì¼ë¶€ë§Œ ë©”ì‹œì§€ ë°œìƒ. )
 		//
 		if ( bContinue && (m_fLastMsgMoveSend+m_fELAPS_MOVE) > fTime )		return TRUE;
 
@@ -1890,7 +1890,7 @@ BOOL GLCharacter::ActionMoveTo ( float fTime, D3DXVECTOR3 vFromPt, D3DXVECTOR3 v
 
 BOOL GLCharacter::LargeMapMoveTo( D3DXVECTOR3* pPos )
 {
-	// ¹Ì´Ï¸ÊÀ» Å¬¸¯ÇØ¼­ ÀÌµ¿ÇÏ´Â °æ¿ì ( ÁØÇõ )
+	// ë¯¸ë‹ˆë§µì„ í´ë¦­í•´ì„œ ì´ë™í•˜ëŠ” ê²½ìš° ( ì¤€í˜ )
 
 	D3DXVECTOR3 vFrom = *pPos;
 	vFrom.y += 1000.0f;
@@ -1935,14 +1935,14 @@ BOOL GLCharacter::LargeMapTeleportTo( WORD wX, WORD wY )
 
 void GLCharacter::TurnAction ( EMACTIONTYPE toAction )
 {
-	//	Note : ¾Ü ¾×¼Ç ¸®¼Â.
+	//	Note : ì•³ ì•¡ì…˜ ë¦¬ì…‹.
 	//
 	switch ( m_Action )
 	{
 	case GLAT_ATTACK:
 		if ( toAction<=GLAT_TALK )
 		{
-			//	Note : °ø°İ Á¾·á ¸Ş¼¼Áö ¹ß»ı.
+			//	Note : ê³µê²© ì¢…ë£Œ ë©”ì„¸ì§€ ë°œìƒ.
 			GLMSG::SNETPC_ATTACK_CANCEL NetMsg;
 			NETSENDTOFIELD ( &NetMsg );
 		}
@@ -1984,14 +1984,14 @@ void GLCharacter::TurnAction ( EMACTIONTYPE toAction )
 		break;
 	};
 
-	//	Note : ¾×¼Ç ÃÊ±âÈ­.
+	//	Note : ì•¡ì…˜ ì´ˆê¸°í™”.
 	//
 
 	m_Action = toAction;
 
 
 
-	//	Note : ¾×¼Ç ¹Ù²ñ.
+	//	Note : ì•¡ì…˜ ë°”ë€œ.
 	//
 	switch ( m_Action )
 	{
@@ -2049,8 +2049,8 @@ void GLCharacter::TurnAction ( EMACTIONTYPE toAction )
 
 	case GLAT_DIE:
 		{
-			//	Ã¤·ÂÀ» 0·Î ÃÊ±âÈ­.
-			//	( Å¬¶óÀÌ¾ğÆ®¿¡¼­ È¸º¹·® º¸°£À¸·Î ¼­¹ö¿¡¼­ Ã¤·ÂÀÌ 0 ÀÏ¶§ 0°¡ ¾Æ´Ò¼ö ÀÖÀ½ )
+			//	ì±„ë ¥ì„ 0ë¡œ ì´ˆê¸°í™”.
+			//	( í´ë¼ì´ì–¸íŠ¸ì—ì„œ íšŒë³µëŸ‰ ë³´ê°„ìœ¼ë¡œ ì„œë²„ì—ì„œ ì±„ë ¥ì´ 0 ì¼ë•Œ 0ê°€ ì•„ë‹ìˆ˜ ìˆìŒ )
 			m_sHP.wNow = 0;
 			/*dmk14 clear skill delay when died*/
 			PLANDMANCLIENT pLAND = GLGaeaClient::GetInstance().GetActiveMap ();
@@ -2072,7 +2072,7 @@ void GLCharacter::TurnAction ( EMACTIONTYPE toAction )
 		break;
 
 	default:
-		GASSERT("GLCharacter::TurnAction() ÁØºñµÇÁö ¾ÊÀº ACTION ÀÌ µé¾î¿Ô½À´Ï´Ù.");
+		GASSERT("GLCharacter::TurnAction() ì¤€ë¹„ë˜ì§€ ì•Šì€ ACTION ì´ ë“¤ì–´ì™”ìŠµë‹ˆë‹¤.");
 		break;
 	};
 
@@ -2150,7 +2150,7 @@ void GLCharacter::P2PReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 
 	if ( dwML & (DXKEY_UP|DXKEY_DUP) )
 	{
-		//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+		//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 		SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 		m_sREACTION.RESET();
 
@@ -2173,7 +2173,7 @@ void GLCharacter::P2PReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 		{
 			if ( fMoveDist > wP2PAbleDis )
 			{
-				//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+				//	Note : ì´ë™ì§€ì  ì§€ì •.
 				//
 				D3DXVECTOR3 vDir = vTarPos - m_vPos;
 				D3DXVec3Normalize ( &vDir, &vDir );
@@ -2182,7 +2182,7 @@ void GLCharacter::P2PReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 				vMoveTo = m_vPos + vDir*wP2PRange;
 				vMoveTo.y = vTarPos.y;
 
-				//	Note : ¸®¿¢¼Ç µî·Ï.
+				//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 				//
 				m_sREACTION.emREACTION = REACT_P2P;
 				m_sREACTION.sTARID = sTargetID;
@@ -2196,7 +2196,7 @@ void GLCharacter::P2PReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 			return;
 		}
 
-		//	Note : PtoP ¸Ş´º.
+		//	Note : PtoP ë©”ë‰´.
 		//
 		//bool bVALID_CLUB = m_sCLUB.m_dwID!=CLUB_NULL;
 		//bool bMASTER = m_sCLUB.m_dwMasterID==m_dwCharID;
@@ -2212,13 +2212,13 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 {
 	if ( StateStunGet() )	return;	
 
-	// °ø°İ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ Á¾·áÀ¯¹«
+	// ê³µê²©ì• ë‹ˆë©”ì´ì…˜ì´ ì¢…ë£Œìœ ë¬´
 	if ( !m_bAttackable ) return;
 
 	PLANDMANCLIENT pLand = GLGaeaClient::GetInstance().GetActiveMap();
 	if ( pLand && pLand->IsPeaceZone() )	return;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
@@ -2234,7 +2234,7 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	bool bToReturn = false;
 	
 
-	//	Note : Àå°Å¸® ¹«±âÀÏ °æ¿ì¸¸ °ø°İ°¡´É°Å¸®¿¡ »çÁ¤°Å¸® ¿É¼Ç °ªÀ» ´õÇØÁÜ.
+	//	Note : ì¥ê±°ë¦¬ ë¬´ê¸°ì¼ ê²½ìš°ë§Œ ê³µê²©ê°€ëŠ¥ê±°ë¦¬ì— ì‚¬ì •ê±°ë¦¬ ì˜µì…˜ ê°’ì„ ë”í•´ì¤Œ.
 	//
 	WORD wAttackRange = pTarget->GetBodyRadius() + CHARACTER_BODY_RADIUS + GETATTACKRANGE() + 2;
 	if ( ISLONGRANGE_ARMS() )	 wAttackRange += (WORD) GETSUM_TARRANGE();
@@ -2245,7 +2245,7 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	{
 		if ( fMoveDist > wAttackAbleDis )
 		{
-			//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+			//	Note : ì´ë™ì§€ì  ì§€ì •.
 			//
 			D3DXVECTOR3 vPos = vTarPos - m_vPos;
 			D3DXVec3Normalize ( &vPos, &vPos );
@@ -2254,7 +2254,7 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 			vMoveTo = vTarPos - vPos*wAttackRange;
 			vMoveTo.y = vTarPos.y;
 
-			//	Note : ¸®¿¢¼Ç µî·Ï.
+			//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 			//
 			m_sREACTION.emREACTION = REACT_PVP;
 			m_sREACTION.bCONTINUE = bcontinue;
@@ -2272,7 +2272,7 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	
 	if (bToReturn)	return;
 
-	//	ÁöÇü°ú Ãæµ¹ÇÏ´ÂÁö °Ë»ç.
+	//	ì§€í˜•ê³¼ ì¶©ëŒí•˜ëŠ”ì§€ ê²€ì‚¬.
 	//	
 	D3DXVECTOR3 vPos1 = GetPosition(); vPos1.y += 15.0f;
 	D3DXVECTOR3 vPos2 = vTarPos; vPos2.y += 15.0f;
@@ -2290,7 +2290,7 @@ void GLCharacter::PvPReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 
 	WORD wStrikeNum = pAnicont->pAnimCont->m_wStrikeCount;
 
-	//	Note : °ø°İ¼öÇà °¡´É °Ë»ç.
+	//	Note : ê³µê²©ìˆ˜í–‰ ê°€ëŠ¥ ê²€ì‚¬.
 	//    
 	EMBEGINATTACK_FB emBeginFB = BEGIN_ATTACK(wStrikeNum);
 	if ( emBeginFB==EMBEGINA_OK || emBeginFB==EMBEGINA_SP )
@@ -2315,12 +2315,12 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 {
 	if ( StateStunGet() )	return;
 
-	// °ø°İ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ Á¾·áÀ¯¹«
+	// ê³µê²©ì• ë‹ˆë©”ì´ì…˜ì´ ì¢…ë£Œìœ ë¬´
 	if ( !m_bAttackable ) return;
 
 	m_sOLD_TARMOB = sTargetID;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
@@ -2336,7 +2336,7 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	bool bToReturn = false;
 	
 
-	//	Note : Àå°Å¸® ¹«±âÀÏ °æ¿ì¸¸ °ø°İ°¡´É°Å¸®¿¡ »çÁ¤°Å¸® ¿É¼Ç °ªÀ» ´õÇØÁÜ.
+	//	Note : ì¥ê±°ë¦¬ ë¬´ê¸°ì¼ ê²½ìš°ë§Œ ê³µê²©ê°€ëŠ¥ê±°ë¦¬ì— ì‚¬ì •ê±°ë¦¬ ì˜µì…˜ ê°’ì„ ë”í•´ì¤Œ.
 	//
 	WORD wAttackRange = pTarget->GetBodyRadius() + CHARACTER_BODY_RADIUS + GETATTACKRANGE() + 2;
 	if ( ISLONGRANGE_ARMS() )	 wAttackRange += (WORD) GETSUM_TARRANGE();
@@ -2347,7 +2347,7 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	{
 		if ( fMoveDist > wAttackAbleDis )
 		{
-			//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+			//	Note : ì´ë™ì§€ì  ì§€ì •.
 			//
 			D3DXVECTOR3 vPos = vTarPos - m_vPos;
 			D3DXVec3Normalize ( &vPos, &vPos );
@@ -2356,7 +2356,7 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 			vMoveTo = vTarPos - vPos*wAttackRange;
 			vMoveTo.y = vTarPos.y;
 
-			//	Note : ¸®¿¢¼Ç µî·Ï.
+			//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 			//
 			m_sREACTION.emREACTION = REACT_MOB;
 			m_sREACTION.bCONTINUE = bcontinue;
@@ -2374,7 +2374,7 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	
 	if (bToReturn)	return;
 
-	//	ÁöÇü°ú Ãæµ¹ÇÏ´ÂÁö °Ë»ç.
+	//	ì§€í˜•ê³¼ ì¶©ëŒí•˜ëŠ”ì§€ ê²€ì‚¬.
 	//	
 	D3DXVECTOR3 vPos1 = GetPosition(); vPos1.y += 15.0f;
 	D3DXVECTOR3 vPos2 = vTarPos; vPos2.y += 15.0f;
@@ -2392,7 +2392,7 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 
 	WORD wStrikeNum = pAnicont->pAnimCont->m_wStrikeCount;
 
-	//	Note : °ø°İ¼öÇà °¡´É °Ë»ç.
+	//	Note : ê³µê²©ìˆ˜í–‰ ê°€ëŠ¥ ê²€ì‚¬.
 	//
 	EMBEGINATTACK_FB emBeginFB = BEGIN_ATTACK(wStrikeNum);
 	if ( emBeginFB==EMBEGINA_OK || emBeginFB==EMBEGINA_SP )
@@ -2414,25 +2414,25 @@ void GLCharacter::MobReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 }
 
 // *****************************************************
-// Desc: NPC¿¡ °ü·ÃµÈ ¿¹¾àµÈ ¾×¼ÇÀ» Ã³¸®ÇÑ´Ù.
+// Desc: NPCì— ê´€ë ¨ëœ ì˜ˆì•½ëœ ì•¡ì…˜ì„ ì²˜ë¦¬í•œë‹¤.
 // *****************************************************
 void GLCharacter::NpcReaction ( const STARGETID &sTargetID, const DWORD dwML, const bool bcontinue, BOOL &bMove, D3DXVECTOR3 &vMoveTo )
 {
 	if ( StateStunGet() )	return;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
-	// ¼±ÅÃµÈ NPC ÃÊ±âÈ­
+	// ì„ íƒëœ NPC ì´ˆê¸°í™”
 	m_dwNPCID = 0;
 
 	const D3DXVECTOR3 &vTarPos = sTargetID.vPos;
-	// ÇÊ¿ä¾ø´Â ÄÚµå
+	// í•„ìš”ì—†ëŠ” ì½”ë“œ
 	D3DXVECTOR3 vDistance = m_vPos - vTarPos;
 	float fDistance = D3DXVec3Length ( &vDistance );
 
-	// NPC¿ÍÀÇ °Å¸®
+	// NPCì™€ì˜ ê±°ë¦¬
 	float fMoveDist = FLT_MAX;
 	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );
 	if ( IsACTION(GLAT_MOVE) )	fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(m_sTargetID.vPos-vTarPos) );
@@ -2440,17 +2440,17 @@ void GLCharacter::NpcReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 	GLCOPY* pTarget = GLGaeaClient::GetInstance().GetCopyActor ( sTargetID );
 	if ( !pTarget )	return;
 
-	// ´ëÈ­°¡ °¡´ÉÇÑ ¹üÀ§
+	// ëŒ€í™”ê°€ ê°€ëŠ¥í•œ ë²”ìœ„
 	WORD wTakeRange = pTarget->GetBodyRadius() + CHARACTER_BODY_RADIUS + 30;
 	WORD wTakeAbleDis = wTakeRange + 2;
 
-	// Áö±İ À§Ä¡°¡ ´ëÈ­°¡ ºÒ°¡´É ÇÏ¸é
+	// ì§€ê¸ˆ ìœ„ì¹˜ê°€ ëŒ€í™”ê°€ ë¶ˆê°€ëŠ¥ í•˜ë©´
 	if ( fDist>wTakeAbleDis )
 	{
-		// ÀÌµ¿ÇÑ ¸ñÀûÁö°¡ ´ëÈ­°¡ ºÒ°¡´É ÇÏ¸é °¡´ÉÇÑ À§Ä¡·Î ÀÌµ¿ÇÏ´Â ¿¹¾àµÈ ¾×¼ÇÀ» µî·Ï
+		// ì´ë™í•œ ëª©ì ì§€ê°€ ëŒ€í™”ê°€ ë¶ˆê°€ëŠ¥ í•˜ë©´ ê°€ëŠ¥í•œ ìœ„ì¹˜ë¡œ ì´ë™í•˜ëŠ” ì˜ˆì•½ëœ ì•¡ì…˜ì„ ë“±ë¡
 		if ( fMoveDist > wTakeAbleDis )
 		{
-			//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+			//	Note : ì´ë™ì§€ì  ì§€ì •.
 			//
 			D3DXVECTOR3 vPos = vTarPos - m_vPos;
 			D3DXVec3Normalize ( &vPos, &vPos );
@@ -2459,13 +2459,13 @@ void GLCharacter::NpcReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 			vMoveTo = vTarPos - vPos*wTakeRange;
 			vMoveTo.y = vTarPos.y;
 
-			//	Note : ¸®¿¢¼Ç µî·Ï.
+			//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 			//
 			m_sREACTION.emREACTION = REACT_NPC;
 			m_sREACTION.sTARID = sTargetID;
 			m_sREACTION.vMARK_POS = vMoveTo;
 		}
-		// ÀÌµ¿ÇÑ ¸ñÀûÁö°¡ ´ëÈ­°¡ °¡´ÉÇÏ¸é ±×³É ¿¹Àü ¿¹¾à¾×¼ÇÀ» ±×·¡µµ »ç¿ë
+		// ì´ë™í•œ ëª©ì ì§€ê°€ ëŒ€í™”ê°€ ê°€ëŠ¥í•˜ë©´ ê·¸ëƒ¥ ì˜ˆì „ ì˜ˆì•½ì•¡ì…˜ì„ ê·¸ë˜ë„ ì‚¬ìš©
 		else
 		{
 			m_sREACTION = sREC_TEMP;
@@ -2474,7 +2474,7 @@ void GLCharacter::NpcReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 		return;
 	}
 
-	// ¸¸¾à ¿¹¾àµÈ NPC°¡ ÀÖÀ»°æ¿ì NPCÀÇ À§Ä¡ È®ÀÎ
+	// ë§Œì•½ ì˜ˆì•½ëœ NPCê°€ ìˆì„ê²½ìš° NPCì˜ ìœ„ì¹˜ í™•ì¸
 	if ( dwML&(DXKEY_UP|DXKEY_DUP) )
 	{
 		PGLCROWCLIENT pCrow = GLGaeaClient::GetInstance().GetActiveMap()->GetCrow ( sTargetID.dwID );
@@ -2493,25 +2493,25 @@ void GLCharacter::NpcReaction ( const STARGETID &sTargetID, const DWORD dwML, co
 }
 
 // *****************************************************
-// Desc: Ã¤ÁıNPC¿¡ °ü·ÃµÈ ¿¹¾àµÈ ¾×¼ÇÀ» Ã³¸®ÇÑ´Ù.
+// Desc: ì±„ì§‘NPCì— ê´€ë ¨ëœ ì˜ˆì•½ëœ ì•¡ì…˜ì„ ì²˜ë¦¬í•œë‹¤.
 // *****************************************************
 void GLCharacter::GatheringReaction ( const STARGETID &sTargetID, const DWORD dwML, const bool bcontinue, BOOL &bMove, D3DXVECTOR3 &vMoveTo )
 {
 	if ( StateStunGet() )	return;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
-	// ¼±ÅÃµÈ NPC ÃÊ±âÈ­
+	// ì„ íƒëœ NPC ì´ˆê¸°í™”
 	m_dwNPCID = 0;
 
 	const D3DXVECTOR3 &vTarPos = sTargetID.vPos;
-	// ÇÊ¿ä¾ø´Â ÄÚµå
+	// í•„ìš”ì—†ëŠ” ì½”ë“œ
 	D3DXVECTOR3 vDistance = m_vPos - vTarPos;
 	float fDistance = D3DXVec3Length ( &vDistance );
 
-	// NPC¿ÍÀÇ °Å¸®
+	// NPCì™€ì˜ ê±°ë¦¬
 	float fMoveDist = FLT_MAX;
 	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );
 	if ( IsACTION(GLAT_MOVE) )	fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(m_sTargetID.vPos-vTarPos) );
@@ -2519,17 +2519,17 @@ void GLCharacter::GatheringReaction ( const STARGETID &sTargetID, const DWORD dw
 	GLCOPY* pTarget = GLGaeaClient::GetInstance().GetCopyActor ( sTargetID );
 	if ( !pTarget )	return;
 
-	// ´ëÈ­°¡ °¡´ÉÇÑ ¹üÀ§
+	// ëŒ€í™”ê°€ ê°€ëŠ¥í•œ ë²”ìœ„
 	WORD wCollectionRange = pTarget->GetBodyRadius() + CHARACTER_BODY_RADIUS + 2;
 	WORD wCollectionAbleDis = wCollectionRange + 10;
 
-	// Áö±İ À§Ä¡°¡ ´ëÈ­°¡ ºÒ°¡´É ÇÏ¸é
+	// ì§€ê¸ˆ ìœ„ì¹˜ê°€ ëŒ€í™”ê°€ ë¶ˆê°€ëŠ¥ í•˜ë©´
 	if ( fDist>wCollectionAbleDis )
 	{
-		// ÀÌµ¿ÇÑ ¸ñÀûÁö°¡ ´ëÈ­°¡ ºÒ°¡´É ÇÏ¸é °¡´ÉÇÑ À§Ä¡·Î ÀÌµ¿ÇÏ´Â ¿¹¾àµÈ ¾×¼ÇÀ» µî·Ï
+		// ì´ë™í•œ ëª©ì ì§€ê°€ ëŒ€í™”ê°€ ë¶ˆê°€ëŠ¥ í•˜ë©´ ê°€ëŠ¥í•œ ìœ„ì¹˜ë¡œ ì´ë™í•˜ëŠ” ì˜ˆì•½ëœ ì•¡ì…˜ì„ ë“±ë¡
 		if ( fMoveDist > wCollectionAbleDis )
 		{
-			//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+			//	Note : ì´ë™ì§€ì  ì§€ì •.
 			//
 			D3DXVECTOR3 vPos = vTarPos - m_vPos;
 			D3DXVec3Normalize ( &vPos, &vPos );
@@ -2538,13 +2538,13 @@ void GLCharacter::GatheringReaction ( const STARGETID &sTargetID, const DWORD dw
 			vMoveTo = vTarPos - vPos*wCollectionRange;
 			vMoveTo.y = vTarPos.y;
 
-			//	Note : ¸®¿¢¼Ç µî·Ï.
+			//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 			//
 			m_sREACTION.emREACTION = REACT_GATHERING;
 			m_sREACTION.sTARID = sTargetID;
 			m_sREACTION.vMARK_POS = vMoveTo;
 		}
-		// ÀÌµ¿ÇÑ ¸ñÀûÁö°¡ ´ëÈ­°¡ °¡´ÉÇÏ¸é ±×³É ¿¹Àü ¿¹¾à¾×¼ÇÀ» ±×·¡µµ »ç¿ë
+		// ì´ë™í•œ ëª©ì ì§€ê°€ ëŒ€í™”ê°€ ê°€ëŠ¥í•˜ë©´ ê·¸ëƒ¥ ì˜ˆì „ ì˜ˆì•½ì•¡ì…˜ì„ ê·¸ë˜ë„ ì‚¬ìš©
 		else
 		{
 			m_sREACTION = sREC_TEMP;
@@ -2553,7 +2553,7 @@ void GLCharacter::GatheringReaction ( const STARGETID &sTargetID, const DWORD dw
 		return;
 	}
 
-	// ¸¸¾à ¿¹¾àµÈ NPC°¡ ÀÖÀ»°æ¿ì NPCÀÇ À§Ä¡ È®ÀÎ
+	// ë§Œì•½ ì˜ˆì•½ëœ NPCê°€ ìˆì„ê²½ìš° NPCì˜ ìœ„ì¹˜ í™•ì¸
 	if ( dwML&(DXKEY_UP|DXKEY_DUP) )
 	{
 		PGLMATERIALCLIENT pMaterial = GLGaeaClient::GetInstance().GetActiveMap()->GetMaterial ( sTargetID.dwID );
@@ -2562,7 +2562,7 @@ void GLCharacter::GatheringReaction ( const STARGETID &sTargetID, const DWORD dw
 		if ( !pCrowData )	return;
 		if ( pCrowData->m_sBasic.m_emCrow != CROW_MATERIAL ) return;
 
-		// Ã¤Áı ½ÃÀÛ
+		// ì±„ì§‘ ì‹œì‘
 		ReqGathering( sTargetID );
 	}
 }
@@ -2571,7 +2571,7 @@ void GLCharacter::ItemReaction ( const STARGETID &sTargetID, const DWORD dwML, c
 {
 	if ( StateStunGet() )	return;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
@@ -2586,7 +2586,7 @@ void GLCharacter::ItemReaction ( const STARGETID &sTargetID, const DWORD dwML, c
 
 	if ( fDistance>wTakeAbleDis )
 	{
-		//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+		//	Note : ì´ë™ì§€ì  ì§€ì •.
 		//
 		D3DXVECTOR3 vPos = vTarPos - m_vPos;
 		D3DXVec3Normalize ( &vPos, &vPos );
@@ -2594,7 +2594,7 @@ void GLCharacter::ItemReaction ( const STARGETID &sTargetID, const DWORD dwML, c
 		bMove = TRUE; 
 		vMoveTo = vTarPos - vPos*wTakeRange;
 
-		//	Note : ¸®¿¢¼Ç µî·Ï.
+		//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 		//
 		m_sREACTION.emREACTION = REACT_ITEM;
 		m_sREACTION.sTARID = sTargetID;
@@ -2605,7 +2605,7 @@ void GLCharacter::ItemReaction ( const STARGETID &sTargetID, const DWORD dwML, c
 	
 	if ( dwML&(DXKEY_UP|DXKEY_DUP) )
 	{
-		//	Áİ±â ½Ãµµ.
+		//	ì¤ê¸° ì‹œë„.
 		ReqFieldTo ( sTargetID );
 	}
 }
@@ -2625,7 +2625,7 @@ void GLCharacter::ReservedAction ( float fTime )
 
 	PLANDMANCLIENT pLand = GLGaeaClient::GetInstance().GetActiveMap();
 
-	//	Note : ¸ñÇ¥ À§Ä¡°¡ Á¤È®ÇÑÁö °Ë»ç.
+	//	Note : ëª©í‘œ ìœ„ì¹˜ê°€ ì •í™•í•œì§€ ê²€ì‚¬.
 	//
 	D3DXVECTOR3 vCURPOS = m_actorMove.Position();
 	D3DXVECTOR3 vDIR =  m_sREACTION.vMARK_POS - vCURPOS;
@@ -2636,7 +2636,7 @@ void GLCharacter::ReservedAction ( float fTime )
 		return;
 	}
 
-	//	Note : ÇÇÇàÀ§ÀÚ°¡ Á¤È®ÇÑÁö °Ë»ç.
+	//	Note : í”¼í–‰ìœ„ìê°€ ì •í™•í•œì§€ ê²€ì‚¬.
 	//
 	BOOL bTARID(TRUE);
 	STARGETID sTARID = m_sREACTION.sTARID;
@@ -2676,7 +2676,7 @@ void GLCharacter::ReservedAction ( float fTime )
 		return;
 	}
 
-	//	ÇÇÇàÀ§ÀÚÀÇ ÇöÁ¦ À§Ä¡.
+	//	í”¼í–‰ìœ„ìì˜ í˜„ì œ ìœ„ì¹˜.
 	m_sREACTION.sTARID.vPos = GLGaeaClient::GetInstance().GetTargetPos ( sTARID );
 
 	BOOL bMove(FALSE);
@@ -2694,7 +2694,7 @@ void GLCharacter::ReservedAction ( float fTime )
 	case REACT_GATHERING:	GatheringReaction(m_sREACTION.sTARID,DXKEY_UP,bcontinue,bMove,vMoveTo);	break;
 	};
 
-	//	Note : Reaction ¿¡¼­ ÀÌµ¿À» ¿äÃ»ÇÑ °æ¿ì.
+	//	Note : Reaction ì—ì„œ ì´ë™ì„ ìš”ì²­í•œ ê²½ìš°.
 	//
 	if ( bMove )
 	{
@@ -2710,7 +2710,7 @@ STARGETID* GLCharacter::GetCONFT_TAR ( DETECTMAP_RANGE &pair )
 	{
 	case EMCONFT_ONE:
 		{
-			//	Note : ´ë·ÃÀÚ°¡ °É·ÈÀ» °æ¿ì ÀÌ¸¦ ¿ì¼±½Ã.
+			//	Note : ëŒ€ë ¨ìê°€ ê±¸ë ¸ì„ ê²½ìš° ì´ë¥¼ ìš°ì„ ì‹œ.
 			STARGETID sCONFT_TARID(CROW_PC,m_sCONFTING.dwTAR_ID);
 			STARGETID *pTARID = FindCrow ( pair, sCONFT_TARID );
 			if ( pTARID )	return pTARID;
@@ -2737,7 +2737,7 @@ STARGETID* GLCharacter::GetCONFT_TAR ( DETECTMAP_RANGE &pair )
 
 bool GLCharacter::IsPK_TAR ( PGLCHARCLIENT pCHAR, bool bFORCED, bool bCheckSafeTime )
 {
-	//	Note : PK ÀÇ °æ¿ì.
+	//	Note : PK ì˜ ê²½ìš°.
 	PLANDMANCLIENT pLAND = GLGaeaClient::GetInstance().GetActiveMap ();
 	if ( !pLAND )				return false;
 	if ( !pLAND->IsPKZone() )	return false;
@@ -2768,15 +2768,15 @@ bool GLCharacter::IsPK_TAR ( PGLCHARCLIENT pCHAR, bool bFORCED, bool bCheckSafeT
 
 	SDROP_CHAR &sCHARDATA_TAR = pCHAR->GetCharData();
 
-	//	ÆÄÆ¼ÀÏ °æ¿ì´Â ¾î¶² °æ¿ìµç Àû´ëÇàÀ§°¡ µÇÁö ¾ÊÀ½.
+	//	íŒŒí‹°ì¼ ê²½ìš°ëŠ” ì–´ë–¤ ê²½ìš°ë“  ì ëŒ€í–‰ìœ„ê°€ ë˜ì§€ ì•ŠìŒ.
 	GLPARTY_CLIENT* pPARTY_CLT = GLPartyClient::GetInstance().FindMember(sCHARDATA_TAR.dwGaeaID);
 	if ( pPARTY_CLT )			return false;
 
-	//	Àû´ëÇàÀ§ÀÚ.
+	//	ì ëŒ€í–‰ìœ„ì.
 	bool bHOSTILE = IS_PLAYHOSTILE ( sCHARDATA_TAR.dwCharID );
 	if ( bHOSTILE )																		return true;
 
-	//	¼±µµÅ¬·´Àü Å¸°Ù.
+	//	ì„ ë„í´ëŸ½ì „ íƒ€ê²Ÿ.
 	if ( pLAND->m_bClubBattle || ( pLAND->m_bPVPWoeMap && RPARAM::bWoeGVG == 1 ) )
 	{
 		if ( m_sCLUB.IsAllianceGuild(sCHARDATA_TAR.dwGuild) ) return false;
@@ -2848,7 +2848,7 @@ bool GLCharacter::IsPK_TAR ( PGLCHARCLIENT pCHAR, bool bFORCED, bool bCheckSafeT
 		else return false;
 	}
 
-	//	°­Á¦ PK.
+	//	ê°•ì œ PK.
 	if ( bFORCED )																	
 	{
 		if ( sCHARDATA_TAR.wLevel <= GLCONST_CHAR::nPK_LIMIT_LEVEL )
@@ -2857,20 +2857,20 @@ bool GLCharacter::IsPK_TAR ( PGLCHARCLIENT pCHAR, bool bFORCED, bool bCheckSafeT
 			return true;
 	}
 
-	//	ÇĞ±³°£ ÇÁ¸® PK.
+	//	í•™êµê°„ í”„ë¦¬ PK.
 	if ( !GLCONST_CHAR::bSCHOOL_FREE_PK_Z_FORCED ) 
 	{
 		bool bSCHOOL_FREEPK = GLGaeaClient::GetInstance().IsSchoolFreePk ();
 		if ( bSCHOOL_FREEPK && m_wSchool!=sCHARDATA_TAR.wSchool )					return true;
 	}
 
-	// ¼ºÇâ ÀÌº¥Æ®ÀÏ°æ¿ì.
+	// ì„±í–¥ ì´ë²¤íŠ¸ì¼ê²½ìš°.
 	if ( GLGaeaClient::GetInstance().IsBRIGHTEVENT() )								return true;
 
 	/* open pk function, Juver, 2019/12/24 */
 	if ( pLAND && pLAND->IsOpenPK()) return true;
 	
-	// Å¬·´ ¹èÆ²ÁßÀÏ°æ¿ì
+	// í´ëŸ½ ë°°í‹€ì¤‘ì¼ê²½ìš°
 	if ( ( m_sCLUB.IsBattle(pCHAR->GETCLUBID()) || m_sCLUB.IsBattleAlliance(pCHAR->GETALLIANCEID()) ) 
 		&& pLAND->IsClubBattleZone() )		
 		return true;
@@ -2880,11 +2880,11 @@ bool GLCharacter::IsPK_TAR ( PGLCHARCLIENT pCHAR, bool bFORCED, bool bCheckSafeT
 
 bool GLCharacter::IsClubBattle_TAR ( GLCharClient* pCHAR )
 {
-	//	Note : PK ÀÇ °æ¿ì.
+	//	Note : PK ì˜ ê²½ìš°.
 	PLANDMANCLIENT pLAND = GLGaeaClient::GetInstance().GetActiveMap ();
 	if ( !pLAND )				return false;
 
-	// Å¬·´ ¹èÆ²ÁßÀÏ°æ¿ì
+	// í´ëŸ½ ë°°í‹€ì¤‘ì¼ê²½ìš°
 	if ( ( m_sCLUB.IsBattle(pCHAR->GETCLUBID()) || m_sCLUB.IsBattleAlliance( pCHAR->GETALLIANCEID()) )
 		&& pLAND->IsClubBattleZone() )
 		return true;
@@ -2918,7 +2918,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 	SACTIONTAR sACTAR;
 	if ( IsSTATE(EM_ACT_CONTINUEMOVE) )		return sACTAR;
 
-	//	Note : »ç¿ëÀÚ ÀÔ·Â°ª.
+	//	Note : ì‚¬ìš©ì ì…ë ¥ê°’.
 	//
 	DxInputDevice &dxInputDev = DxInputDevice::GetInstance();
 	
@@ -2964,7 +2964,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 	STARGETID sTID_FOUND;
 	DETECTMAP_RANGE pairRange;
 
-	//	Crow °Ë»ö ( ´Ü, ¿¬¼Ó ÀÌµ¿ÀÏ ¶§´Â °Ë»öÇÏÁö ¾Ê´Â´Ù. )
+	//	Crow ê²€ìƒ‰ ( ë‹¨, ì—°ì† ì´ë™ì¼ ë•ŒëŠ” ê²€ìƒ‰í•˜ì§€ ì•ŠëŠ”ë‹¤. )
 	DETECTMAP *pDetectMap = NULL;
 
 	if ( bDIE )
@@ -2972,7 +2972,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 		pDetectMap = GLGaeaClient::GetInstance().DetectCrowDie ( vFromPt, vTargetPt );
 		if ( pDetectMap )
 		{
-			//	Note : ALT Å°¸¦ ´©¸¥ »óÅÂ¿¡¼­´Â °ËÃâ Á¦¿Ü ==> ¾ÆÀÌÅÛ, µ·¿¡ ¿ì¼±±ÇÀ» ÁÜ.
+			//	Note : ALT í‚¤ë¥¼ ëˆ„ë¥¸ ìƒíƒœì—ì„œëŠ” ê²€ì¶œ ì œì™¸ ==> ì•„ì´í…œ, ëˆì— ìš°ì„ ê¶Œì„ ì¤Œ.
 			//
 			if ( !bONLY_ITEM )
 			{
@@ -3012,14 +3012,14 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 
 	if ( !pDetectMap )
 	{
-		//	Note : ½ºÅ³ÀÇ '¸ğµÎ¿¡°Ô' È¤Àº '¿ì¸®Æí¿¡°Ô' ¼Ó¼ºÀÏ °æ¿ì ¼±ÅÃµÈ ÄÉ¸¯ÀÌ ¾øÀ»¶§,
-		//			ÀÚ½ÅÀÌ ¼±ÅÃµÇ´ÂÁö Á¡°Ë.
+		//	Note : ìŠ¤í‚¬ì˜ 'ëª¨ë‘ì—ê²Œ' í˜¹ì€ 'ìš°ë¦¬í¸ì—ê²Œ' ì†ì„±ì¼ ê²½ìš° ì„ íƒëœ ì¼€ë¦­ì´ ì—†ì„ë•Œ,
+		//			ìì‹ ì´ ì„ íƒë˜ëŠ”ì§€ ì ê²€.
 		if ( emFINDTAR==EMFIND_TAR_ANY || emFINDTAR==EMFIND_TAR_ENEMY )
 		{
 			BOOL bCol = COLLISION::IsCollisionLineToAABB ( vFromPt, vTargetPt, m_vMax, m_vMin );
 			if ( bCol )
 			{
-				//	¿ì¸®ÆíÀÌ¸é OUR ¾Æ´Ï¸é ANY
+				//	ìš°ë¦¬í¸ì´ë©´ OUR ì•„ë‹ˆë©´ ANY
 				EMACTIONTAR		emACTAR = EMACTAR_PC_ANY;
 				if ( bOUR )		emACTAR = EMACTAR_PC_OUR;
 
@@ -3032,7 +3032,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 		return sACTAR;
 	}
 
-	//	Note : ALT Å°¸¦ ´©¸¥ »óÅÂ¿¡¼­´Â °ËÃâ Á¦¿Ü ==> ¾ÆÀÌÅÛ, µ·¿¡ ¿ì¼±±ÇÀ» ÁÜ.
+	//	Note : ALT í‚¤ë¥¼ ëˆ„ë¥¸ ìƒíƒœì—ì„œëŠ” ê²€ì¶œ ì œì™¸ ==> ì•„ì´í…œ, ëˆì— ìš°ì„ ê¶Œì„ ì¤Œ.
 	//
 	if ( !bONLY_ITEM )
 	{
@@ -3040,7 +3040,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 		pairRange = std::equal_range ( pDetectMap->begin(), pDetectMap->end(), CROW_PC, STAR_ORDER() );
 		if ( pairRange.first != pairRange.second )
 		{
-			//	Note : P2P ¿ëµµ.
+			//	Note : P2P ìš©ë„.
 			//
 			sTID_FOUND = CFINDER::GetInstance().FindClosedCrow ( pairRange, vFromPt );
 			if ( bODER_P2P )
@@ -3053,7 +3053,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 			{
 				STARGETID *pPVP(NULL);
 
-				//	Note : ´ë·ÃÀÚ°¡ ÀÖ´ÂÁö °Ë»ç.	( ´ë·ÃÀÚ ¿ì¼± )
+				//	Note : ëŒ€ë ¨ìê°€ ìˆëŠ”ì§€ ê²€ì‚¬.	( ëŒ€ë ¨ì ìš°ì„  )
 				//
 				pPVP = GetCONFT_TAR(pairRange);
 				if ( pPVP )
@@ -3067,7 +3067,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 				PGLCHARCLIENT pCHAR = GLGaeaClient::GetInstance().GetChar ( sTID_FOUND.dwID );
 				if ( pCHAR )
 				{
-					// °­Á¦ °ø°İÅ°¸¦ ´©¸£Áö ¾Ê¾Æµµ µÇ´Â °æ¿ì( ¼ºÇâ ÀÌº¥Æ® ÁßÀÏ°æ¿ì )
+					// ê°•ì œ ê³µê²©í‚¤ë¥¼ ëˆ„ë¥´ì§€ ì•Šì•„ë„ ë˜ëŠ” ê²½ìš°( ì„±í–¥ ì´ë²¤íŠ¸ ì¤‘ì¼ê²½ìš° )
 					bool bFORCED_PK = (dwKeyZ&DXKEY_DOWNED)!=NULL;
 					bFORCED_PK = bFORCED_PK && !CInnerInterface::GetInstance().IsCHAT_BEGIN();
 					bool bBRIGHTEVENT = GLGaeaClient::GetInstance().IsBRIGHTEVENT();
@@ -3137,7 +3137,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 					PGLCHARCLIENT pCHAR = GLGaeaClient::GetInstance().GetChar ( pSummon->m_dwOwner );
 					if ( pCHAR )
 					{
-						// °­Á¦ °ø°İÅ°¸¦ ´©¸£Áö ¾Ê¾Æµµ µÇ´Â °æ¿ì( ¼ºÇâ ÀÌº¥Æ® ÁßÀÏ°æ¿ì )
+						// ê°•ì œ ê³µê²©í‚¤ë¥¼ ëˆ„ë¥´ì§€ ì•Šì•„ë„ ë˜ëŠ” ê²½ìš°( ì„±í–¥ ì´ë²¤íŠ¸ ì¤‘ì¼ê²½ìš° )
 						bool bFORCED_PK = (dwKeyZ&DXKEY_DOWNED)!=NULL;
 						bFORCED_PK = bFORCED_PK && !CInnerInterface::GetInstance().IsCHAT_BEGIN();
 						bool bBRIGHTEVENT = GLGaeaClient::GetInstance().IsBRIGHTEVENT();
@@ -3234,7 +3234,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 			sTID_FOUND = CFINDER::GetInstance().FindClosedCrow ( pairRange, vFromPt );
 			GLPARTY_CLIENT* pPARTY_CLT = GLPartyClient::GetInstance().FindMember(sTID_FOUND.dwID);
 
-			//	¿ì¸®ÆíÀÌ¸é OUR ¾Æ´Ï¸é ANY
+			//	ìš°ë¦¬í¸ì´ë©´ OUR ì•„ë‹ˆë©´ ANY
 			if ( pPARTY_CLT && bOUR )
 			{
 				sACTAR.emACTAR = EMACTAR_PC_OUR;
@@ -3249,14 +3249,14 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 			}
 		}
 
-		//	Note : ½ºÅ³ÀÇ '¸ğµÎ¿¡°Ô' È¤Àº '¿ì¸®Æí¿¡°Ô' ¼Ó¼ºÀÏ °æ¿ì ¼±ÅÃµÈ ÄÉ¸¯ÀÌ ¾øÀ»¶§,
-		//			ÀÚ½ÅÀÌ ¼±ÅÃµÇ´ÂÁö Á¡°Ë.
+		//	Note : ìŠ¤í‚¬ì˜ 'ëª¨ë‘ì—ê²Œ' í˜¹ì€ 'ìš°ë¦¬í¸ì—ê²Œ' ì†ì„±ì¼ ê²½ìš° ì„ íƒëœ ì¼€ë¦­ì´ ì—†ì„ë•Œ,
+		//			ìì‹ ì´ ì„ íƒë˜ëŠ”ì§€ ì ê²€.
 		if ( emFINDTAR==EMFIND_TAR_ANY || emFINDTAR==EMFIND_TAR_ENEMY )
 		{
 			BOOL bCol = COLLISION::IsCollisionLineToAABB ( vFromPt, vTargetPt, m_vMax, m_vMin );
 			if ( bCol )
 			{
-				//	¿ì¸®ÆíÀÌ¸é OUR ¾Æ´Ï¸é ANY
+				//	ìš°ë¦¬í¸ì´ë©´ OUR ì•„ë‹ˆë©´ ANY
 				EMACTIONTAR		emACTAR = EMACTAR_PC_ANY;
 				if ( bOUR )		emACTAR = EMACTAR_PC_OUR;
 
@@ -3280,7 +3280,7 @@ SACTIONTAR GLCharacter::FindActionTarget ( const D3DXVECTOR3 &vTargetPt, const D
 				PGLANYSUMMON pSummon = GLGaeaClient::GetInstance().GetSummon ( sTID_FOUND.dwID );
 				if ( pSummon && pSummon->IsTargetReady() )
 				{
-					// °­Á¦ °ø°İÅ°¸¦ ´©¸£Áö ¾Ê¾Æµµ µÇ´Â °æ¿ì( ¼ºÇâ ÀÌº¥Æ® ÁßÀÏ°æ¿ì )
+					// ê°•ì œ ê³µê²©í‚¤ë¥¼ ëˆ„ë¥´ì§€ ì•Šì•„ë„ ë˜ëŠ” ê²½ìš°( ì„±í–¥ ì´ë²¤íŠ¸ ì¤‘ì¼ê²½ìš° )
 					bool bFORCED_PK = (dwKeyZ&DXKEY_DOWNED)!=NULL;
 					if ( bFORCED_PK )
 					{
@@ -3323,7 +3323,7 @@ SACTIONTAR GLCharacter::FindNearItem ()
 	SACTIONTAR sACTAR_ITEM;
 	SACTIONTAR sACTAR_MONEY;
 
-	//	Crow °Ë»ö ( ´Ü, ¿¬¼Ó ÀÌµ¿ÀÏ ¶§´Â °Ë»öÇÏÁö ¾Ê´Â´Ù. )
+	//	Crow ê²€ìƒ‰ ( ë‹¨, ì—°ì† ì´ë™ì¼ ë•ŒëŠ” ê²€ìƒ‰í•˜ì§€ ì•ŠëŠ”ë‹¤. )
 	DETECTMAP *pDetectMap = NULL;
 	DETECTMAP_RANGE pairRange;
 	STARGETID sTID_FOUND;
@@ -3377,7 +3377,7 @@ SACTIONTAR GLCharacter::FindNearItem ()
 
 HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 {
-	//	Note : »ç¿ëÀÚ ÀÔ·Â°ª Àû¿ë.
+	//	Note : ì‚¬ìš©ì ì…ë ¥ê°’ ì ìš©.
 	//
 	DxInputDevice &dxInputDev = DxInputDevice::GetInstance();
 
@@ -3391,7 +3391,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	DWORD dwML(NULL), dwMM(NULL), dwMR(NULL);
 
 
-	//	Note : Ã¤ÆÃÀ©µµ¿ì È°¼ºÈ­½Ã Å°º¸µå °¡Á® ¿ÀÁö ¾ÊÀ½.
+	//	Note : ì±„íŒ…ìœˆë„ìš° í™œì„±í™”ì‹œ í‚¤ë³´ë“œ ê°€ì ¸ ì˜¤ì§€ ì•ŠìŒ.
 	//
 	if ( !DXInputString::GetInstance().IsOn() )
 	{
@@ -3434,7 +3434,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	dwMR = dxInputDev.GetMouseState ( DXMOUSE_RIGHT );
 
 #ifdef _RELEASED
-	// ¸Ş½ÃÁö ÇØÅ· Å×½ºÆ®
+	// ë©”ì‹œì§€ í•´í‚¹ í…ŒìŠ¤íŠ¸
 	DWORD dwKeyA = dxInputDev.GetKeyState ( DIK_A );
 	DWORD dwKeyQ = dxInputDev.GetKeyState ( DIK_Q );
 
@@ -3449,26 +3449,26 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	}
 #endif
 
-	//	Note : Æ®·¹ÀÌµå µî·Ï ¿¹ºñ ¾ÆÀÌÅÛ ¸®¼Â.
+	//	Note : íŠ¸ë ˆì´ë“œ ë“±ë¡ ì˜ˆë¹„ ì•„ì´í…œ ë¦¬ì…‹.
 	//
 	if ( dwMR & DXKEY_DOWN )
 	{
 		GLTradeClient::GetInstance().ReSetPreItem();
 	}
 
-	//	Note : °Í±â ¶Ù±â º¯°æ.
+	//	Note : ê²ƒê¸° ë›°ê¸° ë³€ê²½.
 	if ( dwKeyR&DXKEY_UP )
 	{
 		ReqToggleRun ();
 	}
 
-	//	Note : ÆòÈ­ ¸ğµå ¸ğ¼Ç º¯°æ.
+	//	Note : í‰í™” ëª¨ë“œ ëª¨ì…˜ ë³€ê²½.
 	if ( dwKeyX&DXKEY_UP )
 	{
 		ReqTogglePeaceMode ();
 	}
 
-	//	Note : ¸¶ÄÏ, Ã¢°í, °Å·¡Ã¢, ¸ğ´Ş¹Ú½º°¡ È°¼ºÈ­½Ã ÄÉ¸¯ÅÍ Á¦¾î Àá±è.
+	//	Note : ë§ˆì¼“, ì°½ê³ , ê±°ë˜ì°½, ëª¨ë‹¬ë°•ìŠ¤ê°€ í™œì„±í™”ì‹œ ì¼€ë¦­í„° ì œì–´ ì ê¹€.
 	//
 	BOOL bCharMoveBlock = CInnerInterface::GetInstance().IsCharMoveBlock ();
 	if ( bCharMoveBlock )
@@ -3480,7 +3480,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		return S_FALSE;
 	}
 
-	//	Note : Ä«¸Ş¶ó Å°º¸µå·Î Á¦¾î on/off
+	//	Note : ì¹´ë©”ë¼ í‚¤ë³´ë“œë¡œ ì œì–´ on/off
 	//
 	{
 		DxViewPort::GetInstance().SetHandling ( true );
@@ -3500,7 +3500,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 			return S_FALSE;
 	}
 
-	//	¼Õ¿¡ µç ¾ÆÀÌÅÆÀÌ ÀÖÀ»¶§. ¹Ù´ÚÀ» Âï´Â´Ù¸é.
+	//	ì†ì— ë“  ì•„ì´íƒ¬ì´ ìˆì„ë•Œ. ë°”ë‹¥ì„ ì°ëŠ”ë‹¤ë©´.
 	bool bCLICK_LEFT = NULL != (dwML&(DXKEY_DOWNED|DXKEY_UP|DXKEY_DUP));
 	bool bCLICK_RIGHT = NULL != (dwMR&(DXKEY_DOWNED|DXKEY_UP|DXKEY_DUP));
 
@@ -3556,7 +3556,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		else	return S_FALSE;
 	}
 
-	//	Note : ½ºÅ³ Çàµ¿ ¿ì¼±ÀÏ °æ¿ì ½ºÅ³ Á¤º¸ °¡Á®¿È.
+	//	Note : ìŠ¤í‚¬ í–‰ë™ ìš°ì„ ì¼ ê²½ìš° ìŠ¤í‚¬ ì •ë³´ ê°€ì ¸ì˜´.
 	//
 	PGLSKILL pRunSkill(NULL);
 	if ( dwMR&(DXKEY_DOWNED|DXKEY_UP|DXKEY_DUP) )
@@ -3571,7 +3571,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		}
 	}
 
-	//	Note : ÇÇÇàÀ§ÀÚ Ã£±â ¼Ó¼º.
+	//	Note : í”¼í–‰ìœ„ì ì°¾ê¸° ì†ì„±.
 	EMFIND_TAR emFINDTAR(ENFIND_TAR_NULL);
 	if ( pRunSkill )
 	{
@@ -3597,7 +3597,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		}
 	}
 
-	//	Note : Çàµ¿°ú °ü·ÃµÈ ÇÇÇàÀ§ÀÚ Ã£±â.
+	//	Note : í–‰ë™ê³¼ ê´€ë ¨ëœ í”¼í–‰ìœ„ì ì°¾ê¸°.
 	//
 	GLCOPY* pACTTAR(NULL);
 
@@ -3675,7 +3675,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	if ( pACTTAR )
 	{
 //#ifdef CH_PARAM
-		// Áß±¹ : ¿À¸¥ÂÊ ¹öÆ°À¸·Î Å¸ÄÏ ÁöÁ¤½Ã Ä«¸Ş¶ó Á¦¾î Àá±è.
+		// ì¤‘êµ­ : ì˜¤ë¥¸ìª½ ë²„íŠ¼ìœ¼ë¡œ íƒ€ì¼“ ì§€ì •ì‹œ ì¹´ë©”ë¼ ì œì–´ ì ê¹€.
 		// DxViewPort::GetInstance().SetHandling( false );
 //#endif
 
@@ -3691,14 +3691,14 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	else
 	{
 //#ifdef CH_PARAM
-		// Áß±¹ : ¿À¸¥ÂÊ ¹öÆ°À¸·Î Å¸ÄÏ ÁöÁ¤½Ã Ä«¸Ş¶ó Á¦¾î Ç®¸².
+		// ì¤‘êµ­ : ì˜¤ë¥¸ìª½ ë²„íŠ¼ìœ¼ë¡œ íƒ€ì¼“ ì§€ì •ì‹œ ì¹´ë©”ë¼ ì œì–´ í’€ë¦¼.
 		// DxViewPort::GetInstance().SetHandling( true );
 //#endif
 	}
 
 	if ( m_sCONFTING.bFIGHT && m_sCONFTING.sOption.bSCHOOL )
 	{
-		//	Note : ÇĞ±³°£ ´ë·Ã ¸¶Å© Ç¥½Ã Update.
+		//	Note : í•™êµê°„ ëŒ€ë ¨ ë§ˆí¬ í‘œì‹œ Update.
 		CInnerInterface::GetInstance().SetAcademyUpdateNumber
 		(
 			GLPartyClient::GetInstance().GetConfrontNum (),
@@ -3706,7 +3706,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		);
 	}
 
-	////	Note : ¸¶¿ì½º ¸ğ¾ç ¼±ÅÃ.
+	////	Note : ë§ˆìš°ìŠ¤ ëª¨ì–‘ ì„ íƒ.
 	////
 	//switch ( m_sACTAR.emACTAR )
 	//{
@@ -3736,7 +3736,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	//case EMACTAR_PC_ANY:	DxCursor::GetInstance().SetCursorType(EMCS_NORMAL);		break;
 	//case EMACTAR_ITEM:		DxCursor::GetInstance().SetCursorType(EMCS_SELECT);		break;
 	//};
-	//	Note : ¸¶¿ì½º ¸ğ¾ç ¼±ÅÃ.
+	//	Note : ë§ˆìš°ìŠ¤ ëª¨ì–‘ ì„ íƒ.
 	//
 	switch ( m_sACTAR.emACTAR )
 	{
@@ -3773,7 +3773,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 	case EMACTAR_GATE_NAME:	break;
 	};
 
-	//	Note : ¿¬¼Ó °­Á¦ Çàµ¿ ¸ğµå ÀÎÁö Ã¼Å©.
+	//	Note : ì—°ì† ê°•ì œ í–‰ë™ ëª¨ë“œ ì¸ì§€ ì²´í¬.
 	bool bcontinue = (dwKeyLCtrl&(DXKEY_DOWNED|DXKEY_UP|DXKEY_DUP)) != NULL;
 	if ( !bcontinue ) bcontinue = RPROFILE::bFORCED_ATTACK!=FALSE;
 
@@ -3787,31 +3787,31 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		{			
 			SetDefenseSkill( false );
 
-			//	Note : ½ºÅ³ ¹ßµ¿ ½Ãµµ.
+			//	Note : ìŠ¤í‚¬ ë°œë™ ì‹œë„.
 			//
 			EMIMPACT_TAR emTAR = pRunSkill->m_sBASIC.emIMPACT_TAR;
 
 			/*specific skill target, Juver, 2018/08/27 */
 			bool bSKILL_ACT = ( emTAR==TAR_SELF || emTAR==TAR_ZONE || emTAR==TAR_SPECIFIC );
 
-			//	Note : ½ºÅ³ ¼Ó¼º °Ë»ç.11
+			//	Note : ìŠ¤í‚¬ ì†ì„± ê²€ì‚¬.11
 			bool bSK2ENERMY(false), bSK2OUR(false), bSK2ANYBODY(false);
 			switch ( pRunSkill->m_sBASIC.emIMPACT_SIDE )
 			{
 			default:				break;
 			case SIDE_ENEMY:
 				bSK2ENERMY = true;
-				bcontinue = false;	// ½ºÅ³ °­Á¦°ø°İ ¿É¼Ç off
+				bcontinue = false;	// ìŠ¤í‚¬ ê°•ì œê³µê²© ì˜µì…˜ off
 				break;
 			
 			case SIDE_OUR:
 				bSK2OUR = true;
-				bcontinue = false;	//	¿¬¼Ó °­Á¦ Çàµ¿ off ( Àû¿¡°Ô ¼öÇàÇÏ´Â °Í¸¸ °¡´ÉÇÏ°Ô. )
+				bcontinue = false;	//	ì—°ì† ê°•ì œ í–‰ë™ off ( ì ì—ê²Œ ìˆ˜í–‰í•˜ëŠ” ê²ƒë§Œ ê°€ëŠ¥í•˜ê²Œ. )
 				break;
 			
 			case SIDE_ANYBODY:
 				bSK2ANYBODY = true;
-				bcontinue = false;	//	¿¬¼Ó °­Á¦ Çàµ¿ off ( Àû¿¡°Ô ¼öÇàÇÏ´Â °Í¸¸ °¡´ÉÇÏ°Ô. )
+				bcontinue = false;	//	ì—°ì† ê°•ì œ í–‰ë™ off ( ì ì—ê²Œ ìˆ˜í–‰í•˜ëŠ” ê²ƒë§Œ ê°€ëŠ¥í•˜ê²Œ. )
 				break;
 			};
 
@@ -3860,7 +3860,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		}
 		else if ( dwML&(DXKEY_DOWNED|DXKEY_UP|DXKEY_DUP) )
 		{
-			//	Note : »ó´ë¿¡ µû¸¥ ¹İÀÀ.
+			//	Note : ìƒëŒ€ì— ë”°ë¥¸ ë°˜ì‘.
 			//
 			switch ( m_sACTAR.emACTAR )
 			{
@@ -3896,7 +3896,7 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		}
 	}
 
-	//	Note : Reaction ¿¡¼­ ÀÌµ¿À» ¿äÃ»ÇÑ °æ¿ì.
+	//	Note : Reaction ì—ì„œ ì´ë™ì„ ìš”ì²­í•œ ê²½ìš°.
 	//
 	if ( bMove )
 	{
@@ -3904,11 +3904,11 @@ HRESULT GLCharacter::PlayerUpdate ( float fTime, float fElapsedTime )
 		return S_OK;
 	}
 
-	//	Note : ÀÏ¹İ ÀÌµ¿ Ã³¸®.
+	//	Note : ì¼ë°˜ ì´ë™ ì²˜ë¦¬.
 	//
 	BOOL bMOVEABLE = (m_sACTAR.emACTAR==EMACTAR_NULL);
 	//				&& !IsACTION(GLAT_ATTACK) && !IsACTION(GLAT_SKILL);
-	//				¹İÀÀ¼º Áõ°¡¿Í ¿¬¼Ó°ø°İ Ãë¼Ò¸¦ ¿øÈ°ÇÏ°Ô ÇÏ±â À§ÇØ¼­ ¾×¼Ç Áß°£¿¡µµ Ãë¼Ò°¡ °¡´ÉÇÏ°Ô °íÄ§.
+	//				ë°˜ì‘ì„± ì¦ê°€ì™€ ì—°ì†ê³µê²© ì·¨ì†Œë¥¼ ì›í™œí•˜ê²Œ í•˜ê¸° ìœ„í•´ì„œ ì•¡ì…˜ ì¤‘ê°„ì—ë„ ì·¨ì†Œê°€ ê°€ëŠ¥í•˜ê²Œ ê³ ì¹¨.
 	if ( bMOVEABLE )
 	{
 		if ( dwML&DXKEY_UP )
@@ -3999,7 +3999,7 @@ HRESULT GLCharacter::UpateAnimation ( float fTime, float fElapsedTime )
 			}
 			else
 			{
-				BOOL bPANT(FALSE); // Çæ¶±°Å¸².
+				BOOL bPANT(FALSE); // í—ë–¡ê±°ë¦¼.
 
 				if ( m_pSkinChar->GETANI ( AN_GUARD_L, m_emANISUBTYPE ) )
 				{
@@ -4277,13 +4277,13 @@ HRESULT GLCharacter::UpateAnimation ( float fTime, float fElapsedTime )
 	/*skill transform, Juver, 2018/09/09 */
 animation_continue:
 
-	//	Note : ½ºÅ² ¾÷µ¥ÀÌÆ®.
+	//	Note : ìŠ¤í‚¨ ì—…ë°ì´íŠ¸.
 	//
 	m_pSkinChar->SetPosition ( m_vPos );
 
 	BOOL bContinue = IsACTION(GLAT_ATTACK) || IsACTION(GLAT_SKILL);
 
-	//	Note : »óÅÂ ÀÌ»ó¿¡ µû¶ó ¸ğ¼Ç ¼Óµµ¸¦ Á¶Á¤ÇÑ´Ù.
+	//	Note : ìƒíƒœ ì´ìƒì— ë”°ë¼ ëª¨ì…˜ ì†ë„ë¥¼ ì¡°ì •í•œë‹¤.
 	//
 	float fSkinAniElap = fElapsedTime;
 	switch ( m_Action )
@@ -4295,13 +4295,13 @@ animation_continue:
 	case GLAT_ATTACK:
 	case GLAT_SKILL:
 		fSkinAniElap *= GLCHARLOGIC_CLIENT::GETATTVELO();
-		fSkinAniElap += GLCHARLOGIC_CLIENT::GETATT_ITEM(); // Àı´ëÄ¡
+		fSkinAniElap += GLCHARLOGIC_CLIENT::GETATT_ITEM(); // ì ˆëŒ€ì¹˜
 		break;
 	};
 
 	if ( !IsSTATE(EM_REQ_VISIBLENONE) )	m_pSkinChar->FrameMove ( fTime, fSkinAniElap, bContinue, bFreeze, !bPeaceZone );
 	
-	//	Note : ºñ ÀüÅõ Áö¿ªÀÏ¶§ Ç¥½Ã ¾ÈµÇ¾ß ÇÏ´Â ¾ÆÀÌÅÛ(´Ü°Ë,ÅõÃ´) ÀÎÁö °Ë»çÈÄ ·£´õ ²ô±â.
+	//	Note : ë¹„ ì „íˆ¬ ì§€ì—­ì¼ë•Œ í‘œì‹œ ì•ˆë˜ì•¼ í•˜ëŠ” ì•„ì´í…œ(ë‹¨ê²€,íˆ¬ì²™) ì¸ì§€ ê²€ì‚¬í›„ ëœë” ë„ê¸°.
 	//
 	if ( bPeaceZone )
 	{
@@ -4332,7 +4332,7 @@ animation_continue:
 }
 
 // *****************************************************
-// Desc: °ÔÀÌÆ® Á¶»ç
+// Desc: ê²Œì´íŠ¸ ì¡°ì‚¬
 // *****************************************************
 DWORD GLCharacter::DetectGate ()
 {
@@ -4355,7 +4355,7 @@ DWORD GLCharacter::DetectGate ()
 }
 
 // *****************************************************
-// Desc: °ÔÀÌÆ®ÀÇ ÀÌ¸§ Á¶»ç
+// Desc: ê²Œì´íŠ¸ì˜ ì´ë¦„ ì¡°ì‚¬
 // *****************************************************
 void GLCharacter::DetectGateToMapName ( std::vector<std::string> &vecString )
 {
@@ -4391,7 +4391,12 @@ void GLCharacter::DetectGateToMapName ( std::vector<std::string> &vecString )
 					std::string strTEMP("");
 
 					if ( dwNameINDEX != DxLandGate::GATE_OUT_INDEX_NULL && strNameKEY.size() )
-						strTEMP = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+					{
+						if ( CGameTextMan::GetInstance().HasGameWord( strNameKEY ) )
+							strTEMP = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+						else
+							strTEMP = strNameKEY;
+					}
 
 					if ( strTEMP.empty() )
 						strTEMP = pMapNode->strMapName.c_str();
@@ -4471,7 +4476,7 @@ void GLCharacter::VietnamCalculate()
 	
 	//	m_sVietnamSystem.currentGameTime = totalHours;
 	//	m_sVietnamSystem.currentGameTime = totalMinutes;
-	// Å×½ºÆ®´Â ÃÊ·Î ÀúÀå..
+	// í…ŒìŠ¤íŠ¸ëŠ” ì´ˆë¡œ ì €ì¥..
 }
 
 void GLCharacter::EventCalculate()
@@ -4534,12 +4539,12 @@ void GLCharacter::EventCalculate()
 
 void GLCharacter::UpdateSpecialSkill()
 {
-	// º¯½Å ½ºÅ³ Ã¼Å©
+	// ë³€ì‹  ìŠ¤í‚¬ ì²´í¬
 	if( m_dwTransfromSkill != SNATIVEID::ID_NULL )
 	{
 		if( m_sSKILLFACT[m_dwTransfromSkill].IsSpecialSkill( SKILL::EMSSTYPE_TRANSFORM ) )
 		{
-			// ¾²·¯Áö´Â ¸ğ¼ÇÀÌ¸é º¯½ÅÇØÁ¦
+			// ì“°ëŸ¬ì§€ëŠ” ëª¨ì…˜ì´ë©´ ë³€ì‹ í•´ì œ
 			STARGETID sTargetID(CROW_PC,m_dwGaeaID,m_vPos);
 			if( IsACTION( GLAT_FALLING ) )
 			{
@@ -4612,7 +4617,7 @@ void GLCharacter::UPDATE_RECORD_CHAT( bool bCloseClient /* = FALSE */ )
 			m_bRecordChat   = FALSE;
 
 			CFile file;
-			if ( ! file.Open( _T(szFullPathFileName), CFile::modeCreate|CFile::modeWrite|CFile::typeBinary ) )// ÆÄÀÏ ¿­±â
+			if ( ! file.Open( _T(szFullPathFileName), CFile::modeCreate|CFile::modeWrite|CFile::typeBinary ) )// íŒŒì¼ ì—´ê¸°
 			{
 
 				CDebugSet::ToListView ( "RECORD_CHAT_FAILED" );
@@ -4698,7 +4703,7 @@ void GLCharacter::UpdateLandEffect()
 	if( !pLevelEtcFunc ) return;
 	if( !pLevelEtcFunc->m_bUseFunction[EMETCFUNC_LANDEFFECT] ) return;
 
-	// ¸ğµç ¹öÇÁ¸¦ Ãë¼ÒÇØ¾ßÇÒ °æ¿ìÀÇ Ã³¸®
+	// ëª¨ë“  ë²„í”„ë¥¼ ì·¨ì†Œí•´ì•¼í•  ê²½ìš°ì˜ ì²˜ë¦¬
 	for( int i = 0; i < EMLANDEFFECT_MULTI; i++ )
 	{
 		SLANDEFFECT landEffect = m_sLandEffect[i];
@@ -4741,7 +4746,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 	EventCalculate();
 #endif
 
-	// ¸¸¾à ±â´Ù¸®°í ÀÖ´Ù¸é
+	// ë§Œì•½ ê¸°ë‹¤ë¦¬ê³  ìˆë‹¤ë©´
 	if ( IsSTATE(EM_ACT_WAITING) )
 	{
 		if ( ++m_dwWAIT > EMWAIT_COUNT )
@@ -4749,26 +4754,26 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 			m_dwWAIT = 0;
 			ReSetSTATE(EM_ACT_WAITING);
 
-			//	Note : ¸Ê¿¡ ÁøÀÔÇÔÀ» ¼­¹ö¿¡ ¾Ë·ÁÁÜ. ( ÁÖÀ§ È¯°æ Á¤º¸¸¦ ¹Ş±â À§ÇØ¼­. )
+			//	Note : ë§µì— ì§„ì…í•¨ì„ ì„œë²„ì— ì•Œë ¤ì¤Œ. ( ì£¼ìœ„ í™˜ê²½ ì •ë³´ë¥¼ ë°›ê¸° ìœ„í•´ì„œ. )
 			//
 			GLMSG::SNETREQ_LANDIN NetMsgLandIn;
 			NETSEND ( &NetMsgLandIn );
 			CDebugSet::ToListView ( "GLMSG::SNETREQ_LANDIN" );
 
-			//	Note : ¼­¹ö¿¡ ÁØºñµÇ¾úÀ½À» ¾Ë¸².
+			//	Note : ì„œë²„ì— ì¤€ë¹„ë˜ì—ˆìŒì„ ì•Œë¦¼.
 			//
 			GLMSG::SNETREQ_READY NetMsgReady;
 			NETSEND ( &NetMsgReady );
 			CDebugSet::ToListView ( "GLMSG::SNETREQ_READY" );
 
-			//	Note : ¼­¹ö¿¡ Ä£±¸ ¸®½ºÆ® Àü¼Û ¿äÃ».
+			//	Note : ì„œë²„ì— ì¹œêµ¬ ë¦¬ìŠ¤íŠ¸ ì „ì†¡ ìš”ì²­.
 			GLFriendClient::GetInstance().ReqFriendList();
 
 			/* award title, Juver, 2021/02/12 */
 			GLAwardTitleClient::GetInstance().RequestData();
 
 			// PET
-			// ÆÖÀÌ È°µ¿Áß¿¡ ¸ÊÀ» ÀÌµ¿Çß´Ù¸é ´Ù½Ã ºÒ·¯ÁØ´Ù.
+			// íŒ»ì´ í™œë™ì¤‘ì— ë§µì„ ì´ë™í–ˆë‹¤ë©´ ë‹¤ì‹œ ë¶ˆëŸ¬ì¤€ë‹¤.
 			if ( m_bIsPetActive )
 			{
 				 ReqReGenPet ();
@@ -4780,29 +4785,29 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 				if ( ReqSetVehicle( true ) == S_OK ) m_bIsVehicleActive = FALSE;
 			}
 
-			// Å»°Í ÀåÂøÇÏ°í ÀÖ´Ù¸é Á¤º¸ ¿äÃ» 
+			// íƒˆê²ƒ ì¥ì°©í•˜ê³  ìˆë‹¤ë©´ ì •ë³´ ìš”ì²­ 
 			if ( m_PutOnItems[SLOT_VEHICLE].sNativeID != NATIVEID_NULL()  )
 			{
 				ReqVehicleUpdate();
 			}
 
-			// ÀÎº¥ÀÇ ÀåÂøÇÏ°í ÀÖ´Â Å»°Í Á¤º¸ ¿äÃ»
+			// ì¸ë²¤ì˜ ì¥ì°©í•˜ê³  ìˆëŠ” íƒˆê²ƒ ì •ë³´ ìš”ì²­
 			if ( !m_bRecivedVehicleItemInfo ) 
 			{
 				ReqVehicleInvenUpdate();
 				m_bRecivedVehicleItemInfo = true;
 			}
 
-			// µé°íÀÖ´Â ÆÖÄ«µå Á¤º¸ ¿äÃ»
+			// ë“¤ê³ ìˆëŠ” íŒ»ì¹´ë“œ ì •ë³´ ìš”ì²­
 			if ( !m_bRecievedPetCardInfo )
 			{
 				// PET
-				// µé°íÀÖ´Â ÆÖÄ«µåÀÇ Á¤º¸¸¦ ¿äÃ»ÇÑ´Ù.
+				// ë“¤ê³ ìˆëŠ” íŒ»ì¹´ë“œì˜ ì •ë³´ë¥¼ ìš”ì²­í•œë‹¤.
 				ReqPetCardInfo ();
 
 #if defined KRT_PARAM || defined _RELEASED
 				// PET
-				// ½ÃÈ¿¸¸·á·Î »ç¶óÁø ÆÖÄ«µåÀÇ ÆÖÁ¤º¸ ¿äÃ»
+				// ì‹œíš¨ë§Œë£Œë¡œ ì‚¬ë¼ì§„ íŒ»ì¹´ë“œì˜ íŒ»ì •ë³´ ìš”ì²­
 				ReqPetReviveInfo ();
 #endif
 				m_bRecievedPetCardInfo = true;
@@ -4810,14 +4815,14 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		}
 	}
 
-	//	Note : »ì¾ÆÀÖÀ» ¶§¸¸ °»½ÅµÇ´Â °Íµé.
+	//	Note : ì‚´ì•„ìˆì„ ë•Œë§Œ ê°±ì‹ ë˜ëŠ” ê²ƒë“¤.
 	//
 	if ( IsValidBody() )
 	{
 // 		bool bCHECK = CheckPASSIVITY ( fElapsedTime );
 // 		if ( bCHECK )
 // 		{
-// 			//	Note : ¼öµ¿Àû ÇàÀ§ Ã¼Å© ¹Ú½º ¶ç¿ò.
+// 			//	Note : ìˆ˜ë™ì  í–‰ìœ„ ì²´í¬ ë°•ìŠ¤ ë„ì›€.
 // 			CInnerInterface::GetInstance().SetBlockProgramAlarm ( true );
 // 		}
 // 
@@ -4835,14 +4840,14 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 		m_cQuestPlay.FrameMove ( fTime, fElapsedTime );
 
-		//	Note : ÇÃ·¡ÀÌ¾î Á¶ÀÛ Ã³¸®.
+		//	Note : í”Œë˜ì´ì–´ ì¡°ì‘ ì²˜ë¦¬.
 		//
 		if ( !IsCtrlBlockBody() )
 		{
 			PlayerUpdate ( fTime, fElapsedTime );
 
-			//	Note : ¿¹¾àÇàÀ§ °Ë»çÈÄ ¼öÇà.
-			//		PlayerUpdate() ¾È¿¡¼­´Â ÀÎÅÍÆäÀÌ½º ¿ì¼± ¼øÀ§ ¶§¹®¿¡ Ã³¸® ÇÒ¼ö ¾øÀ½.
+			//	Note : ì˜ˆì•½í–‰ìœ„ ê²€ì‚¬í›„ ìˆ˜í–‰.
+			//		PlayerUpdate() ì•ˆì—ì„œëŠ” ì¸í„°í˜ì´ìŠ¤ ìš°ì„  ìˆœìœ„ ë•Œë¬¸ì— ì²˜ë¦¬ í• ìˆ˜ ì—†ìŒ.
 			//
 			if ( m_sREACTION.ISVALID() )
 			{
@@ -4850,12 +4855,12 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 			}
 		}
 
-		//	Note : Ã¼·Â »óÅÂ °»½Å.
+		//	Note : ì²´ë ¥ ìƒíƒœ ê°±ì‹ .
 		//
 		float fCONFT_POINT_RATE(1.0f);
 		if ( m_sCONFTING.IsCONFRONTING() )		fCONFT_POINT_RATE = m_sCONFTING.sOption.fHP_RATE;
 
-		// ÁöÇü È¿°ú ¾÷µ¥ÀÌÆ®
+		// ì§€í˜• íš¨ê³¼ ì—…ë°ì´íŠ¸
 		UpdateLandEffect();
 		GLCHARLOGIC_CLIENT::UPDATE_DATA ( fTime, fElapsedTime, TRUE, fCONFT_POINT_RATE );
 
@@ -5099,14 +5104,14 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 	}
 
 
-	//	Note : Å¬·´¸¶Å© ¹öÀü È®ÀÎ.
+	//	Note : í´ëŸ½ë§ˆí¬ ë²„ì „ í™•ì¸.
 	//
 	ReqClubMarkInfo ( m_sCLUB.m_dwID, m_sCLUB.m_dwMarkVER );
 
-	//	Æ®·¹ÀÌµå »óÅÂ °»½Å.
+	//	íŠ¸ë ˆì´ë“œ ìƒíƒœ ê°±ì‹ .
 	GLTradeClient::GetInstance().FrameMove ( fTime, fElapsedTime );
 
-	//	Note : Å¸°ÙÀÌ ¹«È¿È­ µÇ´ÂÁö Á¡°ËÇÑ´Ù.
+	//	Note : íƒ€ê²Ÿì´ ë¬´íš¨í™” ë˜ëŠ”ì§€ ì ê²€í•œë‹¤.
 	//
 	GLCOPY* pTarget = GLGaeaClient::GetInstance().GetCopyActor ( m_sTargetID );
 	if ( !pTarget )
@@ -5115,12 +5120,12 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		if ( IsACTION(GLAT_ATTACK) )	TurnAction ( GLAT_IDLE );
 	}
 
-	//	Note : Gate °Ë»ç.
+	//	Note : Gate ê²€ì‚¬.
 	//
 	DWORD dwDetectGate = DetectGate ();
 	if ( dwDetectGate!=UINT_MAX )	CInnerInterface::GetInstance().SetGateOpen ( TRUE );
 
-	// Note : Çì¾î¸¦ Edit ÇØ¾ß ÇÒ °æ¿ì¸¸ º¯°æÇÑ´Ù.
+	// Note : í—¤ì–´ë¥¼ Edit í•´ì•¼ í•  ê²½ìš°ë§Œ ë³€ê²½í•œë‹¤.
 	if( m_bEnableHairSytle )	HairStyleUpdate();
 	if( m_bEnableHairColor )	HairColorUpdate();
 	if( m_bEnableFaceStyle )	FaceStyleUpdate();
@@ -5138,11 +5143,11 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 	/*skill transform, Juver, 2018/09/09 */
 	skill_transform_change_skin();
 
-	//	Note : ¿¡´Ï¸ŞÀÌ¼Ç, ½ºÅ² ¾÷µ¥ÀÌÆ®.
+	//	Note : ì—ë‹ˆë©”ì´ì…˜, ìŠ¤í‚¨ ì—…ë°ì´íŠ¸.
 	//
 	UpateAnimation ( fTime, fElapsedTime );
 
-	//	Note : ÇàÀ§º° Ã³¸®.
+	//	Note : í–‰ìœ„ë³„ ì²˜ë¦¬.
 	//
 	switch ( m_Action )
 	{
@@ -5175,7 +5180,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 	case GLAT_MOVE:
 		{
-			//	Note : ÄÉ¸¯ÀÇ ÀÌµ¿ ¾÷µ¥ÀÌÆ®.
+			//	Note : ì¼€ë¦­ì˜ ì´ë™ ì—…ë°ì´íŠ¸.
 			//
 			m_actorMove.SetMaxSpeed ( GetMoveVelo () );
 			hr = m_actorMove.Update ( fElapsedTime );
@@ -5187,11 +5192,11 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 				TurnAction ( GLAT_IDLE );
 			}
 
-			//	Note : ÄÉ¸¯ÀÇ ÇöÁ¦ À§Ä¡ ¾÷µ¥ÀÌÆ®.
+			//	Note : ì¼€ë¦­ì˜ í˜„ì œ ìœ„ì¹˜ ì—…ë°ì´íŠ¸.
 			//
 			m_vPos = m_actorMove.Position();
 
-			//	Note : ÄÉ¸¯ÀÇ ÇöÁ¦ ¹æÇâ ¾÷µ¥ÀÌÆ®.
+			//	Note : ì¼€ë¦­ì˜ í˜„ì œ ë°©í–¥ ì—…ë°ì´íŠ¸.
 			//
 			D3DXVECTOR3 vMovement = m_actorMove.NextPosition();
 			if ( vMovement.x != FLT_MAX && vMovement.y != FLT_MAX && vMovement.z != FLT_MAX )
@@ -5210,7 +5215,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		{
 			AttackProc ( fElapsedTime );
 
-			//	Note : ÄÉ¸¯ÀÇ ÇöÀç ¹æÇâ ¾÷µ¥ÀÌÆ®.
+			//	Note : ì¼€ë¦­ì˜ í˜„ì¬ ë°©í–¥ ì—…ë°ì´íŠ¸.
 			//
 			GLCOPY* pTarget = GLGaeaClient::GetInstance().GetCopyActor ( m_sTargetID );
 			if ( pTarget )
@@ -5233,7 +5238,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 			if ( !SkillProc ( fElapsedTime ) )	TurnAction(GLAT_IDLE);
 		
-			//	Note : °ø°İ ¹æÇâÀ¸·Î È¸Àü.
+			//	Note : ê³µê²© ë°©í–¥ìœ¼ë¡œ íšŒì „.
 			//
 			/*multi skill Juver, 2018/09/04 */
 			m_vDir = UpdateSkillDirection ( m_vPos, m_vDir, m_idACTIVESKILL, m_vTARGET_POS_MAIN, m_sTARGET_IDS_MAIN );
@@ -5288,7 +5293,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		}
 	}
 
-	//	Note : ½ºÅ³ ÀÌÆåÆ® ¾÷µ¥ÀÌÆ®.
+	//	Note : ìŠ¤í‚¬ ì´í™íŠ¸ ì—…ë°ì´íŠ¸.
 	//
 	FACTEFF::UpdateSkillEffect ( STARGETID(CROW_PC,m_dwGaeaID,m_vPos), m_pSkinChar, m_sSKILLFACT, m_sSTATEBLOWS );
 
@@ -5296,7 +5301,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 
 
-	//	?Item Áö¼Ó È­¸é È¿°ú. on/off
+	//	?Item ì§€ì† í™”ë©´ íš¨ê³¼. on/off
 	if ( m_emOldQuestionType!=m_sQITEMFACT.emType )
 	{
 		m_emOldQuestionType = m_sQITEMFACT.emType;
@@ -5305,7 +5310,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		{
 		case QUESTION_NONE:
 			{
-				//	?Item È­¸é È¿°ú.
+				//	?Item í™”ë©´ íš¨ê³¼.
 				DxEffProjMan::GetInstance().EnableGetItemEFF ( FALSE );
 
 				//	?Item BGM.
@@ -5355,11 +5360,11 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 		};
 	}
 
-	//	Note : ÄÉ¸¯ÀÇ ÇöÁ¦ À§Ä¡ ¾÷µ¥ÀÌÆ®.
+	//	Note : ì¼€ë¦­ì˜ í˜„ì œ ìœ„ì¹˜ ì—…ë°ì´íŠ¸.
 	//
 	m_vPos = m_actorMove.Position();
 
-	//	Note : ÇöÀç À§Ä¡¿Í ¹æÇâÀ¸·Î Transform ¸ŞÆ®¸¯½º °è»ê.
+	//	Note : í˜„ì¬ ìœ„ì¹˜ì™€ ë°©í–¥ìœ¼ë¡œ Transform ë©”íŠ¸ë¦­ìŠ¤ ê³„ì‚°.
 	//
 	D3DXMATRIX matTrans, matYRot;
 	D3DXMatrixTranslation ( &matTrans, m_vPos.x, m_vPos.y, m_vPos.z );
@@ -5376,7 +5381,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 //	if( m_sQITEMFACT.IsACTIVE() ) m_sQITEMFACT.fTime -= fElapsedTime;
 
-	//	Note : ÇöÁ¦ Çàµ¿ »óÅÂ È®ÀÎ¿ë.
+	//	Note : í˜„ì œ í–‰ë™ ìƒíƒœ í™•ì¸ìš©.
 	//
 	EMANI_MAINTYPE emMAIN = AN_NONE;
 	EMANI_SUBTYPE emSUB = AN_SUB_NONE;
@@ -5400,7 +5405,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 	/*dmk14 pk safetime*/
 	//m_fMoveDelay += fElapsedTime;
-	// ÃßÀû À¯ÀúÀÏ °æ¿ì¿¡ Á¤º¸µéÀ» ³²±ä´Ù.
+	// ì¶”ì  ìœ ì €ì¼ ê²½ìš°ì— ì •ë³´ë“¤ì„ ë‚¨ê¸´ë‹¤.
 #if defined(_RELEASED) || defined(TW_PARAM) || defined(TH_PARAM) || defined ( HK_PARAM ) // ***Tracing Log print
 	if( m_bTracingUser )
 	{
@@ -5477,7 +5482,7 @@ HRESULT GLCharacter::FrameMoveForTool( float fTime, float fElapsedTime )
 {
 	HRESULT hr=S_OK;	
 
-	//	Note : ¿¡´Ï¸ŞÀÌ¼Ç, ½ºÅ² ¾÷µ¥ÀÌÆ®.
+	//	Note : ì—ë‹ˆë©”ì´ì…˜, ìŠ¤í‚¨ ì—…ë°ì´íŠ¸.
 	//
 //	UpateAnimation ( fTime, fElapsedTime );
 
@@ -5485,12 +5490,12 @@ HRESULT GLCharacter::FrameMoveForTool( float fTime, float fElapsedTime )
 	if ( !m_pSkinChar->ISENDANIM() )			
 		m_pSkinChar->FrameMove ( fTime, fElapsedTime );
 
-	//	Note : ½ºÅ³ ÀÌÆåÆ® ¾÷µ¥ÀÌÆ®.
+	//	Note : ìŠ¤í‚¬ ì´í™íŠ¸ ì—…ë°ì´íŠ¸.
 	//
 
 	m_vPos = D3DXVECTOR3( 0.0f, 0.0f, 0.0f );
 	m_vDir = D3DXVECTOR3( 1.0f, 0.0f, 0.0f );
-	//	Note : ÇöÀç À§Ä¡¿Í ¹æÇâÀ¸·Î Transform ¸ŞÆ®¸¯½º °è»ê.
+	//	Note : í˜„ì¬ ìœ„ì¹˜ì™€ ë°©í–¥ìœ¼ë¡œ Transform ë©”íŠ¸ë¦­ìŠ¤ ê³„ì‚°.
 	//
 	D3DXMATRIX matTrans, matYRot;
 	D3DXMatrixTranslation ( &matTrans, m_vPos.x, m_vPos.y, m_vPos.z );
@@ -5511,19 +5516,19 @@ void GLCharacter::PrintTracingUserProcessInfo( float fElapsedTime )
 {
 
 
-		// 5ºĞ¸¶´Ù ÇÑ¹ø¾¿
+		// 5ë¶„ë§ˆë‹¤ í•œë²ˆì”©
 	if( m_fPrintProcessInfoMsgGap == -10.0f || m_fPrintProcessInfoMsgGap > 600 )
 	{
 		m_fPrintProcessInfoMsgGap = 0.0f;
 
-		// ÇÁ·Î¼¼½º ½º³À¼¦ ÇÚµéÀ» ¾ò´Â´Ù.
+		// í”„ë¡œì„¸ìŠ¤ ìŠ¤ëƒ…ìƒ· í•¸ë“¤ì„ ì–»ëŠ”ë‹¤.
 		HANDLE h_snap_shot = CreateToolhelp32Snapshot(TH32CS_SNAPALL, NULL);
 
-		// ½º³À¼¦ µÇ¾úÀ»¶§ ÇÁ·Î¼¼½º ÁÖ¼Ò³»¿¡ ¿­°ÅµÈ ¸®½ºÆ®¸¦ ÀúÀåÇÏ´Â ±¸Á¶Ã¼
+		// ìŠ¤ëƒ…ìƒ· ë˜ì—ˆì„ë•Œ í”„ë¡œì„¸ìŠ¤ ì£¼ì†Œë‚´ì— ì—´ê±°ëœ ë¦¬ìŠ¤íŠ¸ë¥¼ ì €ì¥í•˜ëŠ” êµ¬ì¡°ì²´
 		PROCESSENTRY32 entry_data;
 		entry_data.dwSize = sizeof(entry_data);
 
-		// Ã¹¹øÂ° ÇÁ·Î¼¼½ºÀÇ Á¤º¸¸¦ ¾ò´Â´Ù.
+		// ì²«ë²ˆì§¸ í”„ë¡œì„¸ìŠ¤ì˜ ì •ë³´ë¥¼ ì–»ëŠ”ë‹¤.
 		char continue_flag = Process32First(h_snap_shot, &entry_data);         
 		while(continue_flag)
 		{
@@ -5536,19 +5541,19 @@ void GLCharacter::PrintTracingUserProcessInfo( float fElapsedTime )
 			unsigned int priority;
 			PROCESS_MEMORY_COUNTERS pmc;            
 
-			// ÇÁ·Î¼¼½º ¾ÆÀÌµğ¸¦ ÀÌ¿ëÇÏ¿© ÇØ´ç ÇÁ·Î¼¼½º ÇÚµé °ªÀ» ¾ò´Â´Ù.
+			// í”„ë¡œì„¸ìŠ¤ ì•„ì´ë””ë¥¼ ì´ìš©í•˜ì—¬ í•´ë‹¹ í”„ë¡œì„¸ìŠ¤ í•¸ë“¤ ê°’ì„ ì–»ëŠ”ë‹¤.
 			HANDLE hwnd = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE,entry_data.th32ProcessID);
 
 			if(hwnd != NULL){
-				// Á¤»óÀûÀ¸·Î ÇÁ·Î¼¼½º¸¦ ¿­¾ú´Ù¸é..
-				// ÇÁ·Î¼¼½ºÀÇ °æ·Î¸íÀ» ¾ò´Â´Ù.
-				// Á¤»óÀûÀ¸·Î °æ·Î¸íÀ» ¾ò¾ú´Ù¸é ÇØ´ç °æ·Î¸íÀ» ±×·¸Áö ¸øÇß´Ù¸é ÆÄÀÏ¸í¸¸À» Ãâ·ÂÇÑ´Ù.
+				// ì •ìƒì ìœ¼ë¡œ í”„ë¡œì„¸ìŠ¤ë¥¼ ì—´ì—ˆë‹¤ë©´..
+				// í”„ë¡œì„¸ìŠ¤ì˜ ê²½ë¡œëª…ì„ ì–»ëŠ”ë‹¤.
+				// ì •ìƒì ìœ¼ë¡œ ê²½ë¡œëª…ì„ ì–»ì—ˆë‹¤ë©´ í•´ë‹¹ ê²½ë¡œëª…ì„ ê·¸ë ‡ì§€ ëª»í–ˆë‹¤ë©´ íŒŒì¼ëª…ë§Œì„ ì¶œë ¥í•œë‹¤.
 				if(GetModuleFileNameEx(hwnd, NULL, temp, 256)) 	strcpy(name, temp);
 				else strcpy(name, entry_data.szExeFile);				
 				GetProcessMemoryInfo( hwnd, &pmc, sizeof(pmc));
 				CloseHandle(hwnd);
 			} else {
-				// Á¤»óÀûÀ¸·Î ÇÁ·Î¼¼½º¸¦ ¿­Áö ¸øÇß´Ù¸é..
+				// ì •ìƒì ìœ¼ë¡œ í”„ë¡œì„¸ìŠ¤ë¥¼ ì—´ì§€ ëª»í–ˆë‹¤ë©´..
 				strcpy(name, entry_data.szExeFile);
 
 			}
@@ -5570,7 +5575,7 @@ void GLCharacter::PrintTracingUserProcessInfo( float fElapsedTime )
 			NETSEND ( &TracingMsg );
 
 	
-			// ´ÙÀ½ ÇÁ·Î¼¼½ºÀÇ Á¤º¸¸¦ ¾ò´Â´Ù.
+			// ë‹¤ìŒ í”„ë¡œì„¸ìŠ¤ì˜ ì •ë³´ë¥¼ ì–»ëŠ”ë‹¤.
 
 			continue_flag = Process32Next(h_snap_shot, &entry_data);
 
@@ -5649,7 +5654,7 @@ HRESULT GLCharacter::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
 
 	if ( IsSTATE(EM_REQ_VISIBLENONE) )	return S_FALSE;
 
-	//	Note : m_bINVISIBLE °¡ ÂüÀÏ °æ¿ì ¹İÅõ¸íÇÏ°Ô Ç¥ÇöÇØ¾ßÇÔ.
+	//	Note : m_bINVISIBLE ê°€ ì°¸ì¼ ê²½ìš° ë°˜íˆ¬ëª…í•˜ê²Œ í‘œí˜„í•´ì•¼í•¨.
 	//
 	bool bHALF_VISIBLE = m_bSkillTurnInvisible || IsSTATE(EM_REQ_VISIBLEOFF);
 	if ( bHALF_VISIBLE )
@@ -5794,7 +5799,7 @@ HRESULT GLCharacter::RenderShadow ( LPDIRECT3DDEVICEQ pd3dDevice )
 	if ( IsSTATE(EM_REQ_VISIBLENONE) )	return S_FALSE;
 	if ( IsSTATE(EM_REQ_VISIBLEOFF) )	return S_FALSE;
 
-	//	Note : ±×¸²ÀÚ ·£´õ¸µ.
+	//	Note : ê·¸ë¦¼ì ëœë”ë§.
 	//
 	if ( m_pSkinChar )
 	{
@@ -5811,7 +5816,7 @@ HRESULT GLCharacter::RenderReflect( LPDIRECT3DDEVICEQ pd3dDevice )
 	if ( IsSTATE(EM_REQ_VISIBLENONE) )	return S_FALSE;
 	if ( IsSTATE(EM_REQ_VISIBLEOFF) )	return S_FALSE;
 
-	//	Note : ¹İ»ç ·£´õ¸µ.
+	//	Note : ë°˜ì‚¬ ëœë”ë§.
 	//
 	if ( m_pSkinChar )
 	{
@@ -5911,7 +5916,7 @@ void GLCharacter::StartAttackProc ()
 
 	BOOL bCONFT = ISCONFRONT_TAR ( m_sTargetID );
 
-	//	Note : °ø°İ ¸Ş½ÃÁö ¹ß»ı.
+	//	Note : ê³µê²© ë©”ì‹œì§€ ë°œìƒ.
 	//
 	GLMSG::SNETPC_ATTACK NetMsg;
 	NetMsg.emTarCrow = m_sTargetID.emCrow;
@@ -5936,7 +5941,7 @@ void GLCharacter::AttackEffect ( const SANIMSTRIKE &sStrikeEff )
 	if ( m_pSkinChar->m_pAttBone[sStrikeEff.m_emPiece] )	
 		m_pSkinChar->m_pAttBone[sStrikeEff.m_emPiece]->SELECTANI( AN_ABL_ATTACK, AN_SUB_NONE );
 
-	//	Å¸°ÙÀÇ À§Ä¡.
+	//	íƒ€ê²Ÿì˜ ìœ„ì¹˜.
 	D3DXVECTOR3 vTARPOS = GLGaeaClient::GetInstance().GetTargetPos ( m_sTargetID );
 
 	D3DXVECTOR3 vDir = vTARPOS - m_vPos;
@@ -5951,7 +5956,7 @@ void GLCharacter::AttackEffect ( const SANIMSTRIKE &sStrikeEff )
 	D3DXVec3Normalize ( &vTarDir, &vTarDir );
 	D3DXVECTOR3 vTARPAR = m_vPos + vTarDir*fLength * 10.0f;
 
-	//	Å¸°İ À§Ä¡¸¦ ¾Ë¾Æ³¿.
+	//	íƒ€ê²© ìœ„ì¹˜ë¥¼ ì•Œì•„ëƒ„.
 	/*ABL system, Juver, 2017/06/02 */
 	D3DXVECTOR3 vOUT(0.0f,0.0f,0.0f);
 	bOk = STRIKE_SELECT::SelectStrike( m_pSkinChar, vTARPAR, vOUT, sStrikeEff );
@@ -5968,7 +5973,7 @@ void GLCharacter::AttackEffect ( const SANIMSTRIKE &sStrikeEff )
 	STARGETID sTargetID = m_sTargetID;
 	sTargetID.vPos = vTARPOS;
 
-	//	Note : ¹«±âÀÇ ¼Ó¼º »ìÆìº½.
+	//	Note : ë¬´ê¸°ì˜ ì†ì„± ì‚´í´ë´„.
 	//
 	EMELEMENT emELEMENT = GET_ITEM_ELMT ();
 
@@ -6047,7 +6052,7 @@ void GLCharacter::AttackEffect ( const SANIMSTRIKE &sStrikeEff )
 	}
 	else
 	{
-		//	º¸ÀÌÁö ¾Ê´Â Å¸°¹ÀÏ °æ¿ì Å¸°İ ÀÌÆÑÆ®´Â »ı·«µÊ.
+		//	ë³´ì´ì§€ ì•ŠëŠ” íƒ€ê°¯ì¼ ê²½ìš° íƒ€ê²© ì´íŒ©íŠ¸ëŠ” ìƒëµë¨.
 		DxEffGroupPlayer::GetInstance().NewEffGroup
 		(
 			GLCONST_CHAR::GETSTRIKE_EFFECT(emELEMENT),
@@ -6079,7 +6084,7 @@ BOOL GLCharacter::AttackProc ( float fElapsedTime )
 		{
 			if ( GLGaeaClient::GetInstance().IsVisibleCV(m_sTargetID) )
 			{
-				//	Note : °ø°İ½Ã ÀÌÆÑÆ® ¹ßÈÖ..
+				//	Note : ê³µê²©ì‹œ ì´íŒ©íŠ¸ ë°œíœ˜..
 				//
 				AttackEffect ( pAnimCont->m_sStrikeEff[m_nattSTEP] );
 			}
@@ -6092,7 +6097,7 @@ BOOL GLCharacter::AttackProc ( float fElapsedTime )
 }
 
 // *****************************************************
-// Desc: ¿¢¼ÇÀ» ÃëÇÒ ¼ö ÀÖ´Â ´ë»óÀÎÁö check
+// Desc: ì—‘ì…˜ì„ ì·¨í•  ìˆ˜ ìˆëŠ” ëŒ€ìƒì¸ì§€ check
 // *****************************************************
 BOOL GLCharacter::IsReActionable ( const STARGETID &sTargetID, BOOL bENEMY )
 {
@@ -6132,7 +6137,7 @@ BOOL GLCharacter::IsReActionable ( const STARGETID &sTargetID, BOOL bENEMY )
 				if ( pCHAR && pCHAR->IsSafeTime() ) return false;
 
 				if ( pLand && pLand->IsPKMap() && pLand->IsPKZone() ) return true;
-				//	ÇĞ±³°£ ÇÁ¸® PK.
+				//	í•™êµê°„ í”„ë¦¬ PK.
 				if ( !GLCONST_CHAR::bSCHOOL_FREE_PK_Z_FORCED ) 
 				{
 					bool bSCHOOL_FREEPK = GLGaeaClient::GetInstance().IsSchoolFreePk ();
@@ -6166,15 +6171,15 @@ BOOL GLCharacter::IsReActionable ( const STARGETID &sTargetID, BOOL bENEMY )
 				}
 
 
-				//	´ë·Ã½Ã °ø°İ °¡´É.
+				//	ëŒ€ë ¨ì‹œ ê³µê²© ê°€ëŠ¥.
 				breaction = ISCONFRONT_TAR ( sTargetID );
 				
-				//	pk ÀÏ °æ¿ì °ø°İ °¡´É.
+				//	pk ì¼ ê²½ìš° ê³µê²© ê°€ëŠ¥.
 				if ( !breaction )	breaction = IS_PLAYHOSTILE ( pTARGET->GetCharID() );
 
 				if ( !breaction )
 				{
-					// ¼±µµÀü½Ã µ¿¸ÍÅ¬·´ ¸É¹ö´Â °ø°İ ºÒ°¡.
+					// ì„ ë„ì „ì‹œ ë™ë§¹í´ëŸ½ ë§´ë²„ëŠ” ê³µê²© ë¶ˆê°€.
 					if ( pLand )
 					{
 						if ( pLand->m_bClubBattle || ( pLand->m_bPVPWoeMap && RPARAM::bWoeGVG == 1 ) )
@@ -6343,19 +6348,19 @@ BOOL GLCharacter::IsReActionable ( const STARGETID &sTargetID, BOOL bENEMY )
 						}
 
 
-						//	´ë·Ã½Ã °ø°İ °¡´É.
+						//	ëŒ€ë ¨ì‹œ ê³µê²© ê°€ëŠ¥.
 						STARGETID starget_id_owner;
 						starget_id_owner.dwID = pchar_client->GetCtrlID();
 						starget_id_owner.emCrow = pchar_client->GetCrow();
 
 						breaction = ISCONFRONT_TAR ( starget_id_owner );
 
-						//	pk ÀÏ °æ¿ì °ø°İ °¡´É.
+						//	pk ì¼ ê²½ìš° ê³µê²© ê°€ëŠ¥.
 						if ( !breaction )	breaction = IS_PLAYHOSTILE ( pchar_client->GetCharID() );
 
 						if ( !breaction )
 						{
-							// ¼±µµÀü½Ã µ¿¸ÍÅ¬·´ ¸É¹ö´Â °ø°İ ºÒ°¡.
+							// ì„ ë„ì „ì‹œ ë™ë§¹í´ëŸ½ ë§´ë²„ëŠ” ê³µê²© ë¶ˆê°€.
 							if ( pLand )
 							{
 								if ( pLand->m_bClubBattle || ( pLand->m_bPVPWoeMap && RPARAM::bWoeGVG == 1 ))
@@ -6457,7 +6462,7 @@ BOOL GLCharacter::IsReActionable ( const STARGETID &sTargetID, BOOL bENEMY )
 		{
 		case CROW_PC:
 			{
-				//	pc ¿¡°Ô ºñ°ø°İ ¸¶¹ı °°Àº °ÍÀº ´ë·ÃÀÚ°¡ ¾Æ´Ò ¶§¸¸ °¡´É. ( ÀÏ´Ü Å¬¶óÀÌ¾ğÆ®´Â °Ë»ç ¾ÈÇÔ. )
+				//	pc ì—ê²Œ ë¹„ê³µê²© ë§ˆë²• ê°™ì€ ê²ƒì€ ëŒ€ë ¨ìê°€ ì•„ë‹ ë•Œë§Œ ê°€ëŠ¥. ( ì¼ë‹¨ í´ë¼ì´ì–¸íŠ¸ëŠ” ê²€ì‚¬ ì•ˆí•¨. )
 				breaction = !IS_PLAYHOSTILE ( pTARGET->GetCharID() );
 
 				PLANDMANCLIENT pLand = GLGaeaClient::GetInstance().GetActiveMap();
@@ -6586,20 +6591,20 @@ void GLCharacter::DELCONFRONT_MEMBER ( DWORD dwID )
 
 	case EMCONFT_PARTY:
 		{
-			//	Note : ÀÚ±â ÆÄÆ¼¿øÀÏ °æ¿ì.
+			//	Note : ìê¸° íŒŒí‹°ì›ì¼ ê²½ìš°.
 			GLPartyClient::GetInstance().ResetConfrontMember ( dwID );
 
-			//	Note : »ó´ë¹æ ÆÄÆ¼¿øÀÏ °æ¿ì.
+			//	Note : ìƒëŒ€ë°© íŒŒí‹°ì›ì¼ ê²½ìš°.
 			m_sCONFTING.DEL_CONFT_MEMBER ( dwID );
 		}
 		break;
 
 	case EMCONFT_GUILD:
 		{
-			//	Note : ÀÚ±â Å¬·´¿øÀÏ °æ¿ì.
+			//	Note : ìê¸° í´ëŸ½ì›ì¼ ê²½ìš°.
 			m_sCLUB.DELCONFT_MEMBER ( dwID );
 
-			//	Note : »ó´ë¹æ Å¬·´¿øÀÏ °æ¿ì.
+			//	Note : ìƒëŒ€ë°© í´ëŸ½ì›ì¼ ê²½ìš°.
 			m_sCONFTING.DEL_CONFT_MEMBER ( dwID );
 		}
 		break;
@@ -6610,7 +6615,7 @@ void GLCharacter::DELCONFRONT_MEMBER ( DWORD dwID )
 
 void GLCharacter::NewConftBoundEffect ( const EMCONFT_TYPE emCONFT )
 {
-	//	Note : ÀÌÆÑÆ® ¼³Á¤.
+	//	Note : ì´íŒ©íŠ¸ ì„¤ì •.
 	//
 	DxEffGroupPlayer::GetInstance().DeleteAllEff ( GLCONST_CHAR::strCONFRONT_BOUND.c_str() );
 
@@ -6669,7 +6674,7 @@ BOOL GLCharacter::IsVaildTradeInvenSpace ()
 	sInvenTemp.SetAddLine ( m_cInventory.GETAddLine(), true );
 	sInvenTemp.Assign ( m_cInventory );
 
-	//	Note : ÀÚ½ÅÀÇ ±³È¯ ¸ñ·Ï¿¡ ¿Ã¶ó°£ ¾ÆÀÌÅÛÀ» ÀÎ¹ê¿¡¼­ Á¦¿Ü.
+	//	Note : ìì‹ ì˜ êµí™˜ ëª©ë¡ì— ì˜¬ë¼ê°„ ì•„ì´í…œì„ ì¸ë°´ì—ì„œ ì œì™¸.
 	//
 	GLInventory &sTradeBoxMy = GLTradeClient::GetInstance().GetMyTradeBox();
 	GLInventory::CELL_MAP* pItemListMy = sTradeBoxMy.GetItemList();
@@ -6684,7 +6689,7 @@ BOOL GLCharacter::IsVaildTradeInvenSpace ()
 		if ( !bOk )		return FALSE;
 	}
 
-	//	Note : »ó´ë¹æÀÇ ±³È¯ ¹°Ç°ÀÌ µé¾î °¥¼ö ÀÖ´ÂÁö °Ë»ç.
+	//	Note : ìƒëŒ€ë°©ì˜ êµí™˜ ë¬¼í’ˆì´ ë“¤ì–´ ê°ˆìˆ˜ ìˆëŠ”ì§€ ê²€ì‚¬.
 	//
 	GLInventory::CELL_MAP* pItemListTar = sTradeBoxTar.GetItemList();
 
@@ -6717,7 +6722,7 @@ void GLCharacter::HairStyleInitData()
 	
 	m_wHairStyleTEMP = m_wHair;
 
-	// ÄÃ·¯ º¯È­ ÁßÀÏ °æ¿ì °ÇµéÁö ¾Ê´Â´Ù.
+	// ì»¬ëŸ¬ ë³€í™” ì¤‘ì¼ ê²½ìš° ê±´ë“¤ì§€ ì•ŠëŠ”ë‹¤.
 	if( !m_bEnableHairColor )
 	{
 		m_wHairColorTEMP = m_wHairColor;
@@ -6730,7 +6735,7 @@ void GLCharacter::HairColorInitData()
 
 	m_wHairColorTEMP = m_wHairColor;
 
-	// ½ºÅ¸ÀÏ º¯È­ ÁßÀÏ °æ¿ì °ÇµéÁö ¾Ê´Â´Ù.
+	// ìŠ¤íƒ€ì¼ ë³€í™” ì¤‘ì¼ ê²½ìš° ê±´ë“¤ì§€ ì•ŠëŠ”ë‹¤.
 	if( !m_bEnableHairSytle )
 	{
 		m_wHairStyleTEMP = m_wHair;
@@ -6759,13 +6764,13 @@ void GLCharacter::HairStyleUpdate()
 
 	const GLCONST_CHARCLASS &sCONST = GLCONST_CHAR::cCONSTCLASS[emIndex];
 
-	// Çì¾î½ºÅ¸ÀÏ.
+	// í—¤ì–´ìŠ¤íƒ€ì¼.
 	if ( sCONST.dwHAIRNUM > m_wHairStyleTEMP )
 	{
 		std::string strHAIR_CPS = sCONST.strHAIR_CPS[m_wHairStyleTEMP];
 	
 		PDXCHARPART pCharPart = NULL;
-		pCharPart = m_pSkinChar->GetPiece(PIECE_HAIR);		//	ÇöÀç ÀåÂø ½ºÅ².
+		pCharPart = m_pSkinChar->GetPiece(PIECE_HAIR);		//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 		if( pCharPart && strcmp(strHAIR_CPS.c_str(),pCharPart->m_szFileName) )
 		{
@@ -6773,8 +6778,8 @@ void GLCharacter::HairStyleUpdate()
 		}
 	}
 
-	// Note : ÀÌ°ÍÀ» È£ÃâÇÏ¸é¼­.. ¸Ó¸®ÇüÀÌ ¿ø»óÅÂ·Î ¹Ù²î¾î ¹ö¸°´Ù.
-	//		±×·¡¼­ FALSE È£Ãâ·Î ¸Ó¸®¸ğ¾çÀ» ¾È¹Ù²î°Ô ÇÑ´Ù.
+	// Note : ì´ê²ƒì„ í˜¸ì¶œí•˜ë©´ì„œ.. ë¨¸ë¦¬í˜•ì´ ì›ìƒíƒœë¡œ ë°”ë€Œì–´ ë²„ë¦°ë‹¤.
+	//		ê·¸ë˜ì„œ FALSE í˜¸ì¶œë¡œ ë¨¸ë¦¬ëª¨ì–‘ì„ ì•ˆë°”ë€Œê²Œ í•œë‹¤.
 	UpdateSuit( FALSE, TRUE );
 }
 
@@ -6809,13 +6814,13 @@ void GLCharacter::FaceStyleUpdate()
 
 	const GLCONST_CHARCLASS &sCONST = GLCONST_CHAR::cCONSTCLASS[emIndex];
 
-	// ¾ó±¼
+	// ì–¼êµ´
 	if ( sCONST.dwHEADNUM > m_wFaceStyleTEMP )
 	{
 		std::string strHEAD_CPS = sCONST.strHEAD_CPS[m_wFaceStyleTEMP];
 	
 		PDXCHARPART pCharPart = NULL;
-		pCharPart = m_pSkinChar->GetPiece(PIECE_HEAD);		//	ÇöÀç ÀåÂø ½ºÅ².
+		pCharPart = m_pSkinChar->GetPiece(PIECE_HEAD);		//	í˜„ì¬ ì¥ì°© ìŠ¤í‚¨.
 
 		if ( pCharPart && strcmp(strHEAD_CPS.c_str(),pCharPart->m_szFileName) )
 		{
@@ -6823,8 +6828,8 @@ void GLCharacter::FaceStyleUpdate()
 		}
 	}
 
-	// Note : ÀÌ°ÍÀ» È£ÃâÇÏ¸é¼­.. ¸Ó¸®ÇüÀÌ ¿ø»óÅÂ·Î ¹Ù²î¾î ¹ö¸°´Ù.
-	//		±×·¡¼­ FALSE È£Ãâ·Î ¸Ó¸®¸ğ¾çÀ» ¾È¹Ù²î°Ô ÇÑ´Ù.
+	// Note : ì´ê²ƒì„ í˜¸ì¶œí•˜ë©´ì„œ.. ë¨¸ë¦¬í˜•ì´ ì›ìƒíƒœë¡œ ë°”ë€Œì–´ ë²„ë¦°ë‹¤.
+	//		ê·¸ë˜ì„œ FALSE í˜¸ì¶œë¡œ ë¨¸ë¦¬ëª¨ì–‘ì„ ì•ˆë°”ë€Œê²Œ í•œë‹¤.
 	UpdateSuit( TRUE, FALSE );
 }
 
@@ -6898,14 +6903,14 @@ LONGLONG GLCharacter::GetCalcTaxiCharge( int nSelectMap, int nSelectStop )
 	STAXI_MAP* pTaxiMap = sTaxiStation.GetTaxiMap( nSelectMap );
 	if ( !pTaxiMap )
 	{
-		GASSERT ( 0 && "pTaxiMap¸¦ Ã£À»¼ö ¾ø½À´Ï´Ù." );
+		GASSERT ( 0 && "pTaxiMapë¥¼ ì°¾ì„ìˆ˜ ì—†ìŠµë‹ˆë‹¤." );
 		return 0;
 	}
 
 	STAXI_STATION* pSTATION = pTaxiMap->GetStation( nSelectStop );
 	if ( !pSTATION )
 	{
-		GASSERT ( 0 && "STATIONÀ» Ã£À» ¼ö ¾ø½À´Ï´Ù." );
+		GASSERT ( 0 && "STATIONì„ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤." );
 		return 0;
 	}
 
@@ -6952,7 +6957,7 @@ bool GLCharacter::CheckCoolTime( SNATIVEID sNativeID )
 
 __time64_t	GLCharacter::GetMaxCoolTime ( SNATIVEID sNativeID )
 {
-	//	¾ÆÀÌÅÛ Á¤º¸ °¡Á®¿È.
+	//	ì•„ì´í…œ ì •ë³´ ê°€ì ¸ì˜´.
 	SITEM* pItem = GLItemMan::GetInstance().GetItem ( sNativeID );
 	if ( !pItem )			return 0;
 
@@ -6970,7 +6975,7 @@ __time64_t	GLCharacter::GetMaxCoolTime ( SNATIVEID sNativeID )
 
 ITEM_COOLTIME*	GLCharacter::GetCoolTime ( SNATIVEID sNativeID )
 {
-	//	¾ÆÀÌÅÛ Á¤º¸ °¡Á®¿È.
+	//	ì•„ì´í…œ ì •ë³´ ê°€ì ¸ì˜´.
 	SITEM* pItem = GLItemMan::GetInstance().GetItem ( sNativeID );
 	if ( !pItem )			return 0;
 
@@ -7119,9 +7124,9 @@ DWORD GLCharacter::GetItemMixMoney()
 bool GLCharacter::ValidWindowOpen()
 {
 	if ( ValidRebuildOpen() )					return true;	// ITEMREBUILD_MARK
-	if ( ValidGarbageOpen() )					return true;	// ÈŞÁöÅë
-	if ( ValidItemMixOpen() )					return true;	// ¾ÆÀÌÅÛ Á¶ÇÕ
-	if ( IsOpenMiniGame() )						return true;	// ¹Ì´Ï°ÔÀÓ
+	if ( ValidGarbageOpen() )					return true;	// íœ´ì§€í†µ
+	if ( ValidItemMixOpen() )					return true;	// ì•„ì´í…œ ì¡°í•©
+	if ( IsOpenMiniGame() )						return true;	// ë¯¸ë‹ˆê²Œì„
 	if ( GLTradeClient::GetInstance().Valid() )	return true;
 	if ( ValidItemCompoundOpen() )				return true;	/*product item, Juver, 2017/10/17 */
 	if ( ValidItemTransferOpen() )				return true;	/*item transfer card, Juver, 2018/01/18 */
@@ -7368,7 +7373,7 @@ BOOL GLCharacter::ItemFoodAdd ( SNATIVEID skill_id, WORD wLevel, WORD wSLOT )
 		return TRUE;
 	}
 
-	GASSERT ( 0 && "Áö¼Ó ½ºÅ³Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ½." );
+	GASSERT ( 0 && "ì§€ì† ìŠ¤í‚¬ì •ë³´ê°€ ìœ íš¨í•˜ì§€ ì•ŠìŒ." );
 	return FALSE;
 }
 
@@ -7693,7 +7698,7 @@ BOOL GLCharacter::isPersonalLock( EMPERSONAL_LOCK emLock )
 /* post system, Juver, 2021/02/05 */
 bool GLCharacter::IsPOSTBOXUSEABLE ( const EMPOSTBOXID_TYPE emIDType, const SNATIVEID& sPostBoxID )
 {
-	// Note : ¿ìÆíÇÔ »ç¿ë ºÒ°¡´ÉÀÌ¸é
+	// Note : ìš°í¸í•¨ ì‚¬ìš© ë¶ˆê°€ëŠ¥ì´ë©´
 	if ( !RPARAM::bUsePost)
 	{
 		return false;
@@ -7709,7 +7714,7 @@ bool GLCharacter::IsPOSTBOXUSEABLE ( const EMPOSTBOXID_TYPE emIDType, const SNAT
 		return false;
 	}
 
-	// Note : ¿ìÆíÇÔ ¾ÆÀÌµğ°¡ ÀÖ´Ù¸é
+	// Note : ìš°í¸í•¨ ì•„ì´ë””ê°€ ìˆë‹¤ë©´
 	switch ( emIDType )
 	{
 	default:
@@ -7724,7 +7729,7 @@ bool GLCharacter::IsPOSTBOXUSEABLE ( const EMPOSTBOXID_TYPE emIDType, const SNAT
 				return false;
 			}
 
-			// ¿ìÃ¼Åë°úÀÇ °Å¸® Ã¼Å©
+			// ìš°ì²´í†µê³¼ì˜ ê±°ë¦¬ ì²´í¬
 			GLCrowClient* pCrowClient =  pLandMan->GetCrow(sPostBoxID.dwID);
 			if (!pCrowClient || !pCrowClient->m_pCrowData)
 			{
@@ -7744,11 +7749,11 @@ bool GLCharacter::IsPOSTBOXUSEABLE ( const EMPOSTBOXID_TYPE emIDType, const SNAT
 			if ( IsACTION(GLAT_MOVE) )
 				fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(m_sTargetID.vPos-vTarPos) );
 
-			// ¿ìÆí ÀÌ¿ëÀÌ °¡´ÉÇÑ ¹üÀ§
+			// ìš°í¸ ì´ìš©ì´ ê°€ëŠ¥í•œ ë²”ìœ„
 			WORD wTakeRange   = pCrowClient->GetBodyRadius() + GETBODYRADIUS() + 30;
 			WORD wTakeAbleDis = (WORD)(wTakeRange + GLCONST_POST::fPOSTBOX_DISTANCE);
 
-			// Áö±İ À§Ä¡°¡ ´ëÈ­°¡ ºÒ°¡´É ÇÏ¸é
+			// ì§€ê¸ˆ ìœ„ì¹˜ê°€ ëŒ€í™”ê°€ ë¶ˆê°€ëŠ¥ í•˜ë©´
 			if ( fDist>wTakeAbleDis )
 			{
 				return false;
@@ -7764,9 +7769,9 @@ bool GLCharacter::IsPOSTBOXUSEABLE ( const EMPOSTBOXID_TYPE emIDType, const SNAT
 				return false;
 			}
 
-			// rm #1559 ¿ìÆí¿¬°áÄ«µå ¼ö·® 1°³½Ã ¿ìÆíUI ¶ßÁö ¾Ê´Â ¹®Á¦..
-			// ÀÌ¹Ì Â÷°¨ÈÄ¿¡ ¾Æ·¡ÄÚµå °Ë»çÇÏ¸é ¾Æ¹«°Íµµ ¾ø¾î¼­ ¹«Á¶°Ç false ÀÓ.
-			// ÀÌ¹Ì ¼­¹ö¿¡¼­ Á¤»ó Ã³¸®µÇ¾î ¿À±â¶§¹®¿¡ ¿©±â¼­ ÀÌ°É ÇÒÇÊ¿ä ¾øÀ»°ÍÀ¸·Î º¸ÀÓ.
+			// rm #1559 ìš°í¸ì—°ê²°ì¹´ë“œ ìˆ˜ëŸ‰ 1ê°œì‹œ ìš°í¸UI ëœ¨ì§€ ì•ŠëŠ” ë¬¸ì œ..
+			// ì´ë¯¸ ì°¨ê°í›„ì— ì•„ë˜ì½”ë“œ ê²€ì‚¬í•˜ë©´ ì•„ë¬´ê²ƒë„ ì—†ì–´ì„œ ë¬´ì¡°ê±´ false ì„.
+			// ì´ë¯¸ ì„œë²„ì—ì„œ ì •ìƒ ì²˜ë¦¬ë˜ì–´ ì˜¤ê¸°ë•Œë¬¸ì— ì—¬ê¸°ì„œ ì´ê±¸ í• í•„ìš” ì—†ì„ê²ƒìœ¼ë¡œ ë³´ì„.
 			//SINVENITEM* pInvenItem = m_cInventory.FindItem( ITEM_POSTBOX_CARD );
 			//if ( !pInvenItem )
 			//{
@@ -7945,13 +7950,13 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 	STARGETID sTargetID = m_pAutoPilot->m_sTargetID;
 
-	//	Note : ¸®¿¢¼Ç Ãë¼Ò.
+	//	Note : ë¦¬ì—‘ì…˜ ì·¨ì†Œ.
 	SREACTION sREC_TEMP = ( m_sREACTION.sTARID == sTargetID ) ? m_sREACTION : SREACTION();
 	m_sREACTION.RESET();
 
 	m_idACTIVESKILL = NATIVEID_NULL();
 
-	//	Note : ÀÍÈù ½ºÅ³ÀÎÁö °Ë»ç.
+	//	Note : ìµíŒ ìŠ¤í‚¬ì¸ì§€ ê²€ì‚¬.
 	//
 	if ( !ISLEARNED_SKILL ( m_sActiveSkill ) && !IsDefenseSkill() )	
 		return;
@@ -7959,11 +7964,11 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	const D3DXVECTOR3 &vTarPos = sTargetID.vPos;
 
 	float fMoveDist = FLT_MAX;
-	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );	// ³»°¡ ÀÌµ¿ÇÑ °Å¸®
+	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );	// ë‚´ê°€ ì´ë™í•œ ê±°ë¦¬
 	if ( IsACTION(GLAT_MOVE) )	
 		fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(m_sTargetID.vPos-vTarPos) ); 
 
-	//	Note : ½ºÅ³ Á¤º¸ °¡Á®¿È.
+	//	Note : ìŠ¤í‚¬ ì •ë³´ ê°€ì ¸ì˜´.
 	//
 	PGLSKILL pSkill = GLSkillMan::GetInstance().GetData ( m_sActiveSkill.wMainID, m_sActiveSkill.wSubID );
 	if ( !pSkill )								
@@ -7997,13 +8002,13 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 				}
 			}
 
-			// °ø°İÀÌ °¡´ÉÇÏÁö ¾ÊÀ» °æ¿ì
+			// ê³µê²©ì´ ê°€ëŠ¥í•˜ì§€ ì•Šì„ ê²½ìš°
 			if ( fDist>wAttackAbleDis )
 			{
-				// Å¸°ÙÀÌ ¿òÁ÷ÀÎ °Å¸®°¡ °ø°İ °¡´É°Å¸®º¸´Ù ´õ ¸Ö¸é ´Ù½Ã Å¸°ÙÁ¤º¸ °»½Å
+				// íƒ€ê²Ÿì´ ì›€ì§ì¸ ê±°ë¦¬ê°€ ê³µê²© ê°€ëŠ¥ê±°ë¦¬ë³´ë‹¤ ë” ë©€ë©´ ë‹¤ì‹œ íƒ€ê²Ÿì •ë³´ ê°±ì‹ 
 				if ( fMoveDist > wAttackAbleDis )
 				{
-					//	Note : ÀÌµ¿ÁöÁ¡ ÁöÁ¤.
+					//	Note : ì´ë™ì§€ì  ì§€ì •.
 					//
 					D3DXVECTOR3 vPos = vTarPos - m_vPos;
 					D3DXVec3Normalize ( &vPos, &vPos );
@@ -8012,14 +8017,14 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 					vMoveTo = vTarPos - vPos*wAttackRange;
 					vMoveTo.y = vTarPos.y;
 
-					//	Note : ¸®¿¢¼Ç µî·Ï.
+					//	Note : ë¦¬ì—‘ì…˜ ë“±ë¡.
 					//
 					m_sREACTION.emREACTION = REACT_SKILL;
 					m_sREACTION.bCONTINUE = bcontinue;
 					m_sREACTION.sTARID = sTargetID;
 					m_sREACTION.vMARK_POS = vMoveTo;
 				}
-				// ¾Æ´Ï¸é ¿¹Àü Á¤º¸·Î °»½Å
+				// ì•„ë‹ˆë©´ ì˜ˆì „ ì •ë³´ë¡œ ê°±ì‹ 
 				else
 				{
 					m_sREACTION = sREC_TEMP;
@@ -8033,7 +8038,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	}
 
 
-	//	ÁöÇü°ú Ãæµ¹ÇÏ´ÂÁö °Ë»ç.
+	//	ì§€í˜•ê³¼ ì¶©ëŒí•˜ëŠ”ì§€ ê²€ì‚¬.
 	//	
 	if ( emTARGET!=TAR_SELF && sTargetID.dwID!=EMTARGET_NULL )
 	{
@@ -8056,7 +8061,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 	WORD wStrikeNum = pAnicont->pAnimCont->m_wStrikeCount;
 
-	//	Note : ½ºÅ³ ¼öÇà °¡´É °Ë»ç.
+	//	Note : ìŠ¤í‚¬ ìˆ˜í–‰ ê°€ëŠ¥ ê²€ì‚¬.
 	//
 	/*extreme auto tab, Juver, 2018/09/10 */
 	EMSLOT emRHand = GetCurRHand();
@@ -8093,7 +8098,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	m_vTARGET_POS_MAIN = sTargetID.vPos;
 	m_vTARGET_POS_SUB = sTargetID.vPos;
 
-	//	Note : Skill ¸ñÇ¥¸¦ ¼±ÅÃÇÔ.
+	//	Note : Skill ëª©í‘œë¥¼ ì„ íƒí•¨.
 	//
 	/*multi skill Juver, 2018/09/04 */
 	BOOL bOK = SelectSkillTarget_Main ( sTargetID, &sTargetID.vPos );
@@ -8108,7 +8113,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	/*multi skill Juver, 2018/09/04 */
 	SelectSkillTarget_Sub( sTargetID, &sTargetID.vPos );
 
-	//	Note : ¹æÇâ È¸ÀüÀÌ ÇÊ¿äÇÒ °æ¿ì ¹æÇâÀ» Æ°´Ù.
+	//	Note : ë°©í–¥ íšŒì „ì´ í•„ìš”í•  ê²½ìš° ë°©í–¥ì„ íŠ¼ë‹¤.
 	//
 	if ( emTARGET==TAR_SPEC || emTARGET==TAR_SELF_TOSPEC )
 	{
@@ -8125,7 +8130,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 			}
 		}
 
-		//	Note : ÇöÁ¦ À§Ä¡¿Í ¹æÇâÀ¸·Î Transform ¸ŞÆ®¸¯½º °è»ê.
+		//	Note : í˜„ì œ ìœ„ì¹˜ì™€ ë°©í–¥ìœ¼ë¡œ Transform ë©”íŠ¸ë¦­ìŠ¤ ê³„ì‚°.
 		//
 		D3DXMATRIX matTrans, matYRot;
 		D3DXMatrixTranslation ( &matTrans, m_vPos.x, m_vPos.y, m_vPos.z );
@@ -8144,7 +8149,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	}
 	else if ( emTARGET==TAR_SELF )
 	{
-		//	Note : ¹æÇâ È¸Àü ÇÊ¿ä ¾øÀ½.
+		//	Note : ë°©í–¥ íšŒì „ í•„ìš” ì—†ìŒ.
 	}
 
 	/*extreme auto tab, Juver, 2018/09/10 */
@@ -8159,7 +8164,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 		if ( RPARAM::allow_skill_tab_change_buff_reset )
 		{
-			// ¹«±â¿¡ µû¸¥ ¹öÇÁ¸¦ ÃÊ±âÈ­ ÇÑ´Ù.
+			// ë¬´ê¸°ì— ë”°ë¥¸ ë²„í”„ë¥¼ ì´ˆê¸°í™” í•œë‹¤.
 			DisableSkillFact();
 		}
 
@@ -8171,7 +8176,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 		m_skill_change_weapon_tab_pending_time = SKILL_CHANGE_WEAPON_TAB_PENDING_TIME;
 	}
 
-	//	Note : ½ºÅ³ÀÌ ¹ßµ¿µÊ.
+	//	Note : ìŠ¤í‚¬ì´ ë°œë™ë¨.
 	//
 	
 	TurnAction ( GLAT_SKILL );

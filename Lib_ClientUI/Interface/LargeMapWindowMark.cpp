@@ -68,7 +68,12 @@ void CLargeMapWindow::MAP_MARK_INIT()
 							std::string strTEMP("");
 
 							if ( dwNameINDEX != DxLandGate::GATE_OUT_INDEX_NULL && strNameKEY.size() )
-								strTEMP = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+							{
+								if ( CGameTextMan::GetInstance().HasGameWord( strNameKEY ) )
+									strTEMP = ID2GAMEWORD( strNameKEY.c_str(), dwNameINDEX );
+								else
+									strTEMP = strNameKEY;
+							}
 
 							if ( strTEMP.empty() )
 								strTEMP = pMapNode->strMapName.c_str();

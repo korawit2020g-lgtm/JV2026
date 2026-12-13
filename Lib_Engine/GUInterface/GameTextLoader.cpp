@@ -26,7 +26,7 @@ namespace NS_TEXT_LOADER
 	{
 		GASSERT( szFileName );
 
-		//	¹«°á¼º °Ë»ç
+		//	ë¬´ê²°ì„± ê²€ì‚¬
 		if ( StrArray.GetCount () < 2 )
 		{
 			CString str;
@@ -35,7 +35,7 @@ namespace NS_TEXT_LOADER
 			return FALSE;
 		}
 
-		//	Ä«¿îÆ®
+		//	ì¹´ìš´íŠ¸
 		CString strLineCount = StrArray.GetAt ( 2 );
 		const int LineCount = atoi ( strLineCount.GetString() );
 		const CString strCRLF = "\r\n";
@@ -45,8 +45,8 @@ namespace NS_TEXT_LOADER
 		{
 			strBuffer += strLine;
 
-			//	¸¶Áö¸·ÁÙÀÌ ¾Æ´Ñ°æ¿ì,
-			//	ÀÚµ¿À¸·Î °³Çà¹®ÀÚ¸¦ ºÙ¿©ÁØ´Ù.
+			//	ë§ˆì§€ë§‰ì¤„ì´ ì•„ë‹Œê²½ìš°,
+			//	ìë™ìœ¼ë¡œ ê°œí–‰ë¬¸ìë¥¼ ë¶™ì—¬ì¤€ë‹¤.
 			if ( (LineCount - 1) != i ) strBuffer += strCRLF;
 		}
 
@@ -58,11 +58,11 @@ namespace NS_TEXT_LOADER
 			return FALSE;
 		}
 
-		//	µ¥ÀÌÅ¸ ¸¸µé±â
+		//	ë°ì´íƒ€ ë§Œë“¤ê¸°
 		CStringArray* pNewStrArray = new CStringArray;
 		pNewStrArray->Add ( strBuffer );
 
-		//	¾Ë¸ÂÀº idÀ§Ä¡¿¡ µ¥ÀÌÅÍ Áı¾î ³Ö±â
+		//	ì•Œë§ì€ idìœ„ì¹˜ì— ë°ì´í„° ì§‘ì–´ ë„£ê¸°
 		CString StrMark = StrArray.GetAt ( 1 );
 		mapFlags[std::string(StrMark.GetString())] = pNewStrArray;	
 
@@ -74,7 +74,7 @@ namespace NS_TEXT_LOADER
 	{
 		GASSERT( szFileName );
 
-		//	¹«°á¼º °Ë»ç
+		//	ë¬´ê²°ì„± ê²€ì‚¬
 		if ( StrArray.GetCount () < 2 )
 		{
 			CString str;
@@ -85,14 +85,14 @@ namespace NS_TEXT_LOADER
 
 		StrFile.GetNextLine(strLine);
 
-		//	µ¥ÀÌÅ¸ ¸¸µé±â
+		//	ë°ì´íƒ€ ë§Œë“¤ê¸°
 		CStringArray* pNewStrArray = new CStringArray;
 
 		STRUTIL::ClearSeparator ();
 		STRUTIL::RegisterSeparator ( "," );
 		STRUTIL::StringSeparate ( strLine, *pNewStrArray );
 
-		//	Ä«¿îÆ®
+		//	ì¹´ìš´íŠ¸
 		CString strColumnCount = StrArray.GetAt ( 2 );
 		const int ColumnCount = atoi ( strColumnCount.GetString() );	
 
@@ -105,7 +105,7 @@ namespace NS_TEXT_LOADER
 			return FALSE;
 		}
 
-		//	¾Ë¸ÂÀº idÀ§Ä¡¿¡ µ¥ÀÌÅÍ Áı¾î ³Ö±â
+		//	ì•Œë§ì€ idìœ„ì¹˜ì— ë°ì´í„° ì§‘ì–´ ë„£ê¸°
 		CString StrMark = StrArray.GetAt ( 1 );
 		mapFlags[std::string(StrMark.GetString())] = pNewStrArray;	
 
@@ -117,7 +117,7 @@ namespace NS_TEXT_LOADER
 	{
 		GASSERT( szFileName );
 
-		//	¹«°á¼º °Ë»ç
+		//	ë¬´ê²°ì„± ê²€ì‚¬
 		if ( StrArray.GetCount () < 2 )
 		{
 			CString str;
@@ -128,14 +128,14 @@ namespace NS_TEXT_LOADER
 
 		StrFile.GetNextLine(strLine);
 
-		//	µ¥ÀÌÅ¸ ¸¸µé±â
+		//	ë°ì´íƒ€ ë§Œë“¤ê¸°
 		CStringArray* pNewStrArray = new CStringArray;
 
 		STRUTIL::ClearSeparator ();
 		STRUTIL::RegisterSeparator ( "," );
 		STRUTIL::StringSeparate ( strLine, *pNewStrArray );
 
-		//	Ä«¿îÆ®
+		//	ì¹´ìš´íŠ¸
 		CString strColumnCount = StrArray.GetAt ( 2 );
 		const int ColumnCount = atoi ( strColumnCount.GetString() );	
 
@@ -148,7 +148,7 @@ namespace NS_TEXT_LOADER
 			return FALSE;
 		}
 
-		//	¾Ë¸ÂÀº idÀ§Ä¡¿¡ µ¥ÀÌÅÍ Áı¾î ³Ö±â
+		//	ì•Œë§ì€ idìœ„ì¹˜ì— ë°ì´í„° ì§‘ì–´ ë„£ê¸°
 		CString StrMark = StrArray.GetAt ( 1 );
 		mapFlags[std::string(StrMark.GetString())] = pNewStrArray;	
 
@@ -216,7 +216,7 @@ namespace NS_TEXT_LOADER
 				STRUTIL::RegisterSeparator ( "," );
 				STRUTIL::StringSeparate ( strLine, *pStrArray );
 
-				//	ÃÖÃÊ °³¼ö Ã¼Å©
+				//	ìµœì´ˆ ê°œìˆ˜ ì²´í¬
 				int nArraySize = 0;
 				nArraySize = (int)pStrArray->GetSize ();
 				if ( !nArraySize )
@@ -225,8 +225,8 @@ namespace NS_TEXT_LOADER
 					continue;
 				}
 
-				//	ÁÖ¼® Ã³¸® Ã¼Å©
-				//	¸¸¾à Á¸ÀçÇÑ´Ù¸é, '//'ÀÌÈÄ¿¡ Á¸ÀçÇÏ´Â ºÎºĞ ¸ğµÎ »èÁ¦
+				//	ì£¼ì„ ì²˜ë¦¬ ì²´í¬
+				//	ë§Œì•½ ì¡´ì¬í•œë‹¤ë©´, '//'ì´í›„ì— ì¡´ì¬í•˜ëŠ” ë¶€ë¶„ ëª¨ë‘ ì‚­ì œ
 				for ( int i = 0; i < nArraySize; i++ )
 				{				
 					CString strCheckSlash = pStrArray->GetAt(i);
@@ -240,7 +240,7 @@ namespace NS_TEXT_LOADER
 					}
 				}
 
-				//	´Ù½Ã °³¼ö Ã¼Å© ( ÁÖ¼®Ã³¸®µÇ¾î Áö¿öÁ³´Ù¸é, ¸Ş¸ğ¸® ÇØÁ¦¸¦ À§ÇÔ )
+				//	ë‹¤ì‹œ ê°œìˆ˜ ì²´í¬ ( ì£¼ì„ì²˜ë¦¬ë˜ì–´ ì§€ì›Œì¡Œë‹¤ë©´, ë©”ëª¨ë¦¬ í•´ì œë¥¼ ìœ„í•¨ )
 				nArraySize = (int)pStrArray->GetSize ();
 				if ( !nArraySize )
 				{
@@ -260,7 +260,7 @@ namespace NS_TEXT_LOADER
 				{
 					if ( IsValid_Syntax ( szFileName, *pStrArray, mapFlags ) )
 					{
-						//	¼ıÀÚ Ã³¸®, °£´ÜÇÑ ´Ü¾î Ã³¸®, ¿©·¯ÁÙÀÇ ±Û Ã³¸®
+						//	ìˆ«ì ì²˜ë¦¬, ê°„ë‹¨í•œ ë‹¨ì–´ ì²˜ë¦¬, ì—¬ëŸ¬ì¤„ì˜ ê¸€ ì²˜ë¦¬
 						if( StrMark=="NUMERIC" )		Analyze_Numeric( szFileName, StrFile, strLine, *pStrArray, mapFlags );
 						else if( StrMark=="WORD" )		Analyze_Word( szFileName, StrFile, strLine, *pStrArray, mapFlags );
 						else if( StrMark=="SENTENSE" )	Analyze_Sentense( szFileName, StrFile, strLine, *pStrArray, mapFlags );
@@ -271,7 +271,7 @@ namespace NS_TEXT_LOADER
 
 			if ( progVersion < fileVersion )
 			{
-				//	Note : ¸ğµç CStringArray* ¸¦ Áö¿öÁØ´Ù.
+				//	Note : ëª¨ë“  CStringArray* ë¥¼ ì§€ì›Œì¤€ë‹¤.
 				ClearText ( mapFlags );			
 				return FALSE;
 			}
@@ -298,12 +298,10 @@ namespace NS_TEXT_LOADER
 			}
 			else
 			{
-				CString strTemp;
-				strTemp.Format( "[GAME TEXT ERROR]Not Exist Text Keyword : %s", strKey.c_str() );
-				AfxMessageBox( strTemp, MB_OK|MB_ICONSTOP );
+				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Not Exist Text Keyword : %s", strKey.c_str() );
 			}
 
-			static CString strEmpty; // MEMO : ¿¡·¯½Ã ¹İÈ¯µÇ´Â ºó ½ºÆ®¸µ
+			static CString strEmpty; // MEMO : ì—ëŸ¬ì‹œ ë°˜í™˜ë˜ëŠ” ë¹ˆ ìŠ¤íŠ¸ë§
 			return strEmpty;
 		}	
 
@@ -314,16 +312,14 @@ namespace NS_TEXT_LOADER
 			if( bServer )
 			{
 				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Overflow index range : %s %d", strKey.c_str(), Index );
-				//GASSERT ( 0 && "ÀÎµ¦½º ¹üÀ§ ÃÊ°ú" );
+				//GASSERT ( 0 && "ì¸ë±ìŠ¤ ë²”ìœ„ ì´ˆê³¼" );
 			}
 			else
 			{
-				CString strTemp;
-				strTemp.Format( "[GAME TEXT ERROR]Overflow Index Range : %s %d", strKey.c_str(), Index );
-				AfxMessageBox( strTemp, MB_OK|MB_ICONSTOP );
+				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Overflow Index Range : %s %d", strKey.c_str(), Index );
 			}
 
-			static CString strEmpty; // MEMO : ¿¡·¯½Ã ¹İÈ¯µÇ´Â ºó ½ºÆ®¸µ
+			static CString strEmpty; // MEMO : ì—ëŸ¬ì‹œ ë°˜í™˜ë˜ëŠ” ë¹ˆ ìŠ¤íŠ¸ë§
 			return strEmpty;
 		}
 		const CString& str = pStrArray->GetAt ( Index );
@@ -341,7 +337,7 @@ namespace NS_TEXT_LOADER
 			if( bServer )
 			{
 				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Not exist text keyword : %s", strKey.c_str() );
-				//GASSERT ( 0 && "Á¸ÀçÇÏÁö ¾Ê´Â ÅØ½ºÆ® Å°¿öµå" );
+				//GASSERT ( 0 && "ì¡´ì¬í•˜ì§€ ì•ŠëŠ” í…ìŠ¤íŠ¸ í‚¤ì›Œë“œ" );
 			}
 			else
 			{	
@@ -350,7 +346,7 @@ namespace NS_TEXT_LOADER
 				AfxMessageBox( strTemp, MB_OK|MB_ICONSTOP );
 			}
 
-			return 0; // MEMO : 0ÀÌ ¹İÈ¯µÇ´Â°ÍÀÌ ¿À·ùÇ¥½Ã°¡ µÉ¼ö ÀÖ´ÂÁö ¸ğ¸§.
+			return 0; // MEMO : 0ì´ ë°˜í™˜ë˜ëŠ”ê²ƒì´ ì˜¤ë¥˜í‘œì‹œê°€ ë ìˆ˜ ìˆëŠ”ì§€ ëª¨ë¦„.
 		}	
 
 		CStringArray *pStrArray = (*found).second;
@@ -360,16 +356,14 @@ namespace NS_TEXT_LOADER
 			if( bServer )
 			{
 				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Overflow index range : %s", strKey.c_str() );
-				//GASSERT ( 0 && "ÀÎµ¦½º ¹üÀ§ ÃÊ°ú" );
+				//GASSERT ( 0 && "ì¸ë±ìŠ¤ ë²”ìœ„ ì´ˆê³¼" );
 			}
 			else
 			{
-				CString strTemp;
-				strTemp.Format( "[GAME TEXT ERROR]Overflow Index Range : %s", strKey.c_str() );
-				AfxMessageBox( strTemp, MB_OK|MB_ICONSTOP );
+				CDebugSet::ToLogFile ( "[GAME TEXT ERROR]Overflow Index Range : %s", strKey.c_str() );
 			}
 
-			return 0; // MEMO : 0ÀÌ ¹İÈ¯µÇ´Â°ÍÀÌ ¿À·ùÇ¥½Ã°¡ µÉ¼ö ÀÖ´ÂÁö ¸ğ¸§.
+			return 0; // MEMO : 0ì´ ë°˜í™˜ë˜ëŠ”ê²ƒì´ ì˜¤ë¥˜í‘œì‹œê°€ ë ìˆ˜ ìˆëŠ”ì§€ ëª¨ë¦„.
 		}
 
 		return atoi( pStrArray->GetAt( Index ).GetString() );
