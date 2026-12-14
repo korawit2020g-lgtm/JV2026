@@ -31,6 +31,7 @@ class	CGameItemShopPageItemSlot : public CUIGroup
 		GAME_ITEM_SHOP_SLOT_ITEM_IMAGE = NO_ID + 1,
 		GAME_ITEM_SHOP_SLOT_BUTTON,
         GAME_ITEM_SHOP_SLOT_BUY_NOW,
+        GAME_ITEM_SHOP_SLOT_PREVIEW,
 	};
 
 
@@ -53,6 +54,7 @@ private:
 	CItemImage*		m_pItemImage;
 	CBasicTextButton*	m_pBuyButton;
     CBasicTextButton* m_pBuyNowButton;
+    CBasicTextButton* m_pPreviewButton;
 
 	float m_fUpdateTime;
 

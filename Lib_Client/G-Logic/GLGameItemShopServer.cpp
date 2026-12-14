@@ -4,6 +4,7 @@
 #include "./GLItemMan.h"
 #include "./GLAgentOfflineState.h"
 #include "./GLShopPresence.h"
+#include "./UserTypeDefine.h"
 #include "../DbActionLiveShop.h"
 #include "../../Lib_Engine/Core/NSRParam.h"
 #include <objbase.h>
@@ -134,6 +135,8 @@ HRESULT GLGameItemShopServer::MsgProcess(NET_MSG_GENERIC*nmg,DWORD gaeaID)
     { op=LIVE_SHOP_DB_QUOTE; request=((GLMSG::SNET_LIVESHOP_QUOTE*)nmg)->request; }
     else if(nmg->nType==NET_MSG_GCTRL_LIVESHOP_COMMIT && nmg->dwSize==sizeof(GLMSG::SNET_LIVESHOP_COMMIT))
     { op=LIVE_SHOP_DB_COMMIT; order=&((GLMSG::SNET_LIVESHOP_COMMIT*)nmg)->order; }
+    else if(nmg->nType==NET_MSG_GCTRL_LIVESHOP_ADMIN && nmg->dwSize==sizeof(GLMSG::SNET_LIVESHOP_ADMIN))
+    { op=LIVE_SHOP_DB_ADMIN; }
     else return E_FAIL;
     if(!RPARAM::bGameItemShop) { SendFailure(p,op,LIVE_SHOP_DISABLED,request,order); return E_FAIL; }
     Session&s=GetSession(p);
@@ -160,6 +163,29 @@ HRESULT GLGameItemShopServer::MsgProcess(NET_MSG_GENERIC*nmg,DWORD gaeaID)
     }
     else if(op==LIVE_SHOP_DB_CATALOG)
     { if(((GLMSG::SNET_LIVESHOP_OPEN*)nmg)->version!=LIVE_SHOP_VERSION) return E_FAIL; }
+    else if(op==LIVE_SHOP_DB_ADMIN)
+    {
+        if(p->m_dwUserLvl < NSUSER_TYPE::USER_TYPE_MASTER) return E_FAIL;
+        const GLMSG::SNET_LIVESHOP_ADMIN& adm = *(GLMSG::SNET_LIVESHOP_ADMIN*)nmg;
+        if(adm.version!=LIVE_SHOP_VERSION || adm.action<GLMSG::LIVESHOP_ADMIN_ADD || adm.action>GLMSG::LIVESHOP_ADMIN_DEL)
+            return E_FAIL;
+        if(adm.action==GLMSG::LIVESHOP_ADMIN_ADD)
+        {
+            if(adm.mainID>=65535 || adm.subID>=65535 || adm.category>=GAME_ITEM_SHOP_CATEGORY_SIZE || (adm.shopType!=1 && adm.shopType!=2))
+                return E_FAIL;
+            if(!GLItemMan::GetInstance().GetItem(SNATIVEID((WORD)adm.mainID,(WORD)adm.subID)))
+                return E_FAIL;
+        }
+        r.adminAction = adm.action;
+        r.adminIndex = adm.index;
+        r.adminMain = adm.mainID;
+        r.adminSub = adm.subID;
+        r.adminPrice = adm.price;
+        r.adminStock = adm.stock;
+        r.adminCategory = adm.category;
+        r.adminShopType = adm.shopType;
+        StringCchCopyA(r.adminName, _countof(r.adminName), adm.itemName);
+    }
     else if(op==LIVE_SHOP_DB_QUOTE)
     {
         if(s.uncertain) { SendFailure(p,op,LIVE_SHOP_BUSY,request); return E_FAIL; }
@@ -291,6 +317,24 @@ HRESULT GLGameItemShopServer::MsgDBResult(NET_MSG_GENERIC*nmg)
         return S_OK;
     }
     if (r.last) { s.busy = false; m_pending.erase(it); }
+    if (r.operation == LIVE_SHOP_DB_ADMIN)
+    {
+        NET_CHAT_CTRL_FB NetChatFB;
+        NetChatFB.emType = CHAT_TYPE_GLOBAL;
+        StringCchCopyA(NetChatFB.szName, _countof(NetChatFB.szName), "ItemShopGM");
+        if (r.result == LIVE_SHOP_OK)
+        {
+            StringCchPrintfA(NetChatFB.szChatMsg, _countof(NetChatFB.szChatMsg),
+                "[ItemShop GM] OK (Action=%lu, Index=%lu) - Press Refresh or /shop reload", r.topupCost, r.units);
+        }
+        else
+        {
+            StringCchPrintfA(NetChatFB.szChatMsg, _countof(NetChatFB.szChatMsg),
+                "[ItemShop GM] FAILED (Action=%lu) - Check _liveshop_audit.txt / Setup-ItemShop-AllInOne.sql", r.topupCost);
+        }
+        GLAgentServer::GetInstance().SENDTOCLIENT(p->m_dwClientID, &NetChatFB);
+        return S_OK;
+    }
     if (r.result != LIVE_SHOP_STORAGE) SyncWallet(p, r.topup, r.online);
     if(r.operation==LIVE_SHOP_DB_RECOVER)
     {
@@ -333,6 +377,20 @@ HRESULT GLGameItemShopServer::MsgDBResult(NET_MSG_GENERIC*nmg)
         {
             s.activeOrder=r.order; s.gift=r.gift!=FALSE;
             StringCchCopyA(s.recipient,_countof(s.recipient),r.recipient);
+            if(r.gift && s.recipientCharacter)
+            {
+                GLCharAG* pRecip = GLAgentServer::GetInstance().GetCharID(s.recipientCharacter);
+                if(LiveCharacter(pRecip))
+                {
+                    NET_CHAT_CTRL_FB NetChatFB;
+                    NetChatFB.emType = CHAT_TYPE_GLOBAL;
+                    StringCchCopyA(NetChatFB.szName, _countof(NetChatFB.szName), "ItemShop");
+                    StringCchPrintfA(NetChatFB.szChatMsg, _countof(NetChatFB.szChatMsg),
+                        "\x5B\x49\x74\x65\x6D\x53\x68\x6F\x70\x5D\x20\xA4\xD8\xB3\xE4\xB4\xE9\xC3\xD1\xBA\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xA8\xD2\xA1\x20\x25\x73\x20\x28\x25\x6C\x75\x20\xAA\xD4\xE9\xB9\x29\x20\xA1\xC3\xD8\xB3\xD2\xE0\xBB\xD4\xB4\xAA\xE8\xCD\xA7\x20\x42\x20\xE0\xBE\xD7\xE8\xCD\xC3\xD1\xBA\xA2\xCD\xA7",
+                        p->m_szName, r.units);
+                    GLAgentServer::GetInstance().SENDTOCLIENT(pRecip->m_dwClientID, &NetChatFB);
+                }
+            }
         }
         GLMSG::SNET_LIVESHOP_COMMIT_FB m; m.result=r.result; m.order=r.order; m.topupCost=r.topupCost; m.onlineCost=r.onlineCost;
         m.topup=r.topup; m.online=r.online; m.units=r.units; m.gift=r.gift; StringCchCopyA(m.recipient,_countof(m.recipient),r.recipient);

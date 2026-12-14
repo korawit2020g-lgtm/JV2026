@@ -13,6 +13,7 @@
 #include "./BasicTextBox.h"
 #include "./ItemImage.h"
 #include "./BasicTextButton.h"
+#include "./InnerInterface.h"
 
 #include "./GameItemShopPageItemSlot.h"
 
@@ -27,7 +28,8 @@ CGameItemShopPageItemSlot::CGameItemShopPageItemSlot ()
 	, m_pTextStock(NULL)
 	, m_pItemImage(NULL)
 	, m_pBuyButton(NULL)
-    , m_pBuyNowButton(NULL)
+	, m_pBuyNowButton(NULL)
+	, m_pPreviewButton(NULL)
 	, m_sData( SGAME_ITEM_SHOP_DATA() )
 	, m_fUpdateTime(0.0f)
 {
@@ -66,6 +68,7 @@ void CGameItemShopPageItemSlot::CreateSubControl ()
 
 	m_pTextStock = new CBasicTextBox;
 	m_pTextStock->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_STOCK" );
+	m_pTextStock->SetLocalPos( UIRECT(8.0f, 43.0f, 94.0f, 15.0f) );
 	m_pTextStock->SetFont ( pFont8 );
 	m_pTextStock->SetTextAlign( TEXT_ALIGN_LEFT );
 	RegisterControl ( m_pTextStock );
@@ -75,15 +78,29 @@ void CGameItemShopPageItemSlot::CreateSubControl ()
 	m_pItemImage->CreateSubControl ();
 	RegisterControl ( m_pItemImage );
 
+	m_pPreviewButton = new CBasicTextButton;
+	m_pPreviewButton->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, GAME_ITEM_SHOP_SLOT_PREVIEW );
+	m_pPreviewButton->CreateBaseButton ( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_BUTTON", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, "\xC5\xCD\xA7" );
+	{
+		const UIRECT rcOld = m_pPreviewButton->GetLocalPos();
+		const UIRECT rcNew( 104.0f, 39.0f, 44.0f, 18.0f );
+		m_pPreviewButton->AlignSubControl( rcOld, rcNew );
+		m_pPreviewButton->SetLocalPos( rcNew );
+	}
+	m_pPreviewButton->SetVisibleSingle( FALSE );
+	RegisterControl ( m_pPreviewButton );
+
 	m_pBuyButton = new CBasicTextButton;
 	m_pBuyButton->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, GAME_ITEM_SHOP_SLOT_BUTTON );
 	m_pBuyButton->CreateBaseButton ( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_BUTTON", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, ID2GAMEEXTEXT("LIVE_SHOP_TH_ADD") );
 	m_pBuyButton->SetVisibleSingle( FALSE );
 	RegisterControl ( m_pBuyButton );
-    m_pBuyNowButton = new CBasicTextButton;
-    m_pBuyNowButton->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,GAME_ITEM_SHOP_SLOT_BUY_NOW);
-    m_pBuyNowButton->CreateBaseButton("GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_NOW",CBasicTextButton::SIZE18,CBasicButton::CLICK_FLIP,ID2GAMEEXTEXT("LIVE_SHOP_TH_BUY"));
-    m_pBuyNowButton->SetVisibleSingle(FALSE); RegisterControl(m_pBuyNowButton);
+
+	m_pBuyNowButton = new CBasicTextButton;
+	m_pBuyNowButton->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,GAME_ITEM_SHOP_SLOT_BUY_NOW);
+	m_pBuyNowButton->CreateBaseButton("GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_NOW",CBasicTextButton::SIZE18,CBasicButton::CLICK_FLIP,ID2GAMEEXTEXT("LIVE_SHOP_TH_BUY"));
+	m_pBuyNowButton->SetVisibleSingle(FALSE);
+	RegisterControl(m_pBuyNowButton);
 }
 
 void CGameItemShopPageItemSlot::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll, float fElapsedTime, BOOL bFirstControl )
@@ -101,26 +118,22 @@ void CGameItemShopPageItemSlot::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB
 			if ( pShopItem && pShopItem->sItemID==m_sData.sItemID && pShopItem->wStock!=m_sData.wStock )
 			{
 				m_sData.wStock=pShopItem->wStock;
-				//we only needed to update stock count for now
-				//later we also needed to update price when discount system is added
 				if ( m_pTextStock )
 				{
 					m_pTextStock->ClearText();
 
-					int nIndex = m_pTextStock->AddText( ID2GAMEWORD( "GAME_ITEM_SHOP_WINDOW", 2 ), NS_UITEXTCOLOR::WHITE );
+					int nIndex = m_pTextStock->AddText( ID2GAMEWORD( "GAME_ITEM_SHOP_WINDOW", 2 ), NS_UITEXTCOLOR::SILVER );
 					m_pTextStock->AddString( nIndex, " : ", NS_UITEXTCOLOR::WHITE );
-					m_pTextStock->AddString( nIndex, NS_UITEXTCONTROL::MAKE_MONEY_FORMAT( (LONGLONG)pShopItem->wStock, 3, "," ), NS_UITEXTCOLOR::WHITE );
+					if ( pShopItem->wStock > 0 )
+						m_pTextStock->AddString( nIndex, NS_UITEXTCONTROL::MAKE_MONEY_FORMAT( (LONGLONG)pShopItem->wStock, 3, "," ), NS_UITEXTCOLOR::BRIGHTGREEN );
+					else
+						m_pTextStock->AddString( nIndex, "\xCB\xC1\xB4", NS_UITEXTCOLOR::RED );
 				}
 			}
 
-
 			m_fUpdateTime = 0.0f;
 		}
-		
-		
-
 	}
-	
 }
 
 
@@ -139,12 +152,24 @@ void CGameItemShopPageItemSlot::TranslateUIMessage ( UIGUID ControlID, DWORD dwM
 			}
 		}break;
 
-    case GAME_ITEM_SHOP_SLOT_BUY_NOW:
-        if(CHECK_MOUSE_IN(dwMsg)) {
-            AddMessageEx(UIMSG_GAME_ITEM_SHOP_SLOT_BUTTON);
-            if(CHECK_MOUSEIN_LBUPLIKE(dwMsg)) GLGameItemShopClient::GetInstance().RequestBuyNow(m_sData.wIndex);
-        }
-        break;
+	case GAME_ITEM_SHOP_SLOT_PREVIEW:
+		if(CHECK_MOUSE_IN(dwMsg)) {
+			AddMessageEx(UIMSG_GAME_ITEM_SHOP_SLOT_BUTTON);
+			if(CHECK_MOUSEIN_LBUPLIKE(dwMsg)) {
+				SITEMCUSTOM sitemcustom;
+				sitemcustom.sNativeID = m_sData.sItemID;
+				CInnerInterface::GetInstance().PreviewItem(sitemcustom);
+			}
+		}
+		break;
+
+	case GAME_ITEM_SHOP_SLOT_BUY_NOW:
+		if(CHECK_MOUSE_IN(dwMsg)) {
+			AddMessageEx(UIMSG_GAME_ITEM_SHOP_SLOT_BUTTON);
+			if(CHECK_MOUSEIN_LBUPLIKE(dwMsg)) GLGameItemShopClient::GetInstance().RequestBuyNow(m_sData.wIndex);
+		}
+		break;
+
 	case GAME_ITEM_SHOP_SLOT_BUTTON:
 		{
 			if ( CHECK_MOUSE_IN ( dwMsg ) )
@@ -178,18 +203,21 @@ void CGameItemShopPageItemSlot::ItemSet( const SGAME_ITEM_SHOP_DATA* pShopItem )
 
 		if ( m_pTextPrice )		
 		{
-			int nIndex = m_pTextPrice->AddText( pShopItem->wType==GAME_ITEM_SHOP_TYPE_POINT ? ID2GAMEEXTEXT("LIVE_SHOP_TH_TOPUP") : ID2GAMEEXTEXT("LIVE_SHOP_TH_ONLINE"), NS_UITEXTCOLOR::BRIGHTGREEN );
+			const DWORD dwLabelColor = (pShopItem->wType == GAME_ITEM_SHOP_TYPE_POINT) ? D3DCOLOR_XRGB(230,201,125) : D3DCOLOR_XRGB(108,202,218);
+			int nIndex = m_pTextPrice->AddText( pShopItem->wType==GAME_ITEM_SHOP_TYPE_POINT ? ID2GAMEEXTEXT("LIVE_SHOP_TH_TOPUP") : ID2GAMEEXTEXT("LIVE_SHOP_TH_ONLINE"), dwLabelColor );
 			m_pTextPrice->AddString( nIndex, " : ", NS_UITEXTCOLOR::WHITE );
 			m_pTextPrice->AddString( nIndex, NS_UITEXTCONTROL::MAKE_MONEY_FORMAT( (LONGLONG)pShopItem->wPrice, 3, "," ), NS_UITEXTCOLOR::YELLOW );
 		}
 
 		if ( m_pTextStock )		
 		{
-			int nIndex = m_pTextStock->AddText( ID2GAMEWORD( "GAME_ITEM_SHOP_WINDOW", 2 ), NS_UITEXTCOLOR::WHITE );
+			int nIndex = m_pTextStock->AddText( ID2GAMEWORD( "GAME_ITEM_SHOP_WINDOW", 2 ), NS_UITEXTCOLOR::SILVER );
 			m_pTextStock->AddString( nIndex, " : ", NS_UITEXTCOLOR::WHITE );
-			m_pTextStock->AddString( nIndex, NS_UITEXTCONTROL::MAKE_MONEY_FORMAT( (LONGLONG)pShopItem->wStock, 3, "," ), NS_UITEXTCOLOR::WHITE );
+			if ( pShopItem->wStock > 0 )
+				m_pTextStock->AddString( nIndex, NS_UITEXTCONTROL::MAKE_MONEY_FORMAT( (LONGLONG)pShopItem->wStock, 3, "," ), NS_UITEXTCOLOR::BRIGHTGREEN );
+			else
+				m_pTextStock->AddString( nIndex, "\xCB\xC1\xB4", NS_UITEXTCOLOR::RED );
 		}
-
 
 		// Use the same icon ID, inventory texture and native item identity as the inventory.
 		if (m_pItemImage)
@@ -200,8 +228,9 @@ void CGameItemShopPageItemSlot::ItemSet( const SGAME_ITEM_SHOP_DATA* pShopItem )
 		}
 
 		m_sData = *pShopItem;
-        if(m_pBuyButton) m_pBuyButton->SetVisibleSingle(TRUE);
-        if(m_pBuyNowButton) m_pBuyNowButton->SetVisibleSingle(TRUE);
+		if(m_pPreviewButton) m_pPreviewButton->SetVisibleSingle(CInnerInterface::GetInstance().PreviewItemCheckSimple(pShopItem->sItemID) ? TRUE : FALSE);
+		if(m_pBuyButton) m_pBuyButton->SetVisibleSingle(TRUE);
+		if(m_pBuyNowButton) m_pBuyNowButton->SetVisibleSingle(TRUE);
 	}
 }
 
@@ -217,8 +246,9 @@ void CGameItemShopPageItemSlot::ItemReset()
 		m_pItemImage->ResetItem();
 	}
 	if ( m_pSelectImage )	m_pSelectImage->SetVisibleSingle( FALSE );
+	if ( m_pPreviewButton )	m_pPreviewButton->SetVisibleSingle( FALSE );
 	if ( m_pBuyButton )		m_pBuyButton->SetVisibleSingle( FALSE );
-    if ( m_pBuyNowButton ) m_pBuyNowButton->SetVisibleSingle(FALSE);
+	if ( m_pBuyNowButton )  m_pBuyNowButton->SetVisibleSingle(FALSE);
 
 	m_sData = SGAME_ITEM_SHOP_DATA();
 }
@@ -228,6 +258,8 @@ void CGameItemShopPageItemSlot::ItemSelect( BOOL bSelect )
 	if ( m_pSelectImage )
 		m_pSelectImage->SetVisibleSingle( bSelect && HasItem() );
 
+	if ( m_pPreviewButton )
+		m_pPreviewButton->SetVisibleSingle( HasItem() && CInnerInterface::GetInstance().PreviewItemCheckSimple(m_sData.sItemID) );
 	if ( m_pBuyButton )		
 		m_pBuyButton->SetVisibleSingle( HasItem() );
 	if (m_pBuyNowButton) m_pBuyNowButton->SetVisibleSingle(HasItem());

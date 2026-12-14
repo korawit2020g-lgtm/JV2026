@@ -2,7 +2,7 @@
 #include "../Lib_Network/s_CDbAction.h"
 #include "./G-Logic/GLGameItemShopMsg.h"
 
-enum ELiveShopDbOperation { LIVE_SHOP_DB_CATALOG=1,LIVE_SHOP_DB_QUOTE=2,LIVE_SHOP_DB_COMMIT=3,LIVE_SHOP_DB_AWARD=4,LIVE_SHOP_DB_RECOVER=5 };
+enum ELiveShopDbOperation { LIVE_SHOP_DB_CATALOG=1,LIVE_SHOP_DB_QUOTE=2,LIVE_SHOP_DB_COMMIT=3,LIVE_SHOP_DB_AWARD=4,LIVE_SHOP_DB_RECOVER=5,LIVE_SHOP_DB_ADMIN=6 };
 struct SLiveShopDbRequest
 {
     DWORD operation,client,user,character,recipientUser,recipientCharacter,request;
@@ -12,6 +12,8 @@ struct SLiveShopDbRequest
     char buyerAccount[USR_ID_LENGTH+1],recipient[CHAR_SZNAME];
     DWORD count,awardSeconds,awardPoints;
     SLiveShopCartLine lines[LIVE_SHOP_CART_LIMIT];
+    DWORD adminAction,adminIndex,adminMain,adminSub,adminPrice,adminStock,adminCategory,adminShopType;
+    char adminName[GAME_ITEM_SHOP_NAME_SIZE];
     SLiveShopDbRequest();
 };
 // Accepted solely from CAgentServer::InsertMsg's trusted DB path.

@@ -8,6 +8,8 @@
 #include "./DxGlobalStage.h"
 #include "./G-Logic/GLGaeaClient.h"
 #include "./G-Logic/GLServerBotMsg.h"
+#include "./G-Logic/GLGameItemShopClient.h"
+#include "./G-Logic/GLGameItemShopMsg.h"
 #include "./G-Logic/GLFriendClient.h"
 
 #include "../Lib_ClientUI/Interface/InnerInterface.h"
@@ -82,6 +84,93 @@ namespace dxincommand
 				CInnerInterface::GetInstance().ToggleAIControl();
 			else
 				CInnerInterface::GetInstance().PrintConsoleText(ID2GAMEEXTEXT("TH_GMC_REQUIRE30"));
+			return true;
+		}
+		if (strCOMMAND.CompareNoCase("/shop") == 0)
+		{
+			if (strArray.GetSize() < 2 || strArray.GetAt(1).CompareNoCase("help") == 0)
+			{
+				CInnerInterface::GetInstance().PrintConsoleText("ItemShop GM Commands:");
+				CInnerInterface::GetInstance().PrintConsoleText("  /shop open | /shop reload");
+				CInnerInterface::GetInstance().PrintConsoleText("  /shop add <mid> <sid> <price> <stock> <cat 0..5> <type 1=Topup|2=Online>");
+				CInnerInterface::GetInstance().PrintConsoleText("  /shop edit <idx> <price> <stock>");
+				CInnerInterface::GetInstance().PrintConsoleText("  /shop del <idx>");
+				return true;
+			}
+			CString sub = strArray.GetAt(1);
+			if (sub.CompareNoCase("open") == 0)
+			{
+				CInnerInterface::GetInstance().ShowGroupFocus(GAME_ITEM_SHOP_WINDOW);
+				return true;
+			}
+			if (sub.CompareNoCase("reload") == 0)
+			{
+				GLGameItemShopClient::GetInstance().OpenItemShop();
+				CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Refreshing catalog...");
+				return true;
+			}
+			if (!GMConsole::HasPermission())
+			{
+				CInnerInterface::GetInstance().PrintConsoleText(ID2GAMEEXTEXT("TH_GMC_REQUIRE30"));
+				return true;
+			}
+			if (sub.CompareNoCase("add") == 0)
+			{
+				if (strArray.GetSize() < 8)
+				{
+					CInnerInterface::GetInstance().PrintConsoleText("Usage: /shop add <mid> <sid> <price> <stock> <cat 0..5> <type 1|2>");
+					return true;
+				}
+				GLMSG::SNET_LIVESHOP_ADMIN msg;
+				msg.action = GLMSG::LIVESHOP_ADMIN_ADD;
+				msg.mainID = (DWORD)atoi(strArray.GetAt(2).GetString());
+				msg.subID = (DWORD)atoi(strArray.GetAt(3).GetString());
+				msg.price = (DWORD)atoi(strArray.GetAt(4).GetString());
+				msg.stock = (DWORD)atoi(strArray.GetAt(5).GetString());
+				msg.category = (DWORD)atoi(strArray.GetAt(6).GetString());
+				msg.shopType = (DWORD)atoi(strArray.GetAt(7).GetString());
+				SITEM* pItem = GLItemMan::GetInstance().GetItem(SNATIVEID((WORD)msg.mainID, (WORD)msg.subID));
+				if (!pItem)
+				{
+					CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Invalid Item ID (%u,%u)", msg.mainID, msg.subID);
+					return true;
+				}
+				StringCchCopyA(msg.itemName, _countof(msg.itemName), pItem->GetName());
+				NETSEND(&msg);
+				CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Adding (%u,%u) %s price=%u stock=%u...", msg.mainID, msg.subID, msg.itemName, msg.price, msg.stock);
+				return true;
+			}
+			if (sub.CompareNoCase("edit") == 0)
+			{
+				if (strArray.GetSize() < 5)
+				{
+					CInnerInterface::GetInstance().PrintConsoleText("Usage: /shop edit <idx> <price> <stock>");
+					return true;
+				}
+				GLMSG::SNET_LIVESHOP_ADMIN msg;
+				msg.action = GLMSG::LIVESHOP_ADMIN_EDIT;
+				msg.index = (DWORD)atoi(strArray.GetAt(2).GetString());
+				msg.price = (DWORD)atoi(strArray.GetAt(3).GetString());
+				msg.stock = (DWORD)atoi(strArray.GetAt(4).GetString());
+				NETSEND(&msg);
+				CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Updating idx=%u price=%u stock=%u...", msg.index, msg.price, msg.stock);
+				return true;
+			}
+			if (sub.CompareNoCase("del") == 0)
+			{
+				if (strArray.GetSize() < 3)
+				{
+					CInnerInterface::GetInstance().PrintConsoleText("Usage: /shop del <idx>");
+					return true;
+				}
+				GLMSG::SNET_LIVESHOP_ADMIN msg;
+				msg.action = GLMSG::LIVESHOP_ADMIN_DEL;
+				msg.index = (DWORD)atoi(strArray.GetAt(2).GetString());
+				NETSEND(&msg);
+				CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Disabling idx=%u...", msg.index);
+				return true;
+			}
+			CInnerInterface::GetInstance().PrintConsoleText("[ItemShop] Unknown subcommand. Type /shop help");
 			return true;
 		}
 

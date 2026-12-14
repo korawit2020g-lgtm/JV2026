@@ -14,7 +14,9 @@
 #include "./ModalWindow.h"
 #include "./ModalCallerID.h"
 #include "../../Lib_Engine/DxCommon/DxFontMan.h"
+#include "./UIEditBox.h"
 #include "../../Lib_Client/G-Logic/GLGameItemShopClient.h"
+#include "../../Lib_Client/G-Logic/GLGaeaClient.h"
 #include "../../Lib_Client/G-Logic/GLItemMan.h"
 
 #ifdef _DEBUG
@@ -25,7 +27,8 @@ CGameItemShopWindow::CGameItemShopWindow()
     :m_nPage(-1),m_bFirstOpen(TRUE),m_catalogRevision(0),m_gift(false),m_showReceipts(false),
      m_waitingGiftQuote(false),m_giftModalOpen(false),m_receiptPage(0),m_friendPicker(NULL),
      m_cartTitle(NULL),m_statusText(NULL),m_confirmText(NULL),m_summaryTitle(NULL),m_cartHint(NULL),
-     m_buyButton(NULL),m_confirmButton(NULL),m_giftButton(NULL),m_refreshButton(NULL),m_receiptsButton(NULL)
+     m_buyButton(NULL),m_confirmButton(NULL),m_giftButton(NULL),m_refreshButton(NULL),m_receiptsButton(NULL),
+     m_itemBankButton(NULL),m_searchClearButton(NULL),m_searchEdit(NULL)
 {
     for(int i=0;i<GAME_ITEM_SHOP_WINDOW_SIZE;++i){m_pButton[i]=NULL;m_pPage[i]=NULL;}
     for(int i=0;i<10;++i){m_cartButtons[i]=NULL;m_cartSlots[i]=NULL;m_cartImages[i]=NULL;}
@@ -92,6 +95,55 @@ void CGameItemShopWindow::CreateSubControl()
     CreateLiveButton("LIVE_SHOP_CLEAR",ID2GAMEEXTEXT("LIVE_SHOP_TH_CLEAR"),LIVE_SHOP_CLEAR);
     m_refreshButton=CreateLiveButton("LIVE_SHOP_REFRESH",ID2GAMEEXTEXT("LIVE_SHOP_TH_REFRESH"),LIVE_SHOP_REFRESH);
     m_statusText=new CBasicTextBox;m_statusText->CreateSub(this,"LIVE_SHOP_STATUS");m_statusText->SetFont(font);m_statusText->SetNoMessage(TRUE);RegisterControl(m_statusText);
+
+    // Search bar & Open Slot B (Item Bank) button on the top bar (X=218..560, Y=21)
+    CBasicTextBox* searchLbl = new CBasicTextBox;
+    searchLbl->CreateSub(this, "LIVE_SHOP_CART_TITLE");
+    searchLbl->SetLocalPos(UIRECT(216.0f, 24.0f, 46.0f, 18.0f));
+    searchLbl->SetFont(font);
+    searchLbl->SetText("\xA4\xE9\xB9\xCB\xD2\x3A", D3DCOLOR_XRGB(230,201,125));
+    searchLbl->SetNoMessage(TRUE);
+    RegisterControl(searchLbl);
+
+    CBasicLineBox* searchBox = new CBasicLineBox;
+    searchBox->CreateSub(this, "BASIC_LINE_BOX_EDIT", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
+    searchBox->CreateBaseBoxEditBox("LIVE_SHOP_RECIPIENT_BACK");
+    {
+        const UIRECT sbOld = searchBox->GetLocalPos(), sbNew(262.0f, 21.0f, 168.0f, 21.0f);
+        searchBox->AlignSubControl(sbOld, sbNew);
+        searchBox->SetLocalPos(sbNew);
+        searchBox->SetNoMessage(TRUE);
+    }
+    RegisterControl(searchBox);
+
+    m_searchEdit = new CUIEditBox;
+    m_searchEdit->CreateSub(this, "LIVE_SHOP_RECIPIENT", UI_FLAG_XSIZE | UI_FLAG_YSIZE, LIVE_SHOP_SEARCH_EDIT);
+    m_searchEdit->CreateCarrat("LIVE_SHOP_CARET", TRUE, UINT_MAX);
+    m_searchEdit->SetLocalPos(UIRECT(266.0f, 23.0f, 160.0f, 18.0f));
+    m_searchEdit->SetLimitInput(32);
+    m_searchEdit->SetFont(font);
+    RegisterControl(m_searchEdit);
+
+    m_searchClearButton = new CBasicTextButton;
+    m_searchClearButton->CreateSub(this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, LIVE_SHOP_SEARCH_CLEAR);
+    m_searchClearButton->CreateBaseButton("LIVE_SHOP_CART_00", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, "X");
+    {
+        const UIRECT rcOld = m_searchClearButton->GetLocalPos(), rcNew(433.0f, 22.0f, 22.0f, 18.0f);
+        m_searchClearButton->AlignSubControl(rcOld, rcNew);
+        m_searchClearButton->SetLocalPos(rcNew);
+    }
+    RegisterControl(m_searchClearButton);
+
+    m_itemBankButton = new CBasicTextButton;
+    m_itemBankButton->CreateSub(this, "BASIC_TEXT_BUTTON22", UI_FLAG_XSIZE, LIVE_SHOP_ITEMBANK);
+    m_itemBankButton->CreateBaseButton("LIVE_SHOP_RECEIPTS", CBasicTextButton::SIZE22, CBasicButton::CLICK_FLIP, "\xE0\xBB\xD4\xB4\xAA\xE8\xCD\xA7\x20\x42");
+    {
+        const UIRECT rcOld = m_itemBankButton->GetLocalPos(), rcNew(462.0f, 21.0f, 98.0f, 22.0f);
+        m_itemBankButton->AlignSubControl(rcOld, rcNew);
+        m_itemBankButton->SetLocalPos(rcNew);
+    }
+    RegisterControl(m_itemBankButton);
+
     // Last registration draws the recipient window above the complete cart.
     m_friendPicker=new CGameItemShopFriendPicker;
     m_friendPicker->CreateSub(this,"BASIC_WINDOW",UI_FLAG_XSIZE|UI_FLAG_YSIZE,LIVE_SHOP_FRIEND_PICKER);
@@ -325,12 +377,28 @@ void CGameItemShopWindow::Update(int x,int y,BYTE LB,BYTE MB,BYTE RB,int scroll,
         ConsumeFriendPicker();UpdateGiftConfirmation();RefreshCartSlots();RefreshShopText();return;
     }
     CUIWindowEx::Update(x,y,LB,MB,RB,scroll,elapsed,first);
+    if (m_searchEdit)
+    {
+        CString cur = m_searchEdit->GetEditString();
+        if (cur != m_lastSearch)
+        {
+            m_lastSearch = cur;
+            for (int i = 0; i < GAME_ITEM_SHOP_WINDOW_SIZE; ++i)
+                if (m_pPage[i]) m_pPage[i]->SetSearchFilter(m_lastSearch.GetString());
+        }
+    }
     ConsumeFriendPicker();UpdateGiftConfirmation();RefreshCartSlots();RefreshShopText();
 }
 void CGameItemShopWindow::TranslateUIMessage(UIGUID id,DWORD message)
 {
     if(m_friendPicker&&m_friendPicker->IsVisible())return;
     CUIWindowEx::TranslateUIMessage(id,message);
+    if (id == LIVE_SHOP_SEARCH_EDIT)
+    {
+        if (CHECK_MOUSEIN_LBUPLIKE(message) && m_searchEdit)
+            m_searchEdit->BeginEdit();
+        return;
+    }
     GLGameItemShopClient& shop=GLGameItemShopClient::GetInstance();
     if(id>=LIVE_SHOP_CART_SLOT_0&&id<LIVE_SHOP_CART_SLOT_0+10)
     {
@@ -356,6 +424,19 @@ void CGameItemShopWindow::TranslateUIMessage(UIGUID id,DWORD message)
     case LIVE_SHOP_CONFIRM:if(!m_showReceipts&&shop.IsUncertain())shop.ConfirmPurchase();return;
     case LIVE_SHOP_CLEAR:if(!m_showReceipts){CancelGiftPurchase();m_gift=false;m_selectedRecipient.Empty();shop.ClearCart();}return;
     case LIVE_SHOP_REFRESH:if(m_showReceipts)shop.RequestReceipts();else shop.OpenItemShop();return;
+    case LIVE_SHOP_SEARCH_CLEAR:
+        if (m_searchEdit) { m_searchEdit->ClearEdit(); m_searchEdit->EndEdit(); }
+        m_lastSearch.Empty();
+        for (int i = 0; i < GAME_ITEM_SHOP_WINDOW_SIZE; ++i)
+            if (m_pPage[i]) m_pPage[i]->SetSearchFilter("");
+        return;
+    case LIVE_SHOP_ITEMBANK:
+        {
+            GLCharacter* pChar = GLGaeaClient::GetInstance().GetCharacter();
+            if (pChar) pChar->ReqItemBankInfo();
+            CInnerInterface::GetInstance().SetItemBankWindowOpen();
+        }
+        return;
     case LIVE_SHOP_QUOTE:case LIVE_SHOP_RECIPIENT:return;
     case GAME_ITEM_SHOP_WINDOW_BUTTON_0:case GAME_ITEM_SHOP_WINDOW_BUTTON_1:OpenPage(id-GAME_ITEM_SHOP_WINDOW_BUTTON_0);return;
     }
@@ -365,7 +446,7 @@ void CGameItemShopWindow::TranslateUIMessage(UIGUID id,DWORD message)
 void CGameItemShopWindow::SetVisibleSingle(BOOL visible)
 {
     CUIWindowEx::SetVisibleSingle(visible);
-    if(!visible){if(m_friendPicker)m_friendPicker->Close();CancelGiftPurchase();}
+    if(!visible){if(m_searchEdit)m_searchEdit->EndEdit();if(m_friendPicker)m_friendPicker->Close();CancelGiftPurchase();}
     if(visible)GLGameItemShopClient::GetInstance().OpenItemShop();
     if(visible&&m_bFirstOpen){for(int i=0;i<GAME_ITEM_SHOP_WINDOW_SIZE;++i)if(m_pPage[i])m_pPage[i]->DefaultPreview();m_bFirstOpen=FALSE;}
 }

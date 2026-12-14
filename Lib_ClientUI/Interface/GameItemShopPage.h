@@ -81,6 +81,7 @@ public:
 
 
 	SGAME_ITEM_SHOP_DATA_VEC	m_vecShop;
+	std::string					m_strSearchFilter;
 
 	CGameItemShopPageItemSlot* m_pSlot[GAME_ITEM_SHOP_MAX_ITEM];
 
@@ -94,6 +95,7 @@ public:
 	void SelectType();
 	void ShowItem();
 	void SelectItem( int nSelect );
+	void SetSearchFilter( const char* szFilter );
 };
 
 

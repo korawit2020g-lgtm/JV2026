@@ -7,6 +7,7 @@ class CMultiModeButton;
 class CGameItemShopPage;
 class CGameItemShopFriendPicker;
 class CItemImage;
+class CUIEditBox;
 
 class CGameItemShopWindow : public CUIWindowEx
 {
@@ -18,6 +19,7 @@ public:
         GAME_ITEM_SHOP_WINDOW_PAGE_0,
         GAME_ITEM_SHOP_WINDOW_PAGE_1,
         LIVE_SHOP_SELF,LIVE_SHOP_GIFT,LIVE_SHOP_QUOTE,LIVE_SHOP_CONFIRM,LIVE_SHOP_CLEAR,LIVE_SHOP_REFRESH,LIVE_SHOP_RECIPIENT,LIVE_SHOP_RECEIPTS,
+        LIVE_SHOP_SEARCH_EDIT,LIVE_SHOP_SEARCH_CLEAR,LIVE_SHOP_ITEMBANK,
         LIVE_SHOP_CART_0=ET_CONTROL_NEXT+40,
         LIVE_SHOP_CART_SLOT_0=ET_CONTROL_NEXT+60,
         LIVE_SHOP_FRIEND_PICKER=ET_CONTROL_NEXT+80
@@ -56,5 +58,7 @@ public:
     CBasicTextButton* m_cartButtons[10];
     CUIGroup* m_cartSlots[10];
     CItemImage* m_cartImages[10];
-    CBasicTextButton *m_buyButton,*m_confirmButton,*m_giftButton,*m_refreshButton,*m_receiptsButton;
+    CBasicTextButton *m_buyButton,*m_confirmButton,*m_giftButton,*m_refreshButton,*m_receiptsButton,*m_itemBankButton,*m_searchClearButton;
+    CUIEditBox* m_searchEdit;
+    CString m_lastSearch;
 };

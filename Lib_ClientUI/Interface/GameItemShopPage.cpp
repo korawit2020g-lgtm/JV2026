@@ -313,6 +313,16 @@ void CGameItemShopPage::DefaultPreview()
 		m_pPreview->DefaultPreview();
 }
 
+void CGameItemShopPage::SetSearchFilter( const char* szFilter )
+{
+	std::string next = szFilter ? szFilter : "";
+	while ( !next.empty() && (next[0] == ' ' || next[0] == '\t') ) next.erase( next.begin() );
+	while ( !next.empty() && (next[next.size() - 1] == ' ' || next[next.size() - 1] == '\t') ) next.erase( next.end() - 1 );
+	if ( m_strSearchFilter == next ) return;
+	m_strSearchFilter = next;
+	SelectType();
+}
+
 void CGameItemShopPage::SelectType()
 {
 	m_vecShop.clear();
@@ -328,7 +338,28 @@ void CGameItemShopPage::SelectType()
 		if ( sData.wType != m_wPageType )
 			continue;
 
-		if ( sData.wCategory != m_wCategory )
+		if ( !m_strSearchFilter.empty() )
+		{
+			std::string needleLower = m_strSearchFilter;
+			for ( size_t i = 0; i < needleLower.size(); ++i )
+				needleLower[i] = static_cast<char>(tolower(static_cast<unsigned char>(needleLower[i])));
+
+			SITEM* pItem = GLItemMan::GetInstance().GetItem( sData.sItemID );
+			std::string nameLower = (pItem && pItem->GetName()) ? pItem->GetName() : "";
+			for ( size_t i = 0; i < nameLower.size(); ++i )
+				nameLower[i] = static_cast<char>(tolower(static_cast<unsigned char>(nameLower[i])));
+
+			char idBuf[32] = {0};
+			sprintf_s( idBuf, "%u,%u", (unsigned)sData.sItemID.wMainID, (unsigned)sData.sItemID.wSubID );
+			char idSpBuf[32] = {0};
+			sprintf_s( idSpBuf, "%u %u", (unsigned)sData.sItemID.wMainID, (unsigned)sData.sItemID.wSubID );
+
+			if ( nameLower.find( needleLower ) == std::string::npos &&
+				 std::string(idBuf).find( needleLower ) == std::string::npos &&
+				 std::string(idSpBuf).find( needleLower ) == std::string::npos )
+				continue;
+		}
+		else if ( sData.wCategory != m_wCategory )
 			continue;
 
 		m_vecShop.push_back( sData );
@@ -374,7 +405,7 @@ void CGameItemShopPage::ShowItem()
 	if ( m_pTextPage )
 	{
 		CString strTemp;
-		strTemp.Format( "%d", nPage );
+		strTemp.Format( "%d/%d", nPage, m_nMaxPage );
 		m_pTextPage->ClearText();
 		m_pTextPage->SetText( strTemp.GetString() );
 	}

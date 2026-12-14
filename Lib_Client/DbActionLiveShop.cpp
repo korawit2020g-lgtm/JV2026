@@ -2,17 +2,54 @@
 #include "./DbActionLiveShop.h"
 #include "../Lib_Network/s_CAgentServer.h"
 #include "../Lib_Network/s_CCfg.h"
+#include "../Lib_Network/s_CConsoleMessage.h"
 #include <sstream>
+#include <fstream>
 #include <objbase.h>
 
-SLiveShopDbRequest::SLiveShopDbRequest() : operation(0),client(0),user(0),character(0),recipientUser(0),recipientCharacter(0),request(0),readyFields(0),gift(FALSE),recipientOnline(FALSE),count(0),awardSeconds(60),awardPoints(1)
-{ memset(&job,0,sizeof(job)); memset(&order,0,sizeof(order)); memset(&generation,0,sizeof(generation)); memset(buyerAccount,0,sizeof(buyerAccount)); memset(recipient,0,sizeof(recipient)); }
+SLiveShopDbRequest::SLiveShopDbRequest() : operation(0),client(0),user(0),character(0),recipientUser(0),recipientCharacter(0),request(0),readyFields(0),gift(FALSE),recipientOnline(FALSE),count(0),awardSeconds(60),awardPoints(1),adminAction(0),adminIndex(0),adminMain(0),adminSub(0),adminPrice(0),adminStock(0),adminCategory(0),adminShopType(1)
+{ memset(&job,0,sizeof(job)); memset(&order,0,sizeof(order)); memset(&generation,0,sizeof(generation)); memset(buyerAccount,0,sizeof(buyerAccount)); memset(recipient,0,sizeof(recipient)); memset(adminName,0,sizeof(adminName)); }
 SLiveShopDbResult::SLiveShopDbResult() : operation(0),request(0),result(LIVE_SHOP_STORAGE),topup(0),online(0),topupCost(0),onlineCost(0),units(0),gift(FALSE),first(TRUE),last(TRUE),count(0),capabilities(0),receiptOffset(0),receiptTotal(0)
 { nmg.dwSize=sizeof(*this); nmg.nType=NET_MSG_GCTRL_LIVESHOP_DB_RESULT; memset(&job,0,sizeof(job)); memset(&order,0,sizeof(order)); memset(recipient,0,sizeof(recipient)); }
 CLiveShopDbAction::CLiveShopDbAction(const SLiveShopDbRequest&r) : CDbAction(r.client),m_request(r) {}
 
 namespace
 {
+    void WriteLiveShopAudit(const char* line)
+    {
+        if (!line || !*line) return;
+        SYSTEMTIME st;
+        GetLocalTime(&st);
+        char buf[1024] = {0};
+        sprintf_s(buf, "[%04u-%02u-%02u %02u:%02u:%02u] %s",
+            st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, line);
+        CConsoleMessage::GetInstance()->Write("%s", buf);
+        std::ofstream ofs("_liveshop_audit.txt", std::ios::app);
+        if (ofs.is_open())
+            ofs << buf << "\n";
+    }
+
+    void LogOdbcError(const char* stage, DWORD op, SQLSMALLINT handleType, SQLHANDLE handle)
+    {
+        SQLCHAR sqlState[6] = {0};
+        SQLCHAR msg[512] = {0};
+        SQLINTEGER nativeErr = 0;
+        SQLSMALLINT msgLen = 0;
+        char line[768] = {0};
+        if (handle != SQL_NULL_HANDLE &&
+            SQL_SUCCEEDED(SQLGetDiagRecA(handleType, handle, 1, sqlState, &nativeErr, msg, sizeof(msg), &msgLen)))
+        {
+            sprintf_s(line, "[LiveShop ODBC ERROR] op=%lu stage=%s state=%s native=%ld msg=%s",
+                op, stage ? stage : "?", (const char*)sqlState, (long)nativeErr, (const char*)msg);
+        }
+        else
+        {
+            sprintf_s(line, "[LiveShop ODBC ERROR] op=%lu stage=%s (no SQLGetDiagRec)",
+                op, stage ? stage : "?");
+        }
+        WriteLiveShopAudit(line);
+    }
+
     // A job owns its connection; no Agent/UI thread or borrowed pool handle is
     // touched. SQL parameters include every string; no user text enters SQL.
     struct ShopConnection
@@ -25,16 +62,18 @@ namespace
             if(dbc!=SQL_NULL_HDBC) { SQLDisconnect(dbc); SQLFreeHandle(SQL_HANDLE_DBC,dbc); }
             if(env!=SQL_NULL_HENV) SQLFreeHandle(SQL_HANDLE_ENV,env);
         }
-        bool Open()
+        bool Open(DWORD op)
         {
-            CCfg*c=CCfg::GetInstance(); if(!c || !*c->GetShopOdbcName()) return false;
-            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV,SQL_NULL_HANDLE,&env))) return false;
-            if(!SQL_SUCCEEDED(SQLSetEnvAttr(env,SQL_ATTR_ODBC_VERSION,(SQLPOINTER)SQL_OV_ODBC3,0))) return false;
-            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_DBC,env,&dbc))) return false;
-            if(!SQL_SUCCEEDED(SQLSetConnectAttr(dbc,SQL_ATTR_LOGIN_TIMEOUT,(SQLPOINTER)(SQLULEN)5,0))) return false;
-            if(!SQL_SUCCEEDED(SQLConnectA(dbc,(SQLCHAR*)c->GetShopOdbcName(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcUser(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcPass(),SQL_NTS))) return false;
-            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_STMT,dbc,&stmt))) return false;
-            return SQL_SUCCEEDED(SQLSetStmtAttr(stmt,SQL_ATTR_QUERY_TIMEOUT,(SQLPOINTER)(SQLULEN)15,0));
+            CCfg*c=CCfg::GetInstance();
+            if(!c || !*c->GetShopOdbcName()) { WriteLiveShopAudit("[LiveShop ODBC ERROR] ShopOdbcName is empty in ServerAgent.cfg"); return false; }
+            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV,SQL_NULL_HANDLE,&env))) { LogOdbcError("AllocEnv",op,SQL_HANDLE_ENV,env); return false; }
+            if(!SQL_SUCCEEDED(SQLSetEnvAttr(env,SQL_ATTR_ODBC_VERSION,(SQLPOINTER)SQL_OV_ODBC3,0))) { LogOdbcError("SetEnvAttr",op,SQL_HANDLE_ENV,env); return false; }
+            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_DBC,env,&dbc))) { LogOdbcError("AllocDbc",op,SQL_HANDLE_ENV,env); return false; }
+            if(!SQL_SUCCEEDED(SQLSetConnectAttr(dbc,SQL_ATTR_LOGIN_TIMEOUT,(SQLPOINTER)(SQLULEN)5,0))) { LogOdbcError("SetLoginTimeout",op,SQL_HANDLE_DBC,dbc); return false; }
+            if(!SQL_SUCCEEDED(SQLConnectA(dbc,(SQLCHAR*)c->GetShopOdbcName(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcUser(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcPass(),SQL_NTS))) { LogOdbcError("SQLConnect",op,SQL_HANDLE_DBC,dbc); return false; }
+            if(!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_STMT,dbc,&stmt))) { LogOdbcError("AllocStmt",op,SQL_HANDLE_DBC,dbc); return false; }
+            if(!SQL_SUCCEEDED(SQLSetStmtAttr(stmt,SQL_ATTR_QUERY_TIMEOUT,(SQLPOINTER)(SQLULEN)15,0))) { LogOdbcError("SetQueryTimeout",op,SQL_HANDLE_STMT,stmt); return false; }
+            return true;
         }
     };
     struct Params
@@ -75,7 +114,7 @@ int CLiveShopDbAction::Execute(CServer*server)
     out.job=m_request.job; out.order=m_request.order; out.operation=m_request.operation; out.request=m_request.request;
     ShopConnection conn;
     bool ok=false;
-    if(conn.Open())
+    if(conn.Open(m_request.operation))
     {
         Params p(conn.stmt);
         char generation[37]={0};GuidText(m_request.generation,generation);
@@ -115,8 +154,84 @@ int CLiveShopDbAction::Execute(CServer*server)
             call="{CALL dbo.LiveShop_AwardOnline(?,?,?,?,?)}";
             ok=p.Text(order,sizeof(order))&&p.Integer(m_request.user)&&p.Integer(m_request.character)&&p.Integer(m_request.awardSeconds)&&p.Integer(m_request.awardPoints);
         }
-        if(ok && call && SQL_SUCCEEDED(SQLExecDirectA(conn.stmt,(SQLCHAR*)call,SQL_NTS))) ok=ReadSummary(conn.stmt,out);
-        else ok=false;
+        else if(m_request.operation==LIVE_SHOP_DB_ADMIN)
+        {
+            if(m_request.adminAction==GLMSG::LIVESHOP_ADMIN_ADD)
+            {
+                call="{CALL dbo.sp_ItemShop_AddItem(?,?,?,?,?,?,?)}";
+                ok=p.Integer(m_request.adminMain)&&p.Integer(m_request.adminSub)&&p.Integer(m_request.adminPrice)&&p.Integer(m_request.adminStock)&&p.Integer(m_request.adminCategory)&&p.Integer(m_request.adminShopType)&&p.Text(m_request.adminName,sizeof(m_request.adminName));
+            }
+            else if(m_request.adminAction==GLMSG::LIVESHOP_ADMIN_EDIT)
+            {
+                call="{CALL dbo.sp_ItemShop_UpdateItem(?,?,?)}";
+                ok=p.Integer(m_request.adminIndex)&&p.Integer(m_request.adminPrice)&&p.Integer(m_request.adminStock);
+            }
+            else if(m_request.adminAction==GLMSG::LIVESHOP_ADMIN_DEL)
+            {
+                call="{CALL dbo.sp_ItemShop_DeleteItem(?)}";
+                ok=p.Integer(m_request.adminIndex);
+            }
+            if(ok && call)
+            {
+                if(SQL_SUCCEEDED(SQLExecDirectA(conn.stmt,(SQLCHAR*)call,SQL_NTS)))
+                {
+                    DWORD affectedIdx = m_request.adminIndex;
+                    if(SQLFetch(conn.stmt)==SQL_SUCCESS)
+                    {
+                        DWORD retIdx = 0;
+                        if(ReadInt(conn.stmt,1,retIdx)) affectedIdx = retIdx;
+                    }
+                    out.result = LIVE_SHOP_OK;
+                    out.units = affectedIdx;
+                    out.topupCost = m_request.adminAction;
+                    char logBuf[512]={0};
+                    sprintf_s(logBuf,"[LiveShop ADMIN OK] gmUser=%lu action=%lu idx=%lu item=%lu,%lu price=%lu stock=%lu",
+                        m_request.user,m_request.adminAction,affectedIdx,m_request.adminMain,m_request.adminSub,m_request.adminPrice,m_request.adminStock);
+                    WriteLiveShopAudit(logBuf);
+                    agent->InsertMsg(0,&out);
+                    return DB_OK;
+                }
+                else
+                {
+                    LogOdbcError(call,m_request.operation,SQL_HANDLE_STMT,conn.stmt);
+                    ok=false;
+                }
+            }
+            else
+            {
+                LogOdbcError("AdminBindParams",m_request.operation,SQL_HANDLE_STMT,conn.stmt);
+                ok=false;
+            }
+            out.result = LIVE_SHOP_STORAGE;
+            out.topupCost = m_request.adminAction;
+            agent->InsertMsg(0,&out);
+            return DB_ERROR;
+        }
+        if(ok && call)
+        {
+            if(SQL_SUCCEEDED(SQLExecDirectA(conn.stmt,(SQLCHAR*)call,SQL_NTS)))
+            {
+                ok=ReadSummary(conn.stmt,out);
+                if(!ok) LogOdbcError("ReadSummary",m_request.operation,SQL_HANDLE_STMT,conn.stmt);
+                else if(m_request.operation==LIVE_SHOP_DB_COMMIT && out.result==LIVE_SHOP_OK)
+                {
+                    char logBuf[512]={0};
+                    sprintf_s(logBuf,"[LiveShop COMMIT OK] order=%s user=%lu recipient=%s units=%lu topup=%lu online=%lu gift=%d",
+                        order,m_request.user,out.recipient,out.units,out.topupCost,out.onlineCost,out.gift?1:0);
+                    WriteLiveShopAudit(logBuf);
+                }
+            }
+            else
+            {
+                LogOdbcError(call,m_request.operation,SQL_HANDLE_STMT,conn.stmt);
+                ok=false;
+            }
+        }
+        else
+        {
+            LogOdbcError("BindParams",m_request.operation,SQL_HANDLE_STMT,conn.stmt);
+            ok=false;
+        }
         if(ok && m_request.operation==LIVE_SHOP_DB_RECOVER) ok=ReadInt(conn.stmt,9,out.capabilities);
         if(ok && m_request.operation==LIVE_SHOP_DB_QUOTE && out.result==LIVE_SHOP_OK)
         {

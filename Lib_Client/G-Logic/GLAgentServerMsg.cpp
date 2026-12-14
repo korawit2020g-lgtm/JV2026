@@ -6858,6 +6858,7 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
     case NET_MSG_GCTRL_LIVESHOP_OPEN:
     case NET_MSG_GCTRL_LIVESHOP_QUOTE:
     case NET_MSG_GCTRL_LIVESHOP_COMMIT:
+    case NET_MSG_GCTRL_LIVESHOP_ADMIN:
         return GLGameItemShopServer::GetInstance().MsgProcess(nmg,dwGaeaID);
 	default:										break;
 	/* PVP Command - Jxyy */

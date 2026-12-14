@@ -122,6 +122,16 @@ namespace GLMSG
         SNET_LIVESHOP_COMMIT_FB() : result(LIVE_SHOP_STORAGE),topupCost(0),onlineCost(0),topup(0),online(0),units(0),gift(FALSE)
         { memset(&order,0,sizeof(order)); memset(recipient,0,sizeof(recipient)); nmg.dwSize=sizeof(*this); nmg.nType=NET_MSG_GCTRL_LIVESHOP_COMMIT_FB; }
     };
+    enum ELiveShopAdminAction { LIVESHOP_ADMIN_ADD=1, LIVESHOP_ADMIN_EDIT=2, LIVESHOP_ADMIN_DEL=3 };
+    struct SNET_LIVESHOP_ADMIN
+    {
+        NET_MSG_GENERIC nmg;
+        DWORD version,action;
+        DWORD index,mainID,subID,price,stock,category,shopType;
+        char itemName[GAME_ITEM_SHOP_NAME_SIZE];
+        SNET_LIVESHOP_ADMIN() : version(LIVE_SHOP_VERSION),action(0),index(0),mainID(0),subID(0),price(0),stock(0),category(0),shopType(1)
+        { memset(itemName,0,sizeof(itemName)); nmg.dwSize=sizeof(*this); nmg.nType=NET_MSG_GCTRL_LIVESHOP_ADMIN; }
+    };
 }
 #pragma pack(pop)
 inline bool LiveShopValidReceipt(const SLiveShopReceipt& r)
