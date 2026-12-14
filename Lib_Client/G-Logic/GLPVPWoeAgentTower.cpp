@@ -14,6 +14,18 @@ void GLPVPWoeAgent::RequestEmperiumInfo( DWORD dwCharID )
 	if ( !pchar )	return;
 
 	GLMSG::SNETPC_WOE_A2C_TOWER_OWNER_INFO netmsgclient;
+	netmsgclient.dwCurHolder = m_dwEmperiumGuild;
+	netmsgclient.dwCurMarkVer = m_dwEmperiumMarkVer;
+	if ( m_dwEmperiumGuild != CLUB_NULL )
+	{
+		GLCLUB* pclub = GLAgentServer::GetInstance().GetClubMan().GetClub( m_dwEmperiumGuild );
+		if ( pclub )
+		{
+			netmsgclient.dwCurMarkVer = pclub->m_dwMarkVER;
+			StringCchCopy( netmsgclient.szName, CLUB_NAME + 1, pclub->m_szName );
+			StringCchCopy( netmsgclient.szLeader, CLUB_NAME + 1, pclub->m_szMasterName );
+		}
+	}
 	GLAgentServer::GetInstance().SENDTOCLIENT( pchar->m_dwClientID, &netmsgclient );
 }
 
@@ -49,10 +61,8 @@ void GLPVPWoeAgent::EmperiumCapture(SNATIVEID sidMob, DWORD wGuild)
 
 void GLPVPWoeAgent::DeclareEmperiumWinner()
 {
-	GLCLUB* pclub = GLAgentServer::GetInstance().GetClubMan().GetClub(m_dwEmperiumGuild);
-	if (!pclub)		return;
-
-	if (m_nCountCaptured == 0)
+	GLCLUB* pclub = (m_dwEmperiumGuild != CLUB_NULL) ? GLAgentServer::GetInstance().GetClubMan().GetClub(m_dwEmperiumGuild) : NULL;
+	if (!pclub || m_nCountCaptured == 0)
 	{
 		GLMSG::SNET_MSG_WOE_A2C_TOWER_WINNER netmsgfield;
 		netmsgfield.emFB = ENUM_WOE_A2C_TOWER_WINNER_NONE;
@@ -63,11 +73,11 @@ void GLPVPWoeAgent::DeclareEmperiumWinner()
 	{
 		GLMSG::SNET_MSG_WOE_A2C_TOWER_WINNER netmsgfield;
 		netmsgfield.emFB = ENUM_WOE_A2C_TOWER_WINNER_FIRST;
-		StringCchCopy(netmsgfield.szNamePrev, CLUB_NAME + 1, szName);
+		StringCchCopy(netmsgfield.szNamePrev, CLUB_NAME + 1, pclub->m_szName);
 		GLAgentServer::GetInstance().SENDTOALLCLIENT(&netmsgfield);
 		return;
 	}
-	else if (m_nCountCaptured == 2)
+	else
 	{
 		GLMSG::SNET_MSG_WOE_A2C_TOWER_WINNER netmsgfield;
 		netmsgfield.emFB = ENUM_WOE_A2C_TOWER_WINNER_SECOND;

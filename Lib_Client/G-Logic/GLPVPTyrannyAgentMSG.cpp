@@ -112,6 +112,20 @@ HRESULT GLPVPTyrannyAgent::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, 
 			GLAgentServer::GetInstance().SENDTOCHANNEL( &netmsgfield, 0 );
 		}
 		break;
+
+	case NET_MSG_GCTRL_TYRANNY_F2A_CLUB_RANK_FINAL:
+		{
+			GLMSG::SNETPC_TYRANNY_F2A_CLUB_RANK_FINAL* pnetmsg = ( GLMSG::SNETPC_TYRANNY_F2A_CLUB_RANK_FINAL* ) nmg;
+			std::vector<SEVENT_CLUB_FINAL_ENTRY> vecTop;
+			const WORD wNum = (pnetmsg->wClubNum < EVENT_CLUB_RANK_MAX) ? pnetmsg->wClubNum : (WORD)EVENT_CLUB_RANK_MAX;
+			vecTop.reserve( wNum );
+			for ( WORD i = 0; i < wNum; ++i )
+				vecTop.push_back( pnetmsg->sClubData[i] );
+
+			std::vector<SEVENT_CLUB_FINAL_ENTRY> vecSummary;
+			GLEventClubPointSystem::GetInstance().FinalizeSession( EM_EVENT_CLUB_TYRANNY, vecTop, vecSummary );
+		}
+		break;
 	};
 
 	return S_OK;

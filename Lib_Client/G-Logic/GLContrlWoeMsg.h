@@ -3,6 +3,7 @@
 #include "GLContrlBaseMsg.h"
 #include "GLContrlWoeMsgEnum.h"
 #include "GLPVPWoeData.h"
+#include "GLEventClubPointSystem.h"
 
 enum ENUM_WOE_A2C_TOWER_WINNER
 {
@@ -743,6 +744,44 @@ namespace GLMSG
 			memset(szName, 0, sizeof(char) * CLUB_NAME + 1);
 			dwSize = sizeof(*this);
 			nType = NET_MSG_WOE_A2C_DECLARE_WINNER;
+		}
+	};
+
+	struct SNETPC_WOE_F2A_CLUB_RANK_FINAL
+	{
+		NET_MSG_GENERIC			nmg;
+		WORD					wClubNum;
+		SEVENT_CLUB_FINAL_ENTRY	sClubData[EVENT_CLUB_RANK_MAX];
+
+		SNETPC_WOE_F2A_CLUB_RANK_FINAL()
+			: wClubNum(0)
+		{
+			nmg.dwSize = sizeof(*this);
+			nmg.nType = NET_MSG_GCTRL_WOE_F2A_CLUB_RANK_FINAL;
+			GASSERT(nmg.dwSize<=NET_DATA_BUFSIZE);
+		}
+	};
+
+	struct SNETPC_WOE_A2C_CLUB_SCORE_SUMMARY
+	{
+		NET_MSG_GENERIC			nmg;
+		DWORD					dwWinnerClubID;
+		DWORD					dwWinnerMarkVer;
+		char					szWinnerClubName[CHAR_SZNAME];
+		char					szWinnerLeaderName[CHAR_SZNAME];
+		WORD					wClubNum;
+		SEVENT_CLUB_FINAL_ENTRY	sClubData[EVENT_CLUB_RANK_MAX];
+
+		SNETPC_WOE_A2C_CLUB_SCORE_SUMMARY()
+			: dwWinnerClubID(CLUB_NULL)
+			, dwWinnerMarkVer(0)
+			, wClubNum(0)
+		{
+			memset( szWinnerClubName, 0, sizeof(szWinnerClubName) );
+			memset( szWinnerLeaderName, 0, sizeof(szWinnerLeaderName) );
+			nmg.dwSize = sizeof(*this);
+			nmg.nType = NET_MSG_GCTRL_WOE_A2C_CLUB_SCORE_SUMMARY;
+			GASSERT(nmg.dwSize<=NET_DATA_BUFSIZE);
 		}
 	};
 	#pragma pack()

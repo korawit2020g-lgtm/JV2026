@@ -158,8 +158,7 @@ void GLPVPWoeField::UpdateGuildScore()
 	for (; pos != end; pos++)
 	{
 		const SWOE_GUILD_RANK_INFO& sGRankInfo = pos->second;
-		NetMsgMy.sMyWoeGuildRank.wClubRanking = sGRankInfo.dwClubID;
-		NetMsgMy.sMyWoeGuildRank.wClubRanking = sGRankInfo.dwClubID;
+		NetMsgMy.sMyWoeGuildRank.dwClubID = sGRankInfo.dwClubID;
 		NetMsgMy.sMyWoeGuildRank.wClubRanking = sGRankInfo.wClubRanking;
 		NetMsgMy.sMyWoeGuildRank.wKillNum = sGRankInfo.wKillNum;
 		NetMsgMy.sMyWoeGuildRank.wDeathNum = sGRankInfo.wDeathNum;
@@ -249,6 +248,8 @@ void GLPVPWoeField::UpdatePlayerScore()
 	for (; pos != end; pos++)
 	{
 		const SWOE_PLAYER_RANK_INFO& sPlayerRankInfo = pos->second;
+		PGLCHAR pChar = GLGaeaServer::GetInstance().GetCharID( sPlayerRankInfo.dwCharID );
+		if ( !pChar ) continue;
 		NetMsgMy.sMySelfPlayerRank.wRanking = sPlayerRankInfo.wRanking;
 		NetMsgMy.sMySelfPlayerRank.wKillNum = sPlayerRankInfo.wKillNum;
 		NetMsgMy.sMySelfPlayerRank.wDeathNum = sPlayerRankInfo.wDeathNum;
@@ -257,7 +258,7 @@ void GLPVPWoeField::UpdatePlayerScore()
 		NetMsgMy.sMySelfPlayerRank.dwHitCount = sPlayerRankInfo.dwCountHit;
 		StringCchCopy(NetMsgMy.sMySelfPlayerRank.szName, CHAR_NAME + 1, sPlayerRankInfo.szName);
 
-		GLGaeaServer::GetInstance().SENDTOCLIENT_ONMAP(m_sMap.dwID, &NetMsgMy);
+		GLGaeaServer::GetInstance().SENDTOCLIENT( pChar->m_dwClientID, &NetMsgMy );
 	}
 
 }
@@ -368,13 +369,15 @@ void GLPVPWoeField::UpdateResuScore()
 	for (; pos != end; pos++)
 	{
 		const SWOE_RESU_PLAYER_INFO& sPlayerRankInfo = pos->second;
+		PGLCHAR pChar = GLGaeaServer::GetInstance().GetCharID( sPlayerRankInfo.dwCharID );
+		if ( !pChar ) continue;
 		NetMsgMy.sMySelfResuRank.wRanking = sPlayerRankInfo.wRanking;
 		NetMsgMy.sMySelfResuRank.wResuNum = sPlayerRankInfo.wResuNum;
 		NetMsgMy.sMySelfResuRank.wClass = sPlayerRankInfo.wClass;
 		NetMsgMy.sMySelfResuRank.wSchool = sPlayerRankInfo.wSchool;
 		StringCchCopy(NetMsgMy.sMySelfResuRank.szName, CHAR_NAME + 1, sPlayerRankInfo.szName);
 
-		GLGaeaServer::GetInstance().SENDTOCLIENT_ONMAP(m_sMap.dwID, &NetMsgMy);
+		GLGaeaServer::GetInstance().SENDTOCLIENT( pChar->m_dwClientID, &NetMsgMy );
 	}
 }
 SWOE_RESU_PLAYER_INFO* GLPVPWoeField::GetWoeResuRankInfo(DWORD dwCharID)

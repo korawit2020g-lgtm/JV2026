@@ -7068,6 +7068,7 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 	case NET_MSG_GCTRL_TYRANNY_F2A_TOWER_SCORE:
 	case NET_MSG_GCTRL_TYRANNY_C2A_LATE_JOIN_REQ:
 	case NET_MSG_GCTRL_TYRANNY_F2A_GUILD_TOWER_CAPTURE:
+	case NET_MSG_GCTRL_TYRANNY_F2A_CLUB_RANK_FINAL:
 		GLPVPTyrannyAgent::GetInstance().MsgProcess( nmg, dwClientID, dwGaeaID );
 		break;
 	};
@@ -7148,6 +7149,7 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 	case NET_MSG_GCTRL_WOE_C2A_TOWER_INFO_REQ:
 	case NET_MSG_GCTRL_WOE_F2A_TOWER_SCORE:
 	case NET_MSG_WOE_CAPTURE_AGT:
+	case NET_MSG_GCTRL_WOE_F2A_CLUB_RANK_FINAL:
 		GLPVPWoeAgent::GetInstance().MsgProcess(nmg, dwClientID, dwGaeaID);
 		break;
 	};

@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
+#include <vector>
 #include "./GLPVPWoeData.h"
+#include "./GLEventClubPointSystem.h"
 
 
 
@@ -23,6 +25,12 @@ public:
 
 	char strName[64];
 	char strLeader[64];
+
+	DWORD									m_dwWinnerClubID;
+	DWORD									m_dwWinnerMarkVer;
+	char									m_szWinnerClubName[CHAR_SZNAME];
+	char									m_szWinnerLeaderName[CHAR_SZNAME];
+	std::vector<SEVENT_CLUB_FINAL_ENTRY>	m_vecFinalClubSummary;
 
 
 public:
@@ -58,9 +66,13 @@ public:
 		, m_bShowStartNotice(FALSE)
 		, m_dwEmperiumGuildPrev(0)
 		, m_dwEmperiumMarkVerPrev(0)
+		, m_dwWinnerClubID(CLUB_NULL)
+		, m_dwWinnerMarkVer(0)
 	{
 		strName[0] = '\0';
 		strLeader[0] = '\0';
+		memset( m_szWinnerClubName, 0, sizeof(m_szWinnerClubName) );
+		memset( m_szWinnerLeaderName, 0, sizeof(m_szWinnerLeaderName) );
 	}
 
 	~GLPVPWoeClient()

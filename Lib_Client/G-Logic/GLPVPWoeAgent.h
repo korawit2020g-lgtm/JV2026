@@ -1,6 +1,7 @@
 #pragma once
 
 #include "./GLPVPWoe.h"
+#include "./GLEventClubPointSystem.h"
 
 class	GLPVPWoeAgent : public GLPVPWoe
 {
@@ -48,6 +49,7 @@ private:
 	void	EmperiumCapture(SNATIVEID sidMob, DWORD wClubID);
 	void	DeclareEmperiumWinner();
 	void	RequestEmperiumInfo( DWORD dwCharID );
+	void	CheckPhaseCheckpoints();
 	DWORD	ResetTowerID;
 	DWORD	ResetTowerVer;
 
@@ -77,6 +79,7 @@ public:
 	float		m_fMoveTimerTotal;
 
 	WORD m_wClubID;
+	bool m_bPhaseAwarded[EVENT_CLUB_PHASE_COUNT];
 
 public:
 	HRESULT MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWORD dwGaeaID );
@@ -94,6 +97,8 @@ public:
 		, m_nCountCaptured(0)
 	{
 		memset(szName, 0, CLUB_NAME + 1);
+		for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+			m_bPhaseAwarded[i] = false;
 	}
 
 	~GLPVPWoeAgent()

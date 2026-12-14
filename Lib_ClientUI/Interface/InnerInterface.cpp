@@ -92,6 +92,7 @@
 /*woe Arc Development 08-06-2024*/
 #include "./PVPWoeTowerCapture.h"
 #include "./PVPWoeTowerProgress.h"
+#include "./PVPWoeRankings.h"
 #include "./PVPWoeRebirthDialogue.h"
 #include "../Lib_ClientUI/Interface/WoeRanking/WoeRanking.h"
 
@@ -545,6 +546,7 @@ void CInnerInterface::ResetControl()
 	m_pPVPWoeTowerCapture = NULL;
 	m_pPVPWoeTowerCaptureDummy = NULL;
 	m_pPVPWoeTowerProgress = NULL;
+	m_pPVPWoeRankings = NULL;
 	m_pRebirthDialogueWoe = NULL;
 	/*item exchange, Juver, 2017/10/12 */
 	m_pNPCItemExchangeWindow = NULL;
@@ -2429,6 +2431,7 @@ void CInnerInterface::RefreshCDMRanking()
 void CInnerInterface::RefreshWoeRanking()
 {
 	m_pWoeRanking->RefreshRanking();
+	if ( m_pPVPWoeRankings && m_pPVPWoeRankings->IsVisible() ) m_pPVPWoeRankings->UpdateRankings();
 }
 /*item preview, Juver, 2017/07/27 */
 bool CInnerInterface::PreviewItemCheckSimple( SNATIVEID sID )
@@ -2911,6 +2914,25 @@ void CInnerInterface::PVPTyrannyShowRanking()
 	}
 
 	m_bPVPTyrannyShowRanking = false;
+}
+
+void CInnerInterface::PVPWoeShowRanking()
+{
+	if ( IsVisibleGroup( REBIRTH_DIALOGUE_WOE ) )
+	{
+		m_bPVPWoeShowRanking = true;
+		return;
+	}
+	if ( IsVisibleGroup( WOE_RANKING_WINDOW ) )
+		HideGroup( WOE_RANKING_WINDOW );
+	if ( !IsVisibleGroup( PVP_WOE_RANKINGS ) )
+	{
+		SetDefaultPosInterface( PVP_WOE_RANKINGS );
+		ShowGroupFocus( PVP_WOE_RANKINGS );
+	}
+	if ( m_pPVPWoeRankings )
+		m_pPVPWoeRankings->UpdateRankings();
+	m_bPVPWoeShowRanking = false;
 }
 
 /*pvp tyranny, Juver, 2017/08/25 */

@@ -182,6 +182,38 @@ void GLPVPTyrannyField::DoStateReward( WORD wSchoolWinner )
 		/* tyranny result log, Juver, 2021/09/09 */
 		LogTyrannyResult( wSchoolWinner );
 
+		// Send final Top 10 Club Ranking to Agent for Club Points, Log, and Global Auto-Broadcast
+		UpdateTyrannyClubRanking();
+		{
+			TYRANNY_CLUB_RANK_INFO_VEC vecClubRank;
+			vecClubRank.reserve( m_mapTyrannyClubScore.size() );
+			for ( TYRANNY_CLUB_RANK_INFO_MAP_ITER it = m_mapTyrannyClubScore.begin(); it != m_mapTyrannyClubScore.end(); ++it )
+				vecClubRank.push_back( it->second );
+			std::sort( vecClubRank.begin(), vecClubRank.end() );
+
+			GLMSG::SNETPC_TYRANNY_F2A_CLUB_RANK_FINAL netClubFinal;
+			const size_t nCount = (vecClubRank.size() < EVENT_CLUB_RANK_MAX) ? vecClubRank.size() : (size_t)EVENT_CLUB_RANK_MAX;
+			for ( size_t i = 0; i < nCount; ++i )
+			{
+				SEVENT_CLUB_FINAL_ENTRY& e = netClubFinal.sClubData[netClubFinal.wClubNum];
+				e.dwClubID = vecClubRank[i].dwClubID;
+				e.dwMarkVer = vecClubRank[i].wGuMarkVer;
+				e.wRank = (WORD)(netClubFinal.wClubNum + 1);
+				e.wKillNum = vecClubRank[i].wKillNum;
+				e.wDeathNum = vecClubRank[i].wDeathNum;
+				StringCchCopyA( e.szClubName, CHAR_SZNAME, vecClubRank[i].szClubName );
+				GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( e.dwClubID );
+				if ( pClub )
+				{
+					e.dwMarkVer = pClub->m_dwMarkVER;
+					StringCchCopyA( e.szClubName, CHAR_SZNAME, pClub->m_szName );
+					StringCchCopyA( e.szLeaderName, CHAR_SZNAME, pClub->m_szMasterName );
+				}
+				netClubFinal.wClubNum++;
+			}
+			GLGaeaServer::GetInstance().SENDTOAGENT( &netClubFinal );
+		}
+
 	}
 	
 	m_emState = TYRANNY_STATE_REWARD;

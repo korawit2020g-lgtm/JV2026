@@ -74,6 +74,13 @@ void GLPVPWoeField::ResetData()
 
 void GLPVPWoeField::DoStateRegister()
 {
+	m_mapGuildData.clear();
+	m_mapWoeScore.clear();
+	m_mapWoePlayerScore.clear();
+	m_mapWoeResuScore.clear();
+	m_vecWoeAwardChar.clear();
+	m_sWoeTowerData.dwGuildOwner = CLUB_NULL;
+
 	m_emState = WOE_STATE_REGISTER;
 }
 
@@ -84,7 +91,11 @@ void GLPVPWoeField::DoStateBattle()
 	if ( pland )
 		pland->ResetWoeTower();
 
-	m_sWoeTowerData.dwGuildOwner = 0;
+	m_sWoeTowerData.dwGuildOwner = CLUB_NULL;
+	m_mapWoeScore.clear();
+	m_mapWoePlayerScore.clear();
+	m_mapWoeResuScore.clear();
+	m_vecWoeAwardChar.clear();
 
 	m_emState = WOE_STATE_BATTLE;
 }
@@ -93,6 +104,65 @@ void GLPVPWoeField::DoStateReward()
 {
 	if ( m_bValidInstance )
 	{
+		// Flush final live rankings before reward & result popup
+		UpdateGuildScore();
+		UpdatePlayerScore();
+		UpdateResuScore();
+
+		// Send final Top 10 Club Ranking to Agent for Club Points, Log, and Global Auto-Broadcast
+		{
+			WOE_GUILD_RANK_INFO_VEC vecClubRank;
+			vecClubRank.reserve( m_mapWoeScore.size() );
+			for ( WOE_GUILD_RANK_INFO_MAP_ITER it = m_mapWoeScore.begin(); it != m_mapWoeScore.end(); ++it )
+				vecClubRank.push_back( it->second );
+			std::sort( vecClubRank.begin(), vecClubRank.end() );
+
+			GLMSG::SNETPC_WOE_F2A_CLUB_RANK_FINAL netClubFinal;
+			const size_t nCount = (vecClubRank.size() < EVENT_CLUB_RANK_MAX) ? vecClubRank.size() : (size_t)EVENT_CLUB_RANK_MAX;
+			bool bHolderIncluded = false;
+			for ( size_t i = 0; i < nCount; ++i )
+			{
+				SEVENT_CLUB_FINAL_ENTRY& e = netClubFinal.sClubData[netClubFinal.wClubNum];
+				e.dwClubID = vecClubRank[i].dwClubID;
+				e.dwMarkVer = vecClubRank[i].m_dwMarkVER;
+				e.wRank = (WORD)(netClubFinal.wClubNum + 1);
+				e.wKillNum = vecClubRank[i].wKillNum;
+				e.wDeathNum = vecClubRank[i].wDeathNum;
+				StringCchCopyA( e.szClubName, CHAR_SZNAME, vecClubRank[i].szClubName );
+				StringCchCopyA( e.szLeaderName, CHAR_SZNAME, vecClubRank[i].szLeaderName );
+				GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( e.dwClubID );
+				if ( pClub )
+				{
+					e.dwMarkVer = pClub->m_dwMarkVER;
+					StringCchCopyA( e.szClubName, CHAR_SZNAME, pClub->m_szName );
+					StringCchCopyA( e.szLeaderName, CHAR_SZNAME, pClub->m_szMasterName );
+				}
+				if ( e.dwClubID == m_sWoeTowerData.dwGuildOwner )
+					bHolderIncluded = true;
+				netClubFinal.wClubNum++;
+			}
+
+			// If Emperium holder club had 0 PvP kills and space remains, include it in final ranking
+			if ( !bHolderIncluded && m_sWoeTowerData.dwGuildOwner != CLUB_NULL && m_sWoeTowerData.dwGuildOwner != 0 && netClubFinal.wClubNum < EVENT_CLUB_RANK_MAX )
+			{
+				GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( m_sWoeTowerData.dwGuildOwner );
+				if ( pClub )
+				{
+					SEVENT_CLUB_FINAL_ENTRY& e = netClubFinal.sClubData[netClubFinal.wClubNum];
+					e.dwClubID = pClub->m_dwID;
+					e.dwMarkVer = pClub->m_dwMarkVER;
+					e.wRank = (WORD)(netClubFinal.wClubNum + 1);
+					e.wKillNum = 0;
+					e.wDeathNum = 0;
+					StringCchCopyA( e.szClubName, CHAR_SZNAME, pClub->m_szName );
+					StringCchCopyA( e.szLeaderName, CHAR_SZNAME, pClub->m_szMasterName );
+					netClubFinal.wClubNum++;
+				}
+			}
+
+			GLGaeaServer::GetInstance().SENDTOAGENT( &netClubFinal );
+		}
+
 		PointSend();
 		WoeGuildReward();
 		WoePlayerReward();

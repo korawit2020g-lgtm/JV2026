@@ -74,6 +74,8 @@ bool GLPVPWoeAgent::FrameMove ( float fElaps )
 		m_fTimer += fElaps;
 		m_fRemain -= fElaps;
 
+		CheckPhaseCheckpoints();
+
 		if ( m_fTimer >= (float)m_wBattleTime ){
 			SetEventState( WOE_STATE_REWARD );
 		}
@@ -205,6 +207,9 @@ void GLPVPWoeAgent::ResetData()
 
 	m_fMoveTimer = 0.0f;
 	m_fMoveTimerTotal = 0.0f;
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
 }
 
 void GLPVPWoeAgent::DoStateRegister()
@@ -229,6 +234,10 @@ void GLPVPWoeAgent::DoStateBattle()
 	SendPlayerData();
 	QueueMoveIn();
 	ResetPreviousWinner();
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
+	GLEventClubPointSystem::GetInstance().BeginSession( EM_EVENT_CLUB_WOE );
 
 	GLMSG::SNET_WOE_A2FC_STATE_BATTLE netmsgstate;
 	netmsgstate.fTime = m_fRemain;
@@ -316,4 +325,23 @@ void GLPVPWoeAgent::RequestInfoPC( DWORD dwCharID, BOOL bWoeMap)
 	GLAgentServer::GetInstance().SENDTOCLIENT ( pchar->m_dwClientID, &netclient);
 	GLAgentServer::GetInstance().SENDTOALLCLIENT(&netclient);
 
+}
+
+void GLPVPWoeAgent::CheckPhaseCheckpoints()
+{
+	for ( int p = 0; p < EVENT_CLUB_PHASE_COUNT; ++p )
+	{
+		if ( m_bPhaseAwarded[p] )
+			continue;
+		if ( m_fTimer < EVENT_CLUB_PHASE_SECONDS[p] )
+			continue;
+
+		m_bPhaseAwarded[p] = true;
+
+		std::vector<DWORD> vecWinners;
+		if ( m_dwEmperiumGuild != CLUB_NULL && m_dwEmperiumGuild != 0 )
+			vecWinners.push_back( m_dwEmperiumGuild );
+
+		GLEventClubPointSystem::GetInstance().AwardPhase( EM_EVENT_CLUB_WOE, p, vecWinners );
+	}
 }

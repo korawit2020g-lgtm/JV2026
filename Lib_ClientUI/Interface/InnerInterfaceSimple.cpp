@@ -188,6 +188,8 @@
 /*woe Arc Development 08-06-2024*/
 #include "./PVPWoeTowerCapture.h"
 #include "./PVPWoeTowerProgress.h"
+#include "./PVPWoeRankings.h"
+#include "../../Lib_Client/G-Logic/GLPVPWoeClient.h"
 #include "./PVPWoeRebirthDialogue.h"
 #include "../Lib_ClientUI/Interface/WoeRanking/WoeRanking.h"
 /*item exchange, Juver, 2017/10/12 */
@@ -829,6 +831,32 @@ void CInnerInterface::SetTargetInfo ( STARGETID sTargetID )
 						m_pPVPTyrannyTowerProgress->SetGlobalPos ( D3DXVECTOR2 ( float ( nPosX ), float ( nPosY ) ) );
 
 					ShowGroupBottom ( PVP_TYRANNY_TOWER_PROGRESS );
+				}
+				else if ( _pcrow && _pcrow->m_pCrowData && _pcrow->m_pCrowData->m_sBasic.m_emNPCType == EMNPC_TYPE_WOE )
+				{
+					float fMaxHP = (float)_pcrow->m_pCrowData->m_sBasic.m_dwHP;
+					float fNowHP = (float)_pcrow->m_dwNowHP;
+					float fCapturePct = 0.0f;
+					if ( fMaxHP > 0.0f )
+					{
+						fCapturePct = (1.0f - (fNowHP / fMaxHP)) * 100.0f;
+						if ( fCapturePct < 0.0f ) fCapturePct = 0.0f;
+						if ( fCapturePct > 100.0f ) fCapturePct = 100.0f;
+					}
+					DWORD dwClubID = (_pcrow->m_wWoeOwner != CLUB_NULL && _pcrow->m_wWoeOwner != 0) ? _pcrow->m_wWoeOwner : GLPVPWoeClient::GetInstance().m_dwEmperiumGuildPrev;
+					DWORD dwMarkVer = GLPVPWoeClient::GetInstance().m_dwEmperiumMarkVerPrev;
+					const char* szGuildName = GLPVPWoeClient::GetInstance().strName;
+					if ( m_pPVPWoeTowerProgress )
+					{
+						m_pPVPWoeTowerProgress->UpdateEmperiumInfo( dwClubID, dwMarkVer, szGuildName, fCapturePct );
+						D3DXVECTOR3 vPos = pCOPY->GetPosBodyHeight();
+						D3DXVECTOR3 vScreen = DxViewPort::GetInstance().ComputeVec3Project ( &vPos, NULL );
+						const UIRECT& rcOriginPos = m_pPVPWoeTowerProgress->GetGlobalPos ();
+						int nPosX = (int)( floor(vScreen.x - ( rcOriginPos.sizeX * 0.5f )) );
+						int nPosY = (int)( vScreen.y - rcOriginPos.sizeY - 12.0f );
+						m_pPVPWoeTowerProgress->SetGlobalPos ( D3DXVECTOR2 ( float ( nPosX ), float ( nPosY ) ) );
+						ShowGroupBottom ( PVP_WOE_TOWER_PROGRESS );
+					}
 				}
 			}
 		}
@@ -2097,6 +2125,16 @@ HRESULT CInnerInterface::InitDeviceObjects ( LPDIRECT3DDEVICEQ pd3dDevice )
 		RegisterControl(m_pPVPWoeTowerProgress);
 		ShowGroupBottom(PVP_WOE_TOWER_PROGRESS);
 		HideGroup(PVP_WOE_TOWER_PROGRESS);
+
+		m_pPVPWoeRankings = new CPVPWoeRankings;
+		m_pPVPWoeRankings->Create( PVP_WOE_RANKINGS, "BASIC_WINDOW", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		m_pPVPWoeRankings->CreateBaseWindowLightGray( "CTF_RESULT_WINDOW", "" );
+		m_pPVPWoeRankings->CreateSubControl();
+		m_pPVPWoeRankings->ResetAlignFlag();
+		m_pPVPWoeRankings->SetAlignFlag( UI_FLAG_CENTER_X | UI_FLAG_CENTER_Y );
+		RegisterControl( m_pPVPWoeRankings );
+		ShowGroupFocus( PVP_WOE_RANKINGS, true );
+		HideGroup( PVP_WOE_RANKINGS );
 	}
 
 	// pandora kuno

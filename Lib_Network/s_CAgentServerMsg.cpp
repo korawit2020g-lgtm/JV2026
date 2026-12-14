@@ -807,6 +807,8 @@ void CAgentServer::OtherMsgProcess(MSG_LIST* pMsg)
 		/*dmk14 freepk*/
 	case NET_MSG_GCTRL_GM_FREEPK_F2A_BATTLEINFO_PC:
 	case NET_MSG_GCTRL_TYRANNY_F2A_GUILD_TOWER_CAPTURE:
+	case NET_MSG_GCTRL_TYRANNY_F2A_CLUB_RANK_FINAL:
+	case NET_MSG_GCTRL_WOE_F2A_CLUB_RANK_FINAL:
 		GLAgentServer::GetInstance().MsgProcess( nmg, dwClient, GAEAID_NULL );
 		break;
 

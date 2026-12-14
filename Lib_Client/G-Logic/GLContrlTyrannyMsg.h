@@ -3,6 +3,7 @@
 #include "./GLContrlBaseMsg.h"
 #include "./GLContrlTyrannyMsgEnum.h"
 #include "./GLPVPTyrannyData.h"
+#include "./GLEventClubPointSystem.h"
 
 #include <boost/static_assert.hpp>
 
@@ -1039,6 +1040,21 @@ namespace GLMSG
 			GASSERT(nmg.dwSize<=NET_DATA_BUFSIZE);			
 		}       
 
+	};
+
+	struct SNETPC_TYRANNY_F2A_CLUB_RANK_FINAL
+	{
+		NET_MSG_GENERIC			nmg;
+		WORD					wClubNum;
+		SEVENT_CLUB_FINAL_ENTRY	sClubData[EVENT_CLUB_RANK_MAX];
+
+		SNETPC_TYRANNY_F2A_CLUB_RANK_FINAL ()
+			: wClubNum(0)
+		{
+			nmg.dwSize = sizeof(*this);
+			nmg.nType = NET_MSG_GCTRL_TYRANNY_F2A_CLUB_RANK_FINAL;
+			GASSERT(nmg.dwSize<=NET_DATA_BUFSIZE);
+		}
 	};
 	#pragma pack()
 };

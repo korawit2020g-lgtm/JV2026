@@ -1635,6 +1635,7 @@
     <ClCompile Include="Interface\PVPWoeRebirthDialogue.cpp" />
     <ClCompile Include="Interface\PVPWoeTowerCapture.cpp" />
     <ClCompile Include="Interface\PVPWoeTowerProgress.cpp" />
+    <ClCompile Include="Interface\PVPWoeRankings.cpp" />
     <ClCompile Include="Interface\SwapImage.cpp" />
     <ClCompile Include="Interface\TGRankingDisplay.cpp" />
     <ClCompile Include="Interface\TGRankingDisplaySlot.cpp" />
@@ -2275,6 +2276,7 @@
     <ClInclude Include="Interface\PVPWoeRebirthDialogue.h" />
     <ClInclude Include="Interface\PVPWoeTowerCapture.h" />
     <ClInclude Include="Interface\PVPWoeTowerProgress.h" />
+    <ClInclude Include="Interface\PVPWoeRankings.h" />
     <ClInclude Include="Interface\SwapImage.h" />
     <ClInclude Include="Interface\TGRankingDisplay.h" />
     <ClInclude Include="Interface\TGRankingDisplaySlot.h" />

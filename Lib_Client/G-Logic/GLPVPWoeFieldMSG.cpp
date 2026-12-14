@@ -66,6 +66,8 @@ HRESULT GLPVPWoeField::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
 	case NET_MSG_GCTRL_WOE_A2F_TOWER_CAPTURE:
 		{
 			GLMSG::SNETPC_WOE_A2F_TOWER_CAPTURE* pnetmsg = ( GLMSG::SNETPC_WOE_A2F_TOWER_CAPTURE* ) nmg;
+
+			m_sWoeTowerData.dwGuildOwner = pnetmsg->dwClubID;
 			
 			GLMSG::SNETPC_WOE_F2C_TOWER_CAPTURE netmsgclient;
 			netmsgclient.dwClubID = pnetmsg->dwClubID;

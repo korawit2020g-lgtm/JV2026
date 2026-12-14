@@ -38,6 +38,15 @@ HRESULT GLPVPWoeClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 	case NET_MSG_GCTRL_WOE_A2FC_STATE_BATTLE:
 		{
 			GLMSG::SNET_WOE_A2FC_STATE_BATTLE* pnetmsg = ( GLMSG::SNET_WOE_A2FC_STATE_BATTLE* ) nmg;
+			m_vecFinalClubSummary.clear();
+			m_dwWinnerClubID = CLUB_NULL;
+			m_dwWinnerMarkVer = 0;
+			memset( m_szWinnerClubName, 0, sizeof(m_szWinnerClubName) );
+			memset( m_szWinnerLeaderName, 0, sizeof(m_szWinnerLeaderName) );
+			m_dwEmperiumGuildPrev = CLUB_NULL;
+			m_dwEmperiumMarkVerPrev = 0;
+			strName[0] = '\0';
+			strLeader[0] = '\0';
 			SetEventState( WOE_STATE_BATTLE );
 			m_fRemain = pnetmsg->fTime;
 		}break;
@@ -173,6 +182,7 @@ HRESULT GLPVPWoeClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 
 			m_dwEmperiumGuildPrev = pnetmsg->dwClubID;
 			m_dwEmperiumMarkVerPrev = pnetmsg->dwMarkVer;
+			StringCchCopyA( strName, sizeof(strName), pnetmsg->szName );
 
 			CInnerInterface::GetInstance().PVPCompetitionShowNotice(NS_UITEXTCOLOR::GREEN_WOW, "%s has been captured the Emperium Crystal", pnetmsg->szName);
 			CInnerInterface::GetInstance().PrintMsgText(NS_UITEXTCOLOR::GREEN_WOW, "%s has been captured the Emperium Crystal", pnetmsg->szName);
@@ -182,14 +192,18 @@ HRESULT GLPVPWoeClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 	case NET_MSG_GCTRL_WOE_A2C_TOWER_INFO:
 		{
 			GLMSG::SNETPC_WOE_A2C_TOWER_OWNER_INFO* pnetmsg = ( GLMSG::SNETPC_WOE_A2C_TOWER_OWNER_INFO* ) nmg;
+			m_dwEmperiumGuildPrev = pnetmsg->dwCurHolder;
+			m_dwEmperiumMarkVerPrev = pnetmsg->dwCurMarkVer;
+			StringCchCopyA( strName, sizeof(strName), pnetmsg->szName );
+			StringCchCopyA( strLeader, sizeof(strLeader), pnetmsg->szLeader );
 		}break;
 
 	case NET_MSG_WOE_A2C_TOWER_WINNER:
 		{
 			GLMSG::SNET_MSG_WOE_A2C_TOWER_WINNER* pnetmsg = ( GLMSG::SNET_MSG_WOE_A2C_TOWER_WINNER* ) nmg;
 
-			CInnerInterface::GetInstance().ShowGroupFocus(WOE_RANKING_WINDOW);
 			CInnerInterface::GetInstance().RefreshWoeRanking();
+			CInnerInterface::GetInstance().PVPWoeShowRanking();
 
 			switch (pnetmsg->emFB)
 			{
@@ -203,6 +217,23 @@ HRESULT GLPVPWoeClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 					CInnerInterface::GetInstance().PrintMsgText(NS_UITEXTCOLOR::GREEN_WOW, "%s guild successfully obtain tower from %s", pnetmsg->szNameCur, pnetmsg->szNamePrev);
 				break;
 			}
+		}break;
+
+	case NET_MSG_GCTRL_WOE_A2C_CLUB_SCORE_SUMMARY:
+		{
+			GLMSG::SNETPC_WOE_A2C_CLUB_SCORE_SUMMARY* pnetmsg = ( GLMSG::SNETPC_WOE_A2C_CLUB_SCORE_SUMMARY* ) nmg;
+			m_dwWinnerClubID = pnetmsg->dwWinnerClubID;
+			m_dwWinnerMarkVer = pnetmsg->dwWinnerMarkVer;
+			StringCchCopyA( m_szWinnerClubName, sizeof(m_szWinnerClubName), pnetmsg->szWinnerClubName );
+			StringCchCopyA( m_szWinnerLeaderName, sizeof(m_szWinnerLeaderName), pnetmsg->szWinnerLeaderName );
+
+			m_vecFinalClubSummary.clear();
+			const WORD wNum = (pnetmsg->wClubNum < EVENT_CLUB_RANK_MAX) ? pnetmsg->wClubNum : (WORD)EVENT_CLUB_RANK_MAX;
+			m_vecFinalClubSummary.reserve( wNum );
+			for ( WORD i = 0; i < wNum; ++i )
+				m_vecFinalClubSummary.push_back( pnetmsg->sClubData[i] );
+
+			CInnerInterface::GetInstance().PVPWoeShowRanking();
 		}break;
 
 	case NET_MSG_GCTRL_WOE_A2C_RANKINFO_PC:

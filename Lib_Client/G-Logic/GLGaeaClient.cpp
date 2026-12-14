@@ -4334,6 +4334,8 @@ void GLGaeaClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 				if (pLand->m_bPVPWoeMap)
 				{
 					GLPVPWoeClient::GetInstance().RequestEmperiumInfo();
+					if ( CInnerInterface::GetInstance().PVPWoeToShowRanking() )
+						CInnerInterface::GetInstance().PVPWoeShowRanking();
 				}
 				/*school wars, Juver, 2018/01/20 */
 				if ( pLand->m_bPVPSchoolWarsMap )

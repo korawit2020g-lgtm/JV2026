@@ -2284,6 +2284,7 @@ void DxGlobalStage::MsgProcessFrame ( NET_MSG_GENERIC *nmg )
 	case NET_MSG_WOE_FIRST_CAPTURE:
 	case NET_MSG_WOE_A2C_DECLARE_WINNER:
 	case NET_MSG_WOE_A2C_TOWER_WINNER:
+	case NET_MSG_GCTRL_WOE_A2C_CLUB_SCORE_SUMMARY:
 	{
 		GLPVPWoeClient::GetInstance().MsgProcess(nmg);
 	}break;

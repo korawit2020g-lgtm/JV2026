@@ -1539,6 +1539,7 @@
     <ClCompile Include="G-Logic\GLPVPTyrannyData.cpp" />
     <ClCompile Include="G-Logic\GLPVPTyrannyFieldRankingClubDisplay.cpp" />
     <ClCompile Include="G-Logic\GLPVPTyrannyFieldRankingDisplay.cpp" />
+    <ClCompile Include="G-Logic\GLEventClubPointSystem.cpp" />
     <ClCompile Include="G-Logic\GLPVPWoe.cpp" />
     <ClCompile Include="G-Logic\GLPVPWoeAgent.cpp" />
     <ClCompile Include="G-Logic\GLPVPWoeAgentMapMove.cpp" />
@@ -1896,6 +1897,7 @@
     <ClInclude Include="G-Logic\GLPostData.h" />
     <ClInclude Include="G-Logic\GLPostDefine.h" />
     <ClInclude Include="G-Logic\GLPVPClubWarData.h" />
+    <ClInclude Include="G-Logic\GLEventClubPointSystem.h" />
     <ClInclude Include="G-Logic\GLPVPWoe.h" />
     <ClInclude Include="G-Logic\GLPVPWoeAgent.h" />
     <ClInclude Include="G-Logic\GLPVPWoeClient.h" />

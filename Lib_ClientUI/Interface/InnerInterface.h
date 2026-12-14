@@ -26,6 +26,7 @@ class	VoidMainNews;
 class CPVPWoeTowerCaptureGuild;
 class CPVPWoeTowerCapture;
 class CPVPWoeTowerProgress;
+class CPVPWoeRankings;
 class CPVPWoeRebirthDialogue;
 class CWoeRanking;
 class	CAcademyConftDisplay;	
@@ -521,6 +522,7 @@ private: //	등록되는 모든 컨트롤
 	CPVPWoeTowerCapture* m_pPVPWoeTowerCapture;
 	CUIControl* m_pPVPWoeTowerCaptureDummy;
 	CPVPWoeTowerProgress* m_pPVPWoeTowerProgress;
+	CPVPWoeRankings* m_pPVPWoeRankings;
 	CPVPWoeRebirthDialogue* m_pRebirthDialogueWoe;
 	// LG-7 GlobalRanking
 	CGlobalRankingWindow*		m_pGlobalRankingWindow;
@@ -1506,7 +1508,8 @@ public:
 
 	/*woe Arc Development 08-06-2024*/
 	void	PVPWoeTowerCaptureResetPos();
-	bool	PVPWoeToShowRanking() { return m_bPVPTyrannyShowRanking; }
+	void	PVPWoeShowRanking();
+	bool	PVPWoeToShowRanking() { return m_bPVPWoeShowRanking; }
 	
 	/* Tyranny/Clubwar Mini Ranking, Montage 3-22-25 */
 	void	PVPTyrannyRankingDisplayShow(bool bShow);

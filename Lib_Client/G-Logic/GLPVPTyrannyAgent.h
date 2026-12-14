@@ -10,6 +10,7 @@
 #pragma once
 
 #include "./GLPVPTyranny.h"
+#include "./GLEventClubPointSystem.h"
 
 class	GLPVPTyrannyAgent : public GLPVPTyranny
 {
@@ -69,6 +70,7 @@ private:
 	void	CalculateBattleBuff();
 
 	void	CalculateRebirthTime();
+	void	CheckPhaseCheckpoints();
 
 private:
 	/* PVPTyranny Hash Check, Juver, 2020/07/28 */
@@ -107,6 +109,7 @@ public:
 	WORD		m_wBattleBuffLevelIndex[TYRANNY_SCHOOL_SIZE]; 
 
 	WORD		m_wRebirthTime[TYRANNY_SCHOOL_SIZE];
+	bool		m_bPhaseAwarded[EVENT_CLUB_PHASE_COUNT];
 
 public:
 	HRESULT MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWORD dwGaeaID );
@@ -130,6 +133,8 @@ public:
 
 			m_wRebirthTime[i] = 20;
 		}
+		for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+			m_bPhaseAwarded[i] = false;
 	}
 
 	~GLPVPTyrannyAgent()

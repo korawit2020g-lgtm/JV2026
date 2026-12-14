@@ -85,6 +85,8 @@ bool GLPVPTyrannyAgent::FrameMove ( float fElaps )
 		m_fRemain -= fElaps;
 		m_fRemainTimeToNextBattle = 0.0f; // PVP Next Battle UI - Jxyyy
 
+		CheckPhaseCheckpoints();
+
 		if ( m_fTimer >= (float)m_wBattleTime ){
 			SetEventState( TYRANNY_STATE_REWARD );
 		}
@@ -245,6 +247,9 @@ void GLPVPTyrannyAgent::ResetData()
 
 	/* PVPTyranny Hash Check, Juver, 2020/07/28 */
 	m_mapPlayerHash.clear();
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
 }
 
 void GLPVPTyrannyAgent::DoStateRegister()
@@ -286,6 +291,9 @@ void GLPVPTyrannyAgent::DoStateRegister()
 
 	/* PVPTyranny Hash Check, Juver, 2020/07/28 */
 	m_mapPlayerHash.clear();
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
 }
 
 void GLPVPTyrannyAgent::DoStateBattle()
@@ -312,6 +320,10 @@ void GLPVPTyrannyAgent::DoStateBattle()
 
 	for( int i=0; i<TYRANNY_MINI_RANKING_NUM; ++i )
 		m_sLastTop[i] = TYRANNY_PLAYER_DATA();
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
+	GLEventClubPointSystem::GetInstance().BeginSession( EM_EVENT_CLUB_TYRANNY );
 
 	CalculateRebirthTime();
 
@@ -377,6 +389,9 @@ void GLPVPTyrannyAgent::DoStateEnd()
 
 	/* PVPTyranny Hash Check, Juver, 2020/07/28 */
 	m_mapPlayerHash.clear();
+
+	for( int i=0; i<EVENT_CLUB_PHASE_COUNT; ++i )
+		m_bPhaseAwarded[i] = false;
 }
 
 void GLPVPTyrannyAgent::NotifyTimeToStart( float fTime )
@@ -581,4 +596,41 @@ void GLPVPTyrannyAgent::CalculateRemainingTimeNexBattle()
 	if ( sec != 0 ) total = abs(total) - sec;
 
 	m_fRemainTimeToNextBattle = total;
+}
+
+void GLPVPTyrannyAgent::CheckPhaseCheckpoints()
+{
+	for ( int p = 0; p < EVENT_CLUB_PHASE_COUNT; ++p )
+	{
+		if ( m_bPhaseAwarded[p] )
+			continue;
+		if ( m_fTimer < EVENT_CLUB_PHASE_SECONDS[p] )
+			continue;
+
+		m_bPhaseAwarded[p] = true;
+
+		std::map<DWORD, int> mapHoldCount;
+		int nMaxHold = 0;
+		for ( int t = 0; t < TYRANNY_TOWER_SIZE; ++t )
+		{
+			DWORD dwClubID = m_dwGuiID[t];
+			if ( dwClubID == CLUB_NULL || dwClubID == 0 )
+				continue;
+			int nCount = ++mapHoldCount[dwClubID];
+			if ( nCount > nMaxHold )
+				nMaxHold = nCount;
+		}
+
+		std::vector<DWORD> vecWinners;
+		if ( nMaxHold > 0 )
+		{
+			for ( std::map<DWORD, int>::const_iterator it = mapHoldCount.begin(); it != mapHoldCount.end(); ++it )
+			{
+				if ( it->second == nMaxHold )
+					vecWinners.push_back( it->first );
+			}
+		}
+
+		GLEventClubPointSystem::GetInstance().AwardPhase( EM_EVENT_CLUB_TYRANNY, p, vecWinners );
+	}
 }
