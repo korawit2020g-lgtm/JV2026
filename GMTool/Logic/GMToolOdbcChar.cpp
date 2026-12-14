@@ -346,15 +346,119 @@ int CGMToolOdbcBase::CharSetOnline( int nCHANUM, BOOL bOnline )
 		return DB_ERROR;
 	}
 
-	TCHAR szTemp[128] = {0};
-	_snprintf( szTemp, 512, "UPDATE ChaInfo SET ChaOnline = %d WHERE ChaNum= %u", bOnline, nCHANUM );
+	CGMToolOdbcConn* pDatabase = m_pGameDB;
+	if ( !pDatabase ){
+		return DB_ERROR;
+	}
+
+	TCHAR szTemp[512] = {0};
+	_snprintf( szTemp, sizeof(szTemp)-1, "UPDATE ChaInfo SET ChaOnline = %d WHERE ChaNum= %u", bOnline ? 1 : 0, (DWORD)nCHANUM );
+
+	int nRet = pDatabase->ExecuteSQL(szTemp);
+	if ( nRet != DB_OK ){
+		return nRet;
+	}
+
+	if ( !bOnline )
+	{
+		TCHAR szClearPresence[512] = {0};
+		_snprintf( szClearPresence, sizeof(szClearPresence)-1,
+			"IF OBJECT_ID(N'dbo.LiveShopPresence', N'U') IS NOT NULL "
+			"BEGIN "
+			"DELETE FROM dbo.LiveShopPresence WHERE ChaNum = %u; "
+			"DELETE p FROM dbo.LiveShopPresence p "
+			"INNER JOIN dbo.ChaInfo c ON c.ChaNum = %u AND p.UserNum = c.UserNum "
+			"WHERE NOT EXISTS (SELECT 1 FROM dbo.ChaInfo c2 WHERE c2.UserNum = p.UserNum AND c2.ChaNum <> %u AND c2.ChaOnline <> 0); "
+			"END",
+			(DWORD)nCHANUM, (DWORD)nCHANUM, (DWORD)nCHANUM );
+		pDatabase->ExecuteSQL(szClearPresence);
+	}
+
+	return DB_OK;
+}
+
+int CGMToolOdbcBase::CharClearStuckSession( int nUSERNUM, int nCHANUM )
+{
+	if ( nCHANUM <= 0 ){
+		return DB_ERROR;
+	}
 
 	CGMToolOdbcConn* pDatabase = m_pGameDB;
 	if ( !pDatabase ){
 		return DB_ERROR;
 	}
 
-	return pDatabase->ExecuteSp(szTemp);
+	TCHAR szTemp[768] = {0};
+	if ( nUSERNUM > 0 )
+	{
+		_snprintf( szTemp, sizeof(szTemp)-1,
+			"UPDATE ChaInfo SET ChaOnline = 0 WHERE ChaNum = %u; "
+			"IF OBJECT_ID(N'dbo.LiveShopPresence', N'U') IS NOT NULL "
+			"BEGIN "
+			"DELETE FROM dbo.LiveShopPresence WHERE ChaNum = %u; "
+			"DELETE FROM dbo.LiveShopPresence WHERE UserNum = %u "
+			"AND NOT EXISTS (SELECT 1 FROM dbo.ChaInfo c2 WHERE c2.UserNum = %u AND c2.ChaNum <> %u AND c2.ChaOnline <> 0); "
+			"END",
+			(DWORD)nCHANUM, (DWORD)nCHANUM, (DWORD)nUSERNUM, (DWORD)nUSERNUM, (DWORD)nCHANUM );
+	}
+	else
+	{
+		_snprintf( szTemp, sizeof(szTemp)-1,
+			"UPDATE ChaInfo SET ChaOnline = 0 WHERE ChaNum = %u; "
+			"IF OBJECT_ID(N'dbo.LiveShopPresence', N'U') IS NOT NULL "
+			"DELETE FROM dbo.LiveShopPresence WHERE ChaNum = %u;",
+			(DWORD)nCHANUM, (DWORD)nCHANUM );
+	}
+
+	return pDatabase->ExecuteSQL(szTemp);
+}
+
+int CGMToolOdbcBase::CharGetInventoryRevision( int nUSERNUM, int nCHANUM, DWORD& dwRevision )
+{
+	if ( nUSERNUM <= 0 || nCHANUM <= 0 ){
+		return DB_ERROR;
+	}
+
+	CGMToolOdbcConn* pDatabase = m_pGameDB;
+	if ( !pDatabase ){
+		return DB_ERROR;
+	}
+
+	ODBC_STMT* pConn = pDatabase->GetConnection();
+	if ( !pConn ){
+		return DB_ERROR;
+	}
+
+	TCHAR szTemp[256] = {0};
+	_snprintf( szTemp, sizeof(szTemp)-1,
+		"SELECT InventoryRevision FROM dbo.ChaInfo WITH (NOLOCK) WHERE UserNum = %u AND ChaNum = %u",
+		(DWORD)nUSERNUM, (DWORD)nCHANUM );
+
+	GMTOOL_LOGS::LogSql( "%s", szTemp );
+
+	SQLRETURN sReturn = ::SQLExecDirect( pConn->hStmt, (SQLCHAR*)szTemp, SQL_NTS );
+	if ( (sReturn != SQL_SUCCESS) && (sReturn != SQL_SUCCESS_WITH_INFO) )
+	{
+		GMTOOL_LOGS::LogSqlError( "%s", GetErrorString(pConn->hStmt) );
+		pDatabase->FreeConnection(pConn);
+		return DB_ERROR;
+	}
+
+	int nResult = DB_ERROR;
+	if ( ::SQLFetch(pConn->hStmt) == SQL_SUCCESS )
+	{
+		SQLINTEGER rev = -1;
+		SQLLEN cbRev = 0;
+		if ( ::SQLGetData(pConn->hStmt, 1, SQL_C_SLONG, &rev, sizeof(rev), &cbRev) == SQL_SUCCESS &&
+			cbRev != SQL_NULL_DATA && rev >= 0 )
+		{
+			dwRevision = static_cast<DWORD>(rev);
+			nResult = DB_OK;
+		}
+	}
+
+	pDatabase->FreeConnection(pConn);
+	return nResult;
 }
 
 int CGMToolOdbcBase::CharNameCheck( std::string strCHANAME, BOOL &bEXIST, int &nCHANUM )

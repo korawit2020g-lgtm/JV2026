@@ -39,12 +39,21 @@ namespace
   bool Open(){CCfg* c=CCfg::GetInstance();if(!c||!*c->GetShopOdbcName()||!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV,SQL_NULL_HANDLE,&env))||!SQL_SUCCEEDED(SQLSetEnvAttr(env,SQL_ATTR_ODBC_VERSION,(SQLPOINTER)SQL_OV_ODBC3,0))||!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_DBC,env,&dbc)))return false;SQLSetConnectAttr(dbc,SQL_ATTR_LOGIN_TIMEOUT,(SQLPOINTER)(SQLULEN)5,0);return SQL_SUCCEEDED(SQLConnectA(dbc,(SQLCHAR*)c->GetShopOdbcName(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcUser(),SQL_NTS,(SQLCHAR*)c->GetShopOdbcPass(),SQL_NTS))&&SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_STMT,dbc,&stmt))&&SQL_SUCCEEDED(SQLSetStmtAttr(stmt,SQL_ATTR_QUERY_TIMEOUT,(SQLPOINTER)(SQLULEN)15,0));}
   bool Number(DWORD& n){if(++pos>6)return false;return SQL_SUCCEEDED(SQLBindParameter(stmt,pos,SQL_PARAM_INPUT,SQL_C_ULONG,SQL_INTEGER,10,0,&n,0,&lengths[pos-1]));}
   bool Text(char* p,size_t size){if(++pos>6)return false;lengths[pos-1]=SQL_NTS;return SQL_SUCCEEDED(SQLBindParameter(stmt,pos,SQL_PARAM_INPUT,SQL_C_CHAR,SQL_VARCHAR,size-1,0,p,size,&lengths[pos-1]));}
+  bool Reset(){pos=0;memset(lengths,0,sizeof(lengths));return SQL_SUCCEEDED(SQLFreeStmt(stmt,SQL_CLOSE))&&SQL_SUCCEEDED(SQLFreeStmt(stmt,SQL_RESET_PARAMS));}
+  bool RunNoResult(const char* sql){const SQLRETURN r=SQLExecDirectA(stmt,(SQLCHAR*)sql,SQL_NTS);return SQL_SUCCEEDED(r)||r==SQL_NO_DATA;}
   bool Run(const char* call){SQLINTEGER result=-1;SQLLEN len=0;return SQL_SUCCEEDED(SQLExecDirectA(stmt,(SQLCHAR*)call,SQL_NTS))&&SQLFetch(stmt)==SQL_SUCCESS&&SQLGetData(stmt,1,SQL_C_SLONG,&result,sizeof(result),&len)==SQL_SUCCESS&&len!=SQL_NULL_DATA&&result==0;}
  };
  bool Database(Ticket ticket,bool admit)
  {
   Connection c;if(!c.Open())return false;char session[37],process[37];GuidText(ticket.id,session);GuidText(Get().process,process);
   if(admit)return c.Number(ticket.user)&&c.Number(ticket.character)&&c.Text(session,sizeof(session))&&c.Number(ticket.role)&&c.Text(process,sizeof(process))&&c.Run("{CALL dbo.LiveShop_PresenceAdmit(?,?,?,?,?)}");
+  // Clean any orphaned rows for this same character+role left behind by earlier crashed/restarted processes
+  // BEFORE calling LiveShop_PresenceRelease, so ChaOnline is accurately reconciled to 0 on logout.
+  if(c.Number(ticket.character)&&c.Number(ticket.role)&&c.Text(process,sizeof(process)))
+  {
+   c.RunNoResult("DELETE FROM dbo.LiveShopPresence WHERE ChaNum=? AND Role=? AND ProcessID<>CONVERT(uniqueidentifier,?)");
+  }
+  if(!c.Reset())return false;
   return c.Number(ticket.character)&&c.Text(session,sizeof(session))&&c.Run("{CALL dbo.LiveShop_PresenceRelease(?,?)}");
  }
  void Erase(const GUID& id)
@@ -54,7 +63,9 @@ namespace
  }
  bool Release(const GUID& id)
  {
-  Ticket ticket;{Lock lock;auto i=Get().tickets.find(id);if(i==Get().tickets.end())return true;ticket=i->second;if(Get().failedSaves.count(std::make_pair(ticket.user,ticket.character))&&ticket.role==Field)return false;}
+  Ticket ticket;bool hadFailedSave=false;
+  {Lock lock;auto i=Get().tickets.find(id);if(i==Get().tickets.end())return true;ticket=i->second;auto key=std::make_pair(ticket.user,ticket.character);if(ticket.role==Field&&Get().failedSaves.count(key)){hadFailedSave=true;Get().failedSaves.erase(key);}}
+  if(hadFailedSave)CDebugSet::ToLogFile("[SHOP_PRESENCE] releasing presence after SaveCharacter failure user=%lu char=%lu to avoid permanent stuck session",ticket.user,ticket.character);
   if(ticket.database&&!Database(ticket,false))return false;{Lock lock;Erase(id);}return true;
  }
  class ReleaseJob:public CDbAction
@@ -77,6 +88,19 @@ namespace
  void QueueRelease(const GUID& id){COdbcManager::GetInstance()->AddJob(new ReleaseJob(id));}
 }
 void Restart(DWORD role){if(!role||role>Field)return;Lock lock;Get().stopped[role]=false;if(role==Agent){Get().caps.clear();Get().tick=5;}}
+void ClearStaleOnStartup(DWORD role)
+{
+ if(!role||role>Field)return;
+ Connection c;if(!c.Open())return;
+ char process[37];GuidText(Get().process,process);
+ if(role==Agent)
+ {
+  // Agent startup logs out all users in the server group, so any pre-existing LiveShopPresence
+  // rows from previous Agent/Field processes are orphaned and must be purged immediately.
+  if(c.Text(process,sizeof(process))&&c.RunNoResult("DELETE FROM dbo.LiveShopPresence WHERE ProcessID<>CONVERT(uniqueidentifier,?)"))
+   CDebugSet::ToLogFile("[SHOP_PRESENCE] cleared stale LiveShopPresence rows on Agent startup");
+ }
+}
 void QueueShutdown(DWORD role){if(!role||role>Field)return;{Lock lock;Get().stopped[role]=true;}COdbcManager::GetInstance()->AddJob(new ShutdownJob(role));}
 void Enable(DWORD role){if(role<=Field&&role){Lock lock;Get().enabled[role]=true;}}
 bool Required(DWORD role){if(role>Field||!role)return false;Lock lock;return Get().enabled[role];}

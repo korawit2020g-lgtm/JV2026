@@ -494,6 +494,17 @@ int CGMToolOdbcBase::UserLogOut( int nUSERNUM )
 		return DB_ERROR;
 	}
 
+	if ( m_pGameDB )
+	{
+		TCHAR szGameLogout[512] = {0};
+		_snprintf( szGameLogout, sizeof(szGameLogout)-1,
+			"UPDATE ChaInfo SET ChaOnline = 0 WHERE UserNum = %u; "
+			"IF OBJECT_ID(N'dbo.LiveShopPresence', N'U') IS NOT NULL "
+			"DELETE FROM dbo.LiveShopPresence WHERE UserNum = %u;",
+			(DWORD)nUSERNUM, (DWORD)nUSERNUM );
+		m_pGameDB->ExecuteSQL(szGameLogout);
+	}
+
 	return DB_OK;
 }
 

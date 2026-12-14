@@ -410,10 +410,16 @@ int COdbcManager::SetCharacterOffline(int nChaNum)
 	//strTemp << nChaNum << ",0)}";
 	//strTemp << std::ends;
 
+	const bool bUsePresence = (GLShopPresence::Required(GLShopPresence::Agent)||GLShopPresence::Required(GLShopPresence::Field));
 	TCHAR szTemp[128] = {0};
-	_snprintf( szTemp, 128, (GLShopPresence::Required(GLShopPresence::Agent)||GLShopPresence::Required(GLShopPresence::Field))?"{call LiveShop_ReconcilePresence(%d)}":"{call UpdateChaOnline(%d,0)}", nChaNum );
+	_snprintf( szTemp, 128, bUsePresence?"{call LiveShop_ReconcilePresence(%d)}":"{call UpdateChaOnline(%d,0)}", nChaNum );
 
 	int nReturn = m_pGameDB->ExecuteSp(szTemp);
+	if ( bUsePresence && nReturn == DB_ERROR )
+	{
+		_snprintf( szTemp, 128, "{call UpdateChaOnline(%d,0)}", nChaNum );
+		nReturn = m_pGameDB->ExecuteSp(szTemp);
+	}
 	//strTemp.freeze( false );	// Note : std::strstream의 freeze. 안 하면 Leak 발생.
 
 	return nReturn;
@@ -443,14 +449,16 @@ int COdbcManager::SetCharacterOnline(int nChaNum)
 // 모든 캐릭터를 오프라인 상태로 만든다.
 int COdbcManager::SetAllCharacterOffline()
 {
-	std::strstream strTemp;
-	strTemp << (GLShopPresence::Required(GLShopPresence::Agent)||GLShopPresence::Required(GLShopPresence::Field))?"{call LiveShop_ReconcilePresence(0)}":"{call UpdateAllCharacterOffline}";
-	strTemp << std::ends;
-
+	const bool bUsePresence = (GLShopPresence::Required(GLShopPresence::Agent)||GLShopPresence::Required(GLShopPresence::Field));
 	TCHAR szTemp[128] = {0};
-	_snprintf( szTemp, 128, (GLShopPresence::Required(GLShopPresence::Agent)||GLShopPresence::Required(GLShopPresence::Field))?"{call LiveShop_ReconcilePresence(0)}":"{call UpdateAllCharacterOffline}" );
+	_snprintf( szTemp, 128, bUsePresence?"{call LiveShop_ReconcilePresence(0)}":"{call UpdateAllCharacterOffline}" );
 
 	int nReturn = m_pGameDB->ExecuteSp(szTemp);
+	if ( bUsePresence && nReturn == DB_ERROR )
+	{
+		_snprintf( szTemp, 128, "{call UpdateAllCharacterOffline}" );
+		nReturn = m_pGameDB->ExecuteSp(szTemp);
+	}
 	//strTemp.freeze( false );	// Note : std::strstream의 freeze. 안 하면 Leak 발생.
 
 	return nReturn;

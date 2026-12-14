@@ -5,6 +5,7 @@ namespace GLShopPresence
  enum { Agent=1,Field=2,Protocol=2 };
  void Enable(DWORD role);bool Required(DWORD role);
  void Restart(DWORD role);void QueueShutdown(DWORD role);
+ void ClearStaleOnStartup(DWORD role);
  GUID Begin(DWORD role,DWORD client,DWORD user,DWORD character);
  bool StorePayload(const GUID&,void*);void* TakePayload(const GUID&,DWORD role,DWORD client);
  bool LoadAdmit(const GUID&,bool* owned=NULL);void LoadRelease(const GUID&); // DB worker only

@@ -1,2 +1,7 @@
 #pragma once
-enum { GMTOOL_INVENTORY_STALE=-40 };
+enum
+{
+	GMTOOL_INVENTORY_STALE = -40,
+	GMTOOL_CHAR_ONLINE     = -41,
+	GMTOOL_SESSION_STUCK   = -42
+};

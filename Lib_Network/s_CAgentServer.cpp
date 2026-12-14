@@ -1544,6 +1544,8 @@ void CAgentServer::InitUserLoginState()
 
 //	CUserLogoutSvr* pAction = new CUserLogoutSvr( nServerGroup, nServerNumber );
 //		COdbcManager::GetInstance()->AddLogJob((CDbAction*) pAction);
+	GLShopPresence::ClearStaleOnStartup(GLShopPresence::Agent);
+	COdbcManager::GetInstance()->SetAllCharacterOffline();
 	COdbcManager::GetInstance()->AllServerUserLogout(m_nServerGroup);
 }
 
@@ -1873,12 +1875,12 @@ void CAgentServer::PrintDebugMsg( DWORD dwUdpateTime )
 void CAgentServer::EndUpdateThread()
 {
 	// Last db action
-	COdbcManager::GetInstance()->SetAllCharacterOffline(); // 모든 캐릭터를 오프라인으로 만든다.
-	COdbcManager::GetInstance()->AllServerUserLogout(m_nServerGroup);
     GLDungeonAgent::Get().Shutdown();
     GLAgentServer::GetInstance().ShutdownActors();
     GLShopPresence::QueueShutdown(GLShopPresence::Agent);
 	CDbExecuter::GetInstance()->ExecuteJobLast();
+	COdbcManager::GetInstance()->SetAllCharacterOffline();
+	COdbcManager::GetInstance()->AllServerUserLogout(m_nServerGroup);
 	CLogDbExecuter::GetInstance()->ExecuteJobLast();
 	CUserDbExecuter::GetInstance()->ExecuteJobLast();
 	CWebDbExecuter::GetInstance()->ExecuteJobLast();

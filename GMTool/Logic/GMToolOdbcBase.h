@@ -110,6 +110,8 @@ public:
 	int CharOnlineCheck( int nCHANUM, BOOL& bONLINE );
 	int CharSetDeleted( int nCHANUM, BOOL bDeleted );
 	int CharSetOnline( int nCHANUM, BOOL bOnline );
+	int CharClearStuckSession( int nUSERNUM, int nCHANUM );
+	int CharGetInventoryRevision( int nUSERNUM, int nCHANUM, DWORD& dwRevision );
 	int CharDataGet( int nUserNumber, int nChaNumber, SGMToolCharData* pData );
 	int CharNameCheck( std::string strCHANAME, BOOL &bEXIST, int &nCHANUM );
 	int CharDataSave( SGMToolCharData* pData );
