@@ -52,35 +52,67 @@ CGameItemShopPage::~CGameItemShopPage ()
 void CGameItemShopPage::CreateSubControl ()
 {
 	CD3DFontPar* pFont9 = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG );
-	CD3DFontPar* pFontPoint = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 13, _DEFAULT_FONT_SHADOW_FLAG );
+	CD3DFontPar* pFontPoint = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 12, _DEFAULT_FONT_SHADOW_FLAG );
 
-	CBasicLineBoxEx* pLineBox = new CBasicLineBoxEx;
-	pLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_PAGE_CATEGORY_LINE" );
-	RegisterControl ( pLineBox );
+	auto makePanel = [&]( const UIRECT& rc, DWORD dwFill, DWORD dwBorder )
+	{
+		CUIControl* pBg = new CUIControl;
+		pBg->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+		pBg->SetLocalPos ( rc );
+		pBg->SetDiffuse ( dwFill );
+		pBg->SetNoMessage ( TRUE );
+		RegisterControl ( pBg );
 
-	pLineBox = new CBasicLineBoxEx;
-	pLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_PAGE_ITEM_LINE" );
-	RegisterControl ( pLineBox );
+		const UIRECT edges[4] = {
+			UIRECT( rc.left, rc.top, rc.sizeX, 1.0f ),
+			UIRECT( rc.left, rc.top + rc.sizeY - 1.0f, rc.sizeX, 1.0f ),
+			UIRECT( rc.left, rc.top, 1.0f, rc.sizeY ),
+			UIRECT( rc.left + rc.sizeX - 1.0f, rc.top, 1.0f, rc.sizeY )
+		};
+		for ( int e = 0; e < 4; ++e )
+		{
+			CUIControl* pEdge = new CUIControl;
+			pEdge->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+			pEdge->SetLocalPos ( edges[e] );
+			pEdge->SetDiffuse ( dwBorder );
+			pEdge->SetNoMessage ( TRUE );
+			RegisterControl ( pEdge );
+		}
+	};
 
-	pLineBox = new CBasicLineBoxEx;
-	pLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_PAGE_PREVIEW_LINE" );
-	RegisterControl ( pLineBox );
+	// Panel 1 (Left): Item Table area (X=4..504, Y=4..550) - Deep dark slate-navy
+	makePanel( UIRECT( 4.0f, 4.0f, 500.0f, 546.0f ), D3DCOLOR_ARGB( 240, 14, 19, 28 ), D3DCOLOR_ARGB( 220, 82, 104, 138 ) );
 
-	pLineBox = new CBasicLineBoxEx;
-	pLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_PAGE_POINT_LINE" );
-	RegisterControl ( pLineBox );
+	// Center vertical divider & pagination divider inside Panel 1
+	{
+		CUIControl* pVDiv = new CUIControl;
+		pVDiv->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+		pVDiv->SetLocalPos ( UIRECT( 254.0f, 10.0f, 1.0f, 502.0f ) );
+		pVDiv->SetDiffuse ( D3DCOLOR_ARGB( 150, 96, 120, 158 ) );
+		pVDiv->SetNoMessage ( TRUE );
+		RegisterControl ( pVDiv );
 
-	pLineBox = new CBasicLineBoxEx;
-	pLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pLineBox->CreateBaseBoxQuestList( "GAME_ITEM_SHOP_PAGE_NUM_TEXT" );
-	RegisterControl ( pLineBox );
+		CUIControl* pPagDiv = new CUIControl;
+		pPagDiv->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+		pPagDiv->SetLocalPos ( UIRECT( 10.0f, 515.0f, 488.0f, 1.0f ) );
+		pPagDiv->SetDiffuse ( D3DCOLOR_ARGB( 170, 96, 120, 158 ) );
+		pPagDiv->SetNoMessage ( TRUE );
+		RegisterControl ( pPagDiv );
+	}
 
+	// Panel 2 (Middle-Right): Vertical Category Sidebar (X=508..614, Y=4..550) - Distinct dark indigo
+	makePanel( UIRECT( 508.0f, 4.0f, 106.0f, 546.0f ), D3DCOLOR_ARGB( 240, 22, 24, 42 ), D3DCOLOR_ARGB( 220, 124, 112, 168 ) );
+
+	// Panel 3 (Far-Right): Wallet Header (X=618..860, Y=4..48) - Distinct warm gold header
+	makePanel( UIRECT( 618.0f, 4.0f, 242.0f, 44.0f ), D3DCOLOR_ARGB( 242, 34, 29, 20 ), D3DCOLOR_ARGB( 220, 186, 156, 86 ) );
+
+	// Panel 3 (Far-Right): Cart & Checkout Backdrop (X=618..860, Y=52..550) - Distinct dark charcoal
+	makePanel( UIRECT( 618.0f, 52.0f, 242.0f, 498.0f ), D3DCOLOR_ARGB( 240, 20, 20, 26 ), D3DCOLOR_ARGB( 220, 96, 94, 110 ) );
+
+	// Vertical category menu mounted inside Panel 2
 	m_pType = new CGameItemShopPageType;
 	m_pType->CreateSub ( this, "GAME_ITEM_SHOP_PAGE_CATEGORY_LINE", UI_FLAG_DEFAULT, GAME_ITEM_SHOP_PAGE_TYPE );
+	m_pType->SetLocalPos ( UIRECT( 508.0f, 4.0f, 106.0f, 546.0f ) );
 	m_pType->CreateSubControl ();
 	m_pType->SetVisibleSingle( TRUE );
 	RegisterControl ( m_pType );
@@ -105,44 +137,49 @@ void CGameItemShopPage::CreateSubControl ()
 
 	for ( int i=0; i<GAME_ITEM_SHOP_MAX_ITEM; ++i )
 	{
+		const int nRow = i / 2;
+		const int nCol = i % 2;
 		m_pSlot[i] = new CGameItemShopPageItemSlot;
 		m_pSlot[i]->CreateSub ( this, str[i].c_str(), UI_FLAG_DEFAULT, GAME_ITEM_SHOP_ITEM00 + i );
-		m_pSlot[i]->CreateSubControl ();
+		m_pSlot[i]->SetLocalPos ( UIRECT( nCol == 0 ? 10.0f : 257.0f, 10.0f + float(nRow) * 72.0f, 242.0f, 68.0f ) );
+		m_pSlot[i]->CreateSubControl ( i );
 		m_pSlot[i]->SetVisibleSingle ( FALSE );
 		RegisterControl ( m_pSlot[i] );
 	}
-	
+
+	// Pagination centered at bottom of Panel 1 (X=4..504, center=254)
+	makePanel( UIRECT( 231.0f, 522.0f, 46.0f, 20.0f ), D3DCOLOR_ARGB( 235, 22, 30, 44 ), D3DCOLOR_ARGB( 200, 108, 128, 162 ) );
+
 	m_pTextPage = new CBasicTextBox;
 	m_pTextPage->CreateSub ( this, "GAME_ITEM_SHOP_PAGE_NUM_TEXT" );
+	m_pTextPage->SetLocalPos ( UIRECT( 231.0f, 522.0f, 46.0f, 20.0f ) );
 	m_pTextPage->SetFont ( pFont9 );
 	m_pTextPage->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
-	m_pTextPage->SetText( "0" );
+	m_pTextPage->SetText( "1/1" );
 	RegisterControl ( m_pTextPage );
 
 	m_pButtonPrev = new CBasicButton;
 	m_pButtonPrev->CreateSub ( this, "GAME_ITEM_SHOP_PRE_PAGE_BUTTON", UI_FLAG_DEFAULT, GAME_ITEM_SHOP_PREV_BUTTON );
 	m_pButtonPrev->CreateFlip ( "GAME_ITEM_SHOP_PRE_PAGE_BUTTON_F", CBasicButton::CLICK_FLIP );
 	m_pButtonPrev->CreateMouseOver ( "GAME_ITEM_SHOP_PRE_PAGE_BUTTON_OVER" );
+	m_pButtonPrev->SetLocalPos ( UIRECT( 207.0f, 524.0f, 19.0f, 15.0f ) );
 	RegisterControl ( m_pButtonPrev );
 
 	m_pButtonNext = new CBasicButton;
 	m_pButtonNext->CreateSub ( this, "GAME_ITEM_SHOP_NEXT_PAGE_BUTTON", UI_FLAG_DEFAULT, GAME_ITEM_SHOP_NEXT_BUTTON );
 	m_pButtonNext->CreateFlip ( "GAME_ITEM_SHOP_NEXT_PAGE_BUTTON_F", CBasicButton::CLICK_FLIP );
 	m_pButtonNext->CreateMouseOver ( "GAME_ITEM_SHOP_NEXT_PAGE_BUTTON_OVER" );
+	m_pButtonNext->SetLocalPos ( UIRECT( 282.0f, 524.0f, 19.0f, 15.0f ) );
 	RegisterControl ( m_pButtonNext );
 
 	m_pTextPointInfo = new CBasicTextBox;
 	m_pTextPointInfo->CreateSub ( this, "GAME_ITEM_SHOP_PAGE_POINT_INFO" );
+	m_pTextPointInfo->SetLocalPos ( UIRECT( 622.0f, 6.0f, 234.0f, 40.0f ) );
 	m_pTextPointInfo->SetFont ( pFontPoint );
 	m_pTextPointInfo->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
-	m_pTextPointInfo->SetText( "1" );
+	m_pTextPointInfo->SetText( "0" );
 	RegisterControl ( m_pTextPointInfo );
-
-
-	// The right panel hosts the live cart and recipient confirmation.
-
 }
-
 void CGameItemShopPage::TranslateUIMessage ( UIGUID ControlID, DWORD dwMsg )
 {
 	CUIGroup::TranslateUIMessage ( ControlID, dwMsg );

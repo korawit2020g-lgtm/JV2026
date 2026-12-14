@@ -79,7 +79,7 @@ int CCreateNewCharacter::Execute(CServer* pServer)
 		GLMSG::SNET_SERVER_GENERALCHAT NetMsg;
 		NetMsg.SETTEXT ( strMesssage.GetString() );
 		NetMsg.bNotify = true;
-		NetMsg.iColor = 2;
+		NetMsg.iColor = 4;
 		GLAgentServer::GetInstance().SENDTOALLCLIENT ( &NetMsg );
 	}	
 

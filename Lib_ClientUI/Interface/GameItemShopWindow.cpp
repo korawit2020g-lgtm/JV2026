@@ -54,47 +54,103 @@ void CGameItemShopWindow::CreateSubControl()
         m_pPage[i]->m_wPageType=i==0?GAME_ITEM_SHOP_TYPE_POINT:GAME_ITEM_SHOP_TYPE_VOTE;
         RegisterControl(m_pPage[i]);
     }
+    auto placeCtrl = [](CUIControl* c, const UIRECT& rc, bool alignChildren)
+    {
+        if (!c) return;
+        const UIRECT old = c->GetLocalPos();
+        if (alignChildren) c->AlignSubControl(old, rc);
+        c->SetLocalPos(rc);
+    };
+
+    // Far-right Cart & Checkout panel sits at X=621..863, Y=93..591
+    CUIControl* summaryBg = new CUIControl;
+    summaryBg->CreateSub(this, "LIVE_SHOP_CART_DIVIDER");
+    summaryBg->SetLocalPos(UIRECT(626.0f, 260.0f, 232.0f, 88.0f));
+    summaryBg->SetDiffuse(D3DCOLOR_ARGB(235, 28, 30, 38));
+    summaryBg->SetNoMessage(TRUE);
+    RegisterControl(summaryBg);
+
     CBasicLineBox* summaryFrame=new CBasicLineBox;
     summaryFrame->CreateSub(this,"BASIC_LINE_BOX_QUEST_LIST",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
-    summaryFrame->CreateBaseBoxQuestList("LIVE_SHOP_SUMMARY_FRAME");summaryFrame->SetNoMessage(TRUE);RegisterControl(summaryFrame);
-    const char* rules[]={"LIVE_SHOP_CART_DIVIDER","LIVE_SHOP_SUMMARY_DIVIDER"};
-    for(int i=0;i<2;++i){CUIControl* rule=new CUIControl;rule->CreateSub(this,rules[i]);rule->SetDiffuse(D3DCOLOR_ARGB(150,138,124,88));rule->SetNoMessage(TRUE);RegisterControl(rule);}
-    CUIControl* statusBack=new CUIControl;statusBack->CreateSub(this,"LIVE_SHOP_STATUS_BACK");statusBack->SetNoMessage(TRUE);RegisterControl(statusBack);
+    summaryFrame->CreateBaseBoxQuestList("LIVE_SHOP_SUMMARY_FRAME");
+    placeCtrl(summaryFrame, UIRECT(626.0f, 260.0f, 232.0f, 88.0f), true);
+    summaryFrame->SetNoMessage(TRUE);RegisterControl(summaryFrame);
+
+    {
+        CUIControl* rule1 = new CUIControl;
+        rule1->CreateSub(this, "LIVE_SHOP_CART_DIVIDER");
+        rule1->SetLocalPos(UIRECT(628.0f, 254.0f, 228.0f, 1.0f));
+        rule1->SetDiffuse(D3DCOLOR_ARGB(160, 150, 134, 92));
+        rule1->SetNoMessage(TRUE);
+        RegisterControl(rule1);
+
+        CUIControl* rule2 = new CUIControl;
+        rule2->CreateSub(this, "LIVE_SHOP_CART_DIVIDER");
+        rule2->SetLocalPos(UIRECT(628.0f, 352.0f, 228.0f, 1.0f));
+        rule2->SetDiffuse(D3DCOLOR_ARGB(160, 150, 134, 92));
+        rule2->SetNoMessage(TRUE);
+        RegisterControl(rule2);
+    }
+
+    CUIControl* statusBack=new CUIControl;
+    statusBack->CreateSub(this,"LIVE_SHOP_CART_DIVIDER");
+    statusBack->SetLocalPos(UIRECT(626.0f, 448.0f, 232.0f, 136.0f));
+    statusBack->SetDiffuse(D3DCOLOR_ARGB(235, 14, 16, 22));
+    statusBack->SetNoMessage(TRUE);RegisterControl(statusBack);
+
     CD3DFontPar* font=DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,9,_DEFAULT_FONT_SHADOW_FLAG);
     CD3DFontPar* heading=DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,10,_DEFAULT_FONT_SHADOW_FLAG);
-    m_cartTitle=new CBasicTextBox;m_cartTitle->CreateSub(this,"LIVE_SHOP_CART_TITLE");m_cartTitle->SetFont(heading);m_cartTitle->SetNoMessage(TRUE);RegisterControl(m_cartTitle);
-    m_summaryTitle=new CBasicTextBox;m_summaryTitle->CreateSub(this,"LIVE_SHOP_SUMMARY_TITLE");m_summaryTitle->SetFont(heading);m_summaryTitle->SetNoMessage(TRUE);RegisterControl(m_summaryTitle);
-    m_confirmText=new CBasicTextBox;m_confirmText->CreateSub(this,"LIVE_SHOP_SUMMARY_TEXT");m_confirmText->SetFont(font);m_confirmText->SetNoMessage(TRUE);RegisterControl(m_confirmText);
+    m_cartTitle=new CBasicTextBox;m_cartTitle->CreateSub(this,"LIVE_SHOP_CART_TITLE");m_cartTitle->SetLocalPos(UIRECT(628.0f, 100.0f, 130.0f, 20.0f));m_cartTitle->SetFont(heading);m_cartTitle->SetNoMessage(TRUE);RegisterControl(m_cartTitle);
+    m_summaryTitle=new CBasicTextBox;m_summaryTitle->CreateSub(this,"LIVE_SHOP_SUMMARY_TITLE");m_summaryTitle->SetLocalPos(UIRECT(633.0f, 265.0f, 218.0f, 18.0f));m_summaryTitle->SetFont(heading);m_summaryTitle->SetNoMessage(TRUE);RegisterControl(m_summaryTitle);
+    m_confirmText=new CBasicTextBox;m_confirmText->CreateSub(this,"LIVE_SHOP_SUMMARY_TEXT");m_confirmText->SetLocalPos(UIRECT(633.0f, 286.0f, 218.0f, 58.0f));m_confirmText->SetFont(font);m_confirmText->SetNoMessage(TRUE);RegisterControl(m_confirmText);
     m_receiptsButton=CreateLiveButton("LIVE_SHOP_RECEIPTS","\xBB\xC3\xD0\xC7\xD1\xB5\xD4\xC3\xD2\xC2\xA1\xD2\xC3",LIVE_SHOP_RECEIPTS);
+    placeCtrl(m_receiptsButton, UIRECT(760.0f, 98.0f, 98.0f, 22.0f), true);
+
     for(int i=0;i<10;++i)
     {
         char anchor[40]={0};sprintf_s(anchor,"LIVE_SHOP_CART_%02d",i);
-        m_cartButtons[i]=CreateLiveButton(anchor,"",LIVE_SHOP_CART_0+i);m_cartButtons[i]->SetVisibleSingle(FALSE);
+        m_cartButtons[i]=CreateLiveButton(anchor,"",LIVE_SHOP_CART_0+i);
+        if (i == 8) placeCtrl(m_cartButtons[i], UIRECT(628.0f, 270.0f, 110.0f, 18.0f), true);
+        else if (i == 9) placeCtrl(m_cartButtons[i], UIRECT(746.0f, 270.0f, 110.0f, 18.0f), true);
+        else placeCtrl(m_cartButtons[i], UIRECT(628.0f, 124.0f + float(i) * 18.0f, 228.0f, 18.0f), true);
+        m_cartButtons[i]->SetVisibleSingle(FALSE);
+
+        const int row = i / 5;
+        const int col = i % 5;
         sprintf_s(anchor,"LIVE_SHOP_CART_SLOT_%02d",i);
         m_cartSlots[i]=new CUIGroup;m_cartSlots[i]->CreateSub(this,anchor,UI_FLAG_DEFAULT,LIVE_SHOP_CART_SLOT_0+i);
-        CUIControl* background=new CUIControl;background->CreateSub(m_cartSlots[i],"ITEM_IMAGE_BACK0");
-        const UIRECT slot=m_cartSlots[i]->GetLocalPos();background->SetLocalPos(UIRECT(0,0,slot.sizeX,slot.sizeY));
+        m_cartSlots[i]->SetLocalPos(UIRECT(628.0f + float(col) * 46.0f, 126.0f + float(row) * 46.0f, 42.0f, 42.0f));
+        CUIControl* background=new CUIControl;background->CreateSub(m_cartSlots[i],"LIVE_SHOP_CART_DIVIDER");
+        background->SetLocalPos(UIRECT(0,0,42.0f,42.0f));
+        background->SetDiffuse(D3DCOLOR_ARGB(235, 28, 34, 46));
         m_cartSlots[i]->RegisterControl(background);
         CBasicLineBox* slotBorder=new CBasicLineBox;slotBorder->CreateSub(m_cartSlots[i],"BASIC_LINE_BOX_OPTION",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
         slotBorder->CreateBaseBoxOption("AUTO_POTION_HP_LINE");
-        const UIRECT sbOld=slotBorder->GetLocalPos(), sbNew(0,0,slot.sizeX,slot.sizeY);
+        const UIRECT sbOld=slotBorder->GetLocalPos(), sbNew(0,0,42.0f,42.0f);
         slotBorder->AlignSubControl(sbOld,sbNew);slotBorder->SetLocalPos(sbNew);slotBorder->SetNoMessage(TRUE);
         m_cartSlots[i]->RegisterControl(slotBorder);
         m_cartImages[i]=new CItemImage;m_cartImages[i]->CreateSub(m_cartSlots[i],"LIVE_SHOP_CART_ICON");
+        m_cartImages[i]->SetLocalPos(UIRECT(3.0f, 3.0f, 35.0f, 35.0f));
         m_cartImages[i]->CreateSubControl();m_cartImages[i]->CreateTextBoxDownRight();m_cartSlots[i]->RegisterControl(m_cartImages[i]);
         RegisterControl(m_cartSlots[i]);
     }
-    m_cartHint=new CBasicTextBox;m_cartHint->CreateSub(this,"LIVE_SHOP_CART_HINT");m_cartHint->SetFont(font);m_cartHint->SetNoMessage(TRUE);
+    m_cartHint=new CBasicTextBox;m_cartHint->CreateSub(this,"LIVE_SHOP_CART_HINT");m_cartHint->SetLocalPos(UIRECT(628.0f, 220.0f, 228.0f, 32.0f));m_cartHint->SetFont(font);m_cartHint->SetNoMessage(TRUE);
     m_cartHint->ClearText();
     m_cartHint->AddText("\xA4\xC5\xD4\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xE0\xBE\xD7\xE8\xCD\xB9\xD3\xCD\xCD\xA1\xA8\xD2\xA1\xB5\xD0\xA1\xC3\xE9\xD2",NS_UITEXTCOLOR::SILVER);
     m_cartHint->AddText("\xCA\xE8\xA7\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xE3\xAA\xE9\xBE\xE9\xCD\xC2\xE0\xB5\xD4\xC1\xE0\xA7\xD4\xB9\xE0\xB7\xE8\xD2\xB9\xD1\xE9\xB9",D3DCOLOR_XRGB(230,201,125));
     RegisterControl(m_cartHint);
     m_buyButton=CreateLiveButton("LIVE_SHOP_SELF","\xAB\xD7\xE9\xCD\xB7\xD1\xE9\xA7\xCB\xC1\xB4\xE3\xCB\xE9\xB5\xD1\xC7\xE0\xCD\xA7",LIVE_SHOP_SELF);
+    placeCtrl(m_buyButton, UIRECT(626.0f, 358.0f, 232.0f, 22.0f), true);
     m_giftButton=CreateLiveButton("LIVE_SHOP_GIFT","\xCA\xE8\xA7\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xE3\xCB\xE9\xE0\xBE\xD7\xE8\xCD\xB9",LIVE_SHOP_GIFT);
-    m_confirmButton=CreateLiveButton("LIVE_SHOP_CONFIRM",ID2GAMEEXTEXT("LIVE_SHOP_TH_RETRY_CONFIRM"),LIVE_SHOP_CONFIRM);m_confirmButton->SetVisibleSingle(FALSE);
-    CreateLiveButton("LIVE_SHOP_CLEAR",ID2GAMEEXTEXT("LIVE_SHOP_TH_CLEAR"),LIVE_SHOP_CLEAR);
+    placeCtrl(m_giftButton, UIRECT(626.0f, 386.0f, 232.0f, 22.0f), true);
+    m_confirmButton=CreateLiveButton("LIVE_SHOP_CONFIRM",ID2GAMEEXTEXT("LIVE_SHOP_TH_RETRY_CONFIRM"),LIVE_SHOP_CONFIRM);
+    placeCtrl(m_confirmButton, UIRECT(626.0f, 358.0f, 232.0f, 22.0f), true);
+    m_confirmButton->SetVisibleSingle(FALSE);
+    CBasicTextButton* clearBtn = CreateLiveButton("LIVE_SHOP_CLEAR",ID2GAMEEXTEXT("LIVE_SHOP_TH_CLEAR"),LIVE_SHOP_CLEAR);
+    placeCtrl(clearBtn, UIRECT(626.0f, 416.0f, 113.0f, 22.0f), true);
     m_refreshButton=CreateLiveButton("LIVE_SHOP_REFRESH",ID2GAMEEXTEXT("LIVE_SHOP_TH_REFRESH"),LIVE_SHOP_REFRESH);
-    m_statusText=new CBasicTextBox;m_statusText->CreateSub(this,"LIVE_SHOP_STATUS");m_statusText->SetFont(font);m_statusText->SetNoMessage(TRUE);RegisterControl(m_statusText);
+    placeCtrl(m_refreshButton, UIRECT(745.0f, 416.0f, 113.0f, 22.0f), true);
+    m_statusText=new CBasicTextBox;m_statusText->CreateSub(this,"LIVE_SHOP_STATUS");m_statusText->SetLocalPos(UIRECT(632.0f, 454.0f, 220.0f, 126.0f));m_statusText->SetFont(font);m_statusText->SetNoMessage(TRUE);RegisterControl(m_statusText);
 
     // Search bar & Open Slot B (Item Bank) button on the top bar (X=218..560, Y=21)
     CBasicTextBox* searchLbl = new CBasicTextBox;

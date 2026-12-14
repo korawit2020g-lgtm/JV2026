@@ -40,7 +40,7 @@ public:
 	virtual	~CGameItemShopPageItemSlot ();
 
 public:
-	void	CreateSubControl ();
+	void	CreateSubControl ( int nSlotIndex = 0 );
 
 public:
 	virtual void Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll, float fElapsedTime, BOOL bFirstControl );

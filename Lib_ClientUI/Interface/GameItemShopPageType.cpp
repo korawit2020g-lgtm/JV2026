@@ -5,6 +5,7 @@
 #include "./InnerInterface.h"
 #include "./GameItemShopPageType.h"
 #include "./BasicTextButton.h"
+#include "./BasicTextBox.h"
 #include "../../Lib_Engine/GUInterface/UIMan.h"
 #include "../../Lib_Engine/DxCommon/DxFontMan.h"
 #include "../../Lib_Engine/Core/NSRParam.h"
@@ -33,6 +34,24 @@ void CGameItemShopPageType::CreateSubControl()
     CDebugSet::ToLogFile("[ITEMSHOP_XML] categories=%s result=%s visible=%d default=%d detail=%s",
         path.GetString(),loaded?"loaded":"defaults",m_categories.VisibleCount(),m_categories.DefaultId(),error.c_str());
 
+    CD3DFontPar* pHeaderFont = DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT, 10, _DEFAULT_FONT_SHADOW_FLAG);
+    CBasicTextBox* pHeader = new CBasicTextBox;
+    pHeader->CreateSub(this, "LIVE_SHOP_CART_TITLE");
+    pHeader->SetLocalPos(UIRECT(4.0f, 10.0f, 98.0f, 20.0f));
+    pHeader->SetFont(pHeaderFont);
+    pHeader->SetTextAlign(TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y);
+    pHeader->SetText("\xCB\xC1\xC7\xB4\xCB\xC1\xD9\xE8", D3DCOLOR_XRGB(235, 205, 125));
+    pHeader->SetNoMessage(TRUE);
+    RegisterControl(pHeader);
+
+    CUIControl* pRule = new CUIControl;
+    pRule->CreateSub(this, "LIVE_SHOP_CART_DIVIDER");
+    pRule->SetLocalPos(UIRECT(8.0f, 33.0f, 90.0f, 1.0f));
+    pRule->SetDiffuse(D3DCOLOR_ARGB(180, 210, 178, 96));
+    pRule->SetNoMessage(TRUE);
+    RegisterControl(pRule);
+
+    // Vertical stack on the right-side category panel (W=106, H=546)
     for (int slot=0; slot<m_categories.VisibleCount(); ++slot)
     {
         const int id=m_categories.VisibleId(slot);
@@ -41,9 +60,7 @@ void CGameItemShopPageType::CreateSubControl()
         button->CreateBaseButton("LIVE_SHOP_CATEGORY_BUTTON",CBasicTextButton::SIZE22,CBasicButton::RADIO_FLIP,
             m_categories.items[id].name.c_str(),_DEFAULT_FONT_SHADOW_FLAG);
         const UIRECT before=button->GetLocalPos();
-        const UIRECT after(float(m_categories.x+(slot%m_categories.columns)*(m_categories.width+m_categories.gapX)),
-            float(m_categories.y+(slot/m_categories.columns)*(m_categories.height+m_categories.gapY)),
-            float(m_categories.width),float(m_categories.height));
+        const UIRECT after(6.0f, 42.0f + float(slot) * 34.0f, 94.0f, 26.0f);
         button->AlignSubControl(before,after);
         button->SetLocalPos(after);
         RegisterControl(button);

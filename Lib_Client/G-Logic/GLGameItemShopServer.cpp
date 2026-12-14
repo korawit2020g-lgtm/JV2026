@@ -377,20 +377,6 @@ HRESULT GLGameItemShopServer::MsgDBResult(NET_MSG_GENERIC*nmg)
         {
             s.activeOrder=r.order; s.gift=r.gift!=FALSE;
             StringCchCopyA(s.recipient,_countof(s.recipient),r.recipient);
-            if(r.gift && s.recipientCharacter)
-            {
-                GLCharAG* pRecip = GLAgentServer::GetInstance().GetCharID(s.recipientCharacter);
-                if(LiveCharacter(pRecip))
-                {
-                    NET_CHAT_CTRL_FB NetChatFB;
-                    NetChatFB.emType = CHAT_TYPE_GLOBAL;
-                    StringCchCopyA(NetChatFB.szName, _countof(NetChatFB.szName), "ItemShop");
-                    StringCchPrintfA(NetChatFB.szChatMsg, _countof(NetChatFB.szChatMsg),
-                        "\x5B\x49\x74\x65\x6D\x53\x68\x6F\x70\x5D\x20\xA4\xD8\xB3\xE4\xB4\xE9\xC3\xD1\xBA\xA2\xCD\xA7\xA2\xC7\xD1\xAD\xA8\xD2\xA1\x20\x25\x73\x20\x28\x25\x6C\x75\x20\xAA\xD4\xE9\xB9\x29\x20\xA1\xC3\xD8\xB3\xD2\xE0\xBB\xD4\xB4\xAA\xE8\xCD\xA7\x20\x42\x20\xE0\xBE\xD7\xE8\xCD\xC3\xD1\xBA\xA2\xCD\xA7",
-                        p->m_szName, r.units);
-                    GLAgentServer::GetInstance().SENDTOCLIENT(pRecip->m_dwClientID, &NetChatFB);
-                }
-            }
         }
         GLMSG::SNET_LIVESHOP_COMMIT_FB m; m.result=r.result; m.order=r.order; m.topupCost=r.topupCost; m.onlineCost=r.onlineCost;
         m.topup=r.topup; m.online=r.online; m.units=r.units; m.gift=r.gift; StringCchCopyA(m.recipient,_countof(m.recipient),r.recipient);

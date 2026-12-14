@@ -39,42 +39,93 @@ CGameItemShopPageItemSlot::~CGameItemShopPageItemSlot ()
 {
 }
 
-void CGameItemShopPageItemSlot::CreateSubControl ()
+void CGameItemShopPageItemSlot::CreateSubControl ( int nSlotIndex )
 {
 	CD3DFontPar* pFont8 = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 8, _DEFAULT_FONT_FLAG );
 	CD3DFontPar* pFontName = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG );
 
-	CBasicLineBox* pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_OPTION", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxOption( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BACK" );
-	RegisterControl ( pBasicLineBox );
+	const float kSlotW = 242.0f;
+	const float kSlotH = 68.0f;
+	const int nRow = nSlotIndex / 2;
+	const int nCol = nSlotIndex % 2;
+
+	// Distinct alternating table cell background (using white swatch LIVE_SHOP_CART_DIVIDER tinted to exact RGB)
+	CUIControl* pCellBg = new CUIControl;
+	pCellBg->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+	pCellBg->SetLocalPos ( UIRECT( 1.0f, 1.0f, kSlotW - 2.0f, kSlotH - 2.0f ) );
+	const DWORD dwCellColor = ( (nRow + nCol) % 2 == 0 )
+		? D3DCOLOR_ARGB( 235, 22, 32, 48 )   // Deep slate-blue cell
+		: D3DCOLOR_ARGB( 235, 34, 40, 52 );  // Lighter steel-charcoal cell
+	pCellBg->SetDiffuse ( dwCellColor );
+	pCellBg->SetNoMessage ( TRUE );
+	RegisterControl ( pCellBg );
+
+	// Subtle top accent strip on header half of card
+	CUIControl* pTopShade = new CUIControl;
+	pTopShade->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+	pTopShade->SetLocalPos ( UIRECT( 1.0f, 1.0f, kSlotW - 2.0f, 22.0f ) );
+	pTopShade->SetDiffuse ( D3DCOLOR_ARGB( 45, 255, 255, 255 ) );
+	pTopShade->SetNoMessage ( TRUE );
+	RegisterControl ( pTopShade );
+
+	// Crisp 1px table grid borders around every slot
+	const DWORD dwBorderColor = D3DCOLOR_ARGB( 220, 96, 118, 152 );
+	const UIRECT rcBorders[4] = {
+		UIRECT( 0.0f, 0.0f, kSlotW, 1.0f ),              // Top
+		UIRECT( 0.0f, kSlotH - 1.0f, kSlotW, 1.0f ),     // Bottom
+		UIRECT( 0.0f, 0.0f, 1.0f, kSlotH ),              // Left
+		UIRECT( kSlotW - 1.0f, 0.0f, 1.0f, kSlotH )      // Right
+	};
+	for ( int b = 0; b < 4; ++b )
+	{
+		CUIControl* pEdge = new CUIControl;
+		pEdge->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+		pEdge->SetLocalPos ( rcBorders[b] );
+		pEdge->SetDiffuse ( dwBorderColor );
+		pEdge->SetNoMessage ( TRUE );
+		RegisterControl ( pEdge );
+	}
 
 	m_pSelectImage = new CUIControl;
-	m_pSelectImage->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_SELECT", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	m_pSelectImage->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+	m_pSelectImage->SetLocalPos ( UIRECT( 1.0f, 1.0f, kSlotW - 2.0f, kSlotH - 2.0f ) );
+	m_pSelectImage->SetDiffuse ( D3DCOLOR_ARGB( 85, 230, 195, 90 ) );
+	m_pSelectImage->SetNoMessage ( TRUE );
 	m_pSelectImage->SetVisibleSingle( FALSE );
 	RegisterControl ( m_pSelectImage );
 
+	// Inset frame behind item icon
+	CUIControl* pIconBack = new CUIControl;
+	pIconBack->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER" );
+	pIconBack->SetLocalPos ( UIRECT( 6.0f, 6.0f, 39.0f, 39.0f ) );
+	pIconBack->SetDiffuse ( D3DCOLOR_ARGB( 230, 12, 16, 24 ) );
+	pIconBack->SetNoMessage ( TRUE );
+	RegisterControl ( pIconBack );
+
 	m_pTextName = new CBasicTextBox;
 	m_pTextName->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_NAME" );
+	m_pTextName->SetLocalPos( UIRECT( 50.0f, 5.0f, 188.0f, 17.0f ) );
 	m_pTextName->SetFont ( pFontName );
 	m_pTextName->SetTextAlign( TEXT_ALIGN_LEFT );
 	RegisterControl ( m_pTextName );
 
 	m_pTextPrice = new CBasicTextBox;
 	m_pTextPrice->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_PRICE" );
+	m_pTextPrice->SetLocalPos( UIRECT( 50.0f, 25.0f, 188.0f, 16.0f ) );
 	m_pTextPrice->SetFont ( pFont8 );
 	m_pTextPrice->SetTextAlign( TEXT_ALIGN_LEFT );
 	RegisterControl ( m_pTextPrice );
 
 	m_pTextStock = new CBasicTextBox;
 	m_pTextStock->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_STOCK" );
-	m_pTextStock->SetLocalPos( UIRECT(8.0f, 43.0f, 94.0f, 15.0f) );
+	m_pTextStock->SetLocalPos( UIRECT( 7.0f, 48.0f, 84.0f, 15.0f ) );
 	m_pTextStock->SetFont ( pFont8 );
 	m_pTextStock->SetTextAlign( TEXT_ALIGN_LEFT );
 	RegisterControl ( m_pTextStock );
 
 	m_pItemImage = new CItemImage;
 	m_pItemImage->CreateSub ( this, "GAME_ITEM_SHOP_ITEM_LIST_NODE_IMAGE", UI_FLAG_DEFAULT, GAME_ITEM_SHOP_SLOT_ITEM_IMAGE );
+	m_pItemImage->SetLocalPos( UIRECT( 8.0f, 8.0f, 35.0f, 35.0f ) );
 	m_pItemImage->CreateSubControl ();
 	RegisterControl ( m_pItemImage );
 
@@ -83,7 +134,7 @@ void CGameItemShopPageItemSlot::CreateSubControl ()
 	m_pPreviewButton->CreateBaseButton ( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_BUTTON", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, "\xC5\xCD\xA7" );
 	{
 		const UIRECT rcOld = m_pPreviewButton->GetLocalPos();
-		const UIRECT rcNew( 104.0f, 39.0f, 44.0f, 18.0f );
+		const UIRECT rcNew( 92.0f, 45.0f, 42.0f, 18.0f );
 		m_pPreviewButton->AlignSubControl( rcOld, rcNew );
 		m_pPreviewButton->SetLocalPos( rcNew );
 	}
@@ -93,12 +144,24 @@ void CGameItemShopPageItemSlot::CreateSubControl ()
 	m_pBuyButton = new CBasicTextButton;
 	m_pBuyButton->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, GAME_ITEM_SHOP_SLOT_BUTTON );
 	m_pBuyButton->CreateBaseButton ( "GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_BUTTON", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, ID2GAMEEXTEXT("LIVE_SHOP_TH_ADD") );
+	{
+		const UIRECT rcOld = m_pBuyButton->GetLocalPos();
+		const UIRECT rcNew( 137.0f, 45.0f, 48.0f, 18.0f );
+		m_pBuyButton->AlignSubControl( rcOld, rcNew );
+		m_pBuyButton->SetLocalPos( rcNew );
+	}
 	m_pBuyButton->SetVisibleSingle( FALSE );
 	RegisterControl ( m_pBuyButton );
 
 	m_pBuyNowButton = new CBasicTextButton;
 	m_pBuyNowButton->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,GAME_ITEM_SHOP_SLOT_BUY_NOW);
 	m_pBuyNowButton->CreateBaseButton("GAME_ITEM_SHOP_ITEM_LIST_NODE_BUY_NOW",CBasicTextButton::SIZE18,CBasicButton::CLICK_FLIP,ID2GAMEEXTEXT("LIVE_SHOP_TH_BUY"));
+	{
+		const UIRECT rcOld = m_pBuyNowButton->GetLocalPos();
+		const UIRECT rcNew( 188.0f, 45.0f, 48.0f, 18.0f );
+		m_pBuyNowButton->AlignSubControl( rcOld, rcNew );
+		m_pBuyNowButton->SetLocalPos( rcNew );
+	}
 	m_pBuyNowButton->SetVisibleSingle(FALSE);
 	RegisterControl(m_pBuyNowButton);
 }
