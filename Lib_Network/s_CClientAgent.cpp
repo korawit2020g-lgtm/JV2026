@@ -257,6 +257,11 @@ int CClientAgent::CloseField(
     {
         dwClient = (DWORD) (dwClient - m_nMaxClient );
     }
+	if (dwClient >= (DWORD) m_nMaxClient)
+	{
+		LockOff();
+		return NET_ERROR;
+	}
 
 	//iplimit
 	//IPRemoveClient( m_pField[dwClient].GetIP(), dwClient );
@@ -282,6 +287,7 @@ int CClientAgent::CloseField(
 
 SOCKET CClientAgent::GetFieldSocket(DWORD dwClient)
 {
+	if (dwClient >= (DWORD) m_nMaxClient) return INVALID_SOCKET;
 	return m_pField[dwClient].GetSOCKET();
 }
 
@@ -390,7 +396,7 @@ int CClientAgent::SendField(
 	PerIoData->OperationType = NET_SEND_POSTED;
 	PerIoData->DataBuf.len   = static_cast<u_long> (dwSize);
 	
-	if (dwClient < (DWORD) m_nMaxClient) 
+	if (dwClient < (DWORD) m_nMaxClient || dwClient >= (DWORD) m_nMaxClient * 2) 
 	{
 		ReleaseOperationData(PerIoData);
 		return NET_ERROR;
@@ -554,72 +560,84 @@ DWORD CClientAgent::GetLastSaveTime(DWORD dwClient)
 
 bool CClientAgent::IsOnline(DWORD dwClient)
 {
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return false;
 	if (dwClient >= (DWORD) m_nMaxClient)	return m_pField[dwClient-m_nMaxClient].IsOnline();
 	else									return m_pClient[dwClient].IsOnline();
 }
 
 bool CClientAgent::IsFieldOnline(DWORD dwClient)
 {
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return false;
     if (dwClient >= (DWORD) m_nMaxClient)	return m_pField[dwClient-m_nMaxClient].IsOnline();
     else							        return m_pField[dwClient].IsOnline();
 }
 
 DWORD CClientAgent::GetGaeaID(DWORD dwClient)
-{	
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField[dwClient-m_nMaxClient].GetGaeaID();		
+{
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return 0xFFFFFFFF;
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField[dwClient-m_nMaxClient].GetGaeaID();		
 	else									return m_pClient[dwClient].GetGaeaID();		
 }
 
 int CClientAgent::GetChaNum(DWORD dwClient)
-{	
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField[dwClient-m_nMaxClient].GetChaNum();
+{
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return 0;
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField[dwClient-m_nMaxClient].GetChaNum();
 	else									return m_pClient[dwClient].GetChaNum();
 }
 
 DWORD CClientAgent::GetSlotType(DWORD dwClient)
 {
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField [dwClient-m_nMaxClient].GetSlotType();
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return NET_SLOT_CLIENT;
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField [dwClient-m_nMaxClient].GetSlotType();
 	else									return m_pClient[dwClient].GetSlotType();
 }
 
 TCHAR* CClientAgent::GetClientIP(DWORD dwClient)
 {
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField [dwClient-m_nMaxClient].GetIP();
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return m_pClient[0].GetIP();
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField [dwClient-m_nMaxClient].GetIP();
 	else									return m_pClient[dwClient].GetIP();
 }
 
 USHORT CClientAgent::GetClientPort(DWORD dwClient)
 {
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField [dwClient-m_nMaxClient].GetPort();
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return 0;
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField [dwClient-m_nMaxClient].GetPort();
 	else									return m_pClient[dwClient].GetPort();
 }
 
 __time64_t CClientAgent::GetPremiumDate(DWORD dwClient)
 {
-   	if (dwClient > (DWORD)m_nMaxClient)		return m_pField [dwClient-m_nMaxClient].GetPremiumDate();
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return 0;
+   	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField [dwClient-m_nMaxClient].GetPremiumDate();
 	else									return m_pClient[dwClient].GetPremiumDate();
 }
 
 void CClientAgent::SetPremiumDate(DWORD dwClient, __time64_t tTime)
 {
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return;
     if (dwClient >= (DWORD) m_nMaxClient)	m_pField [dwClient-m_nMaxClient].SetPremiumDate(tTime);
 	else									m_pClient[dwClient].SetPremiumDate(tTime);
 }
 
 __time64_t CClientAgent::GetChatBlockDate(DWORD dwClient)
 {
-	if (dwClient > (DWORD)m_nMaxClient)		return m_pField [dwClient-m_nMaxClient].GetChatBlockDate();
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return 0;
+	if (dwClient >= (DWORD)m_nMaxClient)	return m_pField [dwClient-m_nMaxClient].GetChatBlockDate();
 	else									return m_pClient[dwClient].GetChatBlockDate();
 }
 
 void CClientAgent::SetChatBlockDate(DWORD dwClient, __time64_t tTime)
 {
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return;
 	if (dwClient >= (DWORD) m_nMaxClient)	m_pField [dwClient-m_nMaxClient].SetChatBlockDate(tTime);
 	else									m_pClient[dwClient].SetChatBlockDate(tTime);
 }
 
 void CClientAgent::KorSetUUID( DWORD dwClient, const TCHAR* szUUID )
 {
+	if (dwClient >= (DWORD) m_nMaxClient * 2) return;
 	if (dwClient >= (DWORD) m_nMaxClient)	m_pField [dwClient-m_nMaxClient].KorSetUUID( szUUID );
 	else									m_pClient[dwClient].KorSetUUID( szUUID );
 }

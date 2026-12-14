@@ -39,7 +39,7 @@ void GLPVPTyrannyField::AddTyrannyScore( DWORD dwKillChar, DWORD dwDeathChar )
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;
@@ -70,7 +70,7 @@ void GLPVPTyrannyField::AddTyrannyScore( DWORD dwKillChar, DWORD dwDeathChar )
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;
@@ -108,7 +108,7 @@ void GLPVPTyrannyField::AddTyrannyScoreResu( DWORD dwResuChar )
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;
@@ -241,7 +241,7 @@ void GLPVPTyrannyField::AddTyrannyResuScore( DWORD dwKillChar, DWORD dwDeathChar
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankResuInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankResuInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;
@@ -272,7 +272,7 @@ void GLPVPTyrannyField::AddTyrannyResuScore( DWORD dwKillChar, DWORD dwDeathChar
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankResuInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankResuInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;
@@ -310,7 +310,7 @@ void GLPVPTyrannyField::AddTyrannyResuScoreResu( DWORD dwResuChar )
 		{
 			GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
 			GLCLUB* pCLUB		= cClubMan.GetClub(pChar->m_dwGuild);
-			if ( pCLUB )
+			if ( pCLUB && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU )
 			{
 				sTyrannyRankResuInfo.wGuNum = (WORD)pCLUB->m_dwID;
 				sTyrannyRankResuInfo.wGuMarkVer = (WORD)pCLUB->m_dwMarkVER;

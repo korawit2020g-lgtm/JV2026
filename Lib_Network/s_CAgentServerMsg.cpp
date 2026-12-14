@@ -52,17 +52,22 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
         if(dwClient<cap||dwClient>=cap*2||nmg->dwSize!=sizeof(GLMSG::SNET_OFFLINE_AGENT_STATE))return NET_ERROR;
         const auto* update=reinterpret_cast<const GLMSG::SNET_OFFLINE_AGENT_STATE*>(nmg);
         const DWORD client=dwClient-cap;
+        LockOn();
         if(update->mode==0)
         {
             GLAgentOfflineState::State previous;
-            if(!GLAgentOfflineState::Get(update->dwGaeaID,previous)||previous.client!=client||previous.request!=update->request)return NET_ERROR;
+            if(!GLAgentOfflineState::Get(update->dwGaeaID,previous)||previous.client!=client||previous.request!=update->request)
+            {
+                LockOff();
+                return NET_ERROR;
+            }
             if(GLAgentOfflineState::Clear(update->dwGaeaID,update->dwUserID,update->dwCharID,previous)&&previous.disconnected)
             {
                 PGLCHARAG actor=GLAgentServer::GetInstance().GetChar(update->dwGaeaID);
                 if(actor&&actor->m_dwUserID==previous.user&&actor->m_dwCharID==previous.character)GLAgentServer::GetInstance().DropOutPC(previous.gaea,true);
                 const int oldChannel=m_pClientManager->GetChannel(previous.client);
                 m_pClientManager->CloseClient(previous.client);m_pClientManager->CloseField(previous.client);
-                DecreaseChannelUser(oldChannel);
+                if(oldChannel>=0 && oldChannel<MAX_CHANNEL_NUMBER) DecreaseChannelUser(oldChannel);
                 GLAgentServer::GetInstance().ReleaseOfflineSlot(previous.gaea);
             }
         }
@@ -79,6 +84,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
                 armed.mode=static_cast<BYTE>(update->mode|0x80);
             m_pClientManager->SendField(dwClient,&armed);
         }
+        LockOff();
         return NET_OK;
     }
     case NET_MSG_GCTRL_JDUNGEON_DB_RESULT:
@@ -260,13 +266,16 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	case NET_MSG_GCTRL_REQ_SERVER_CLUB_DEATHMATCH_REMAIN_AG:
 		{
 			DWORD dwMAX_CLIENT = (DWORD) m_pClientManager->GetMaxClient();
-			if ( dwClient < dwMAX_CLIENT )
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 )
 			{
-				CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed internal msg %d from client %u"), nmg->nType, dwClient );
-				CDebugSet::ToFileWithTime( "_network_security_audit.txt",
-					"Action=DISCONNECTED Reason=SPOOFED_INTERNAL_MSG ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
-					dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
-				CloseClient( dwClient );
+				if ( dwClient < dwMAX_CLIENT )
+				{
+					CConsoleMessage::GetInstance()->Write( _T("SECURITY:Spoofed internal msg %d from client %u"), nmg->nType, dwClient );
+					CDebugSet::ToFileWithTime( "_network_security_audit.txt",
+						"Action=DISCONNECTED Reason=SPOOFED_INTERNAL_MSG ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
+						dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
+					CloseClient( dwClient );
+				}
 				return NET_ERROR;
 			}
 			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
@@ -538,6 +547,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 			//		이 ID를 클라이언트 ID로 변환.
 			DWORD dwAgentClient = dwClient;
 			DWORD dwMAX_CLIENT = (DWORD) m_pClientManager->GetMaxClient();
+			if ( dwAgentClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
 			if ( dwMAX_CLIENT <= dwAgentClient )	dwAgentClient -= dwMAX_CLIENT;
 
 			GLAgentServer::GetInstance().MsgProcess ( nmg, dwAgentClient, dwGaeaID );
@@ -553,14 +563,18 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 	
 	case NET_MSG_GCTRL_FIELDSVR_OUT_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgFieldSvrOutFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
 
 	case NET_MSG_GCTRL_REBIRTH_OUT_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgReBirthOutFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
@@ -568,32 +582,42 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 		/* pvp club death match, Juver, 2020/11/26 */
 	case NET_MSG_GCTRL_PVP_CLUB_DEATH_MATCH_F2A_FIELD_OUT_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgPVPClubDeathMatchReBirthOutFb ( nmg, dwAgentClient, dwGaeaID );
 		}break;
 
 	case NET_MSG_GCTRL_REQ_RECALL_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgReCallFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
 	case NET_MSG_GCTRL_REQ_TELEPORT_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgTeleportFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
 	case NET_MSG_GCTRL_INVEN_PREMIUMSET_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgPremiumSetFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
 
 	case NET_MSG_GCTRL_PVP_PBG_F2A_FIELD_OUT_FB:
 		{
-			DWORD dwAgentClient = dwClient - m_pClientManager->GetMaxClient();
+			DWORD dwMAX_CLIENT = (DWORD)m_pClientManager->GetMaxClient();
+			if ( dwClient < dwMAX_CLIENT || dwClient >= dwMAX_CLIENT * 2 ) return NET_ERROR;
+			DWORD dwAgentClient = dwClient - dwMAX_CLIENT;
 			MsgPVPPBGReBirthOutFb ( nmg, dwAgentClient, dwGaeaID );
 		}
 		break;
@@ -605,14 +629,18 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 				BOOL bOk = FALSE;
 			}
 
-			if (pMsg->dwClient >= (DWORD) m_nMaxClient)
+			if (pMsg->dwClient >= (DWORD) m_nMaxClient * 2)
 			{
-				// 서버에서 온 메시지 -> 클라이언트로 보내야 한다.
+				return NET_ERROR;
+			}
+			else if (pMsg->dwClient >= (DWORD) m_nMaxClient)
+			{
+				// Field -> Client
 				m_pClientManager->Send(pMsg->dwClient-m_nMaxClient, (LPVOID) pMsg->Buffer);
 			}
 			else
 			{
-				// 클라이언트 에서 온 메시지 -> 서버로 보내야 한다.
+				// Client -> Field
 				m_pClientManager->Send(pMsg->dwClient+m_nMaxClient, (LPVOID) pMsg->Buffer);
 			}
 		}
@@ -667,9 +695,10 @@ void CAgentServer::OtherMsgProcess(MSG_LIST* pMsg)
     {
         if((m_pClientManager->GetSlotType(dwClient)!=NET_SLOT_FLDSVR&&!m_pClientManager->IsFieldSlot(dwClient))||nmg->dwSize!=sizeof(GLMSG::SNET_FAKEAI_GUILD_STATE))return;
         const auto* update=reinterpret_cast<const GLMSG::SNET_FAKEAI_GUILD_STATE*>(nmg);
-        if(update->guildID<0xd0000000u||update->guildID>=0xe0000000u||update->masterCharID<0xd0000000u||update->masterCharID>=0xe0000000u||update->active>1||update->rank>GLCONST_CHAR::dwMAX_CLUBRANK||!memchr(update->name,0,sizeof(update->name))||!memchr(update->masterName,0,sizeof(update->masterName)))return;
+        if(update->guildID<0xd0000000u||update->guildID>=0xe0000000u||update->masterCharID<0xd0000000u||update->masterCharID>=0xe0000000u||update->active>1||update->rank>=GLCONST_CHAR::dwMAX_CLUBRANK||update->rank>=MAX_CLUBRANK||!memchr(update->name,0,sizeof(update->name))||!memchr(update->masterName,0,sizeof(update->masterName)))return;
         auto& clubs=GLAgentServer::GetInstance().GetClubMan();
         if(!update->active){clubs.DelClub(update->guildID);return;}
+        clubs.DelClub(update->guildID);
         GLCLUB club;club.m_dwID=update->guildID;club.m_dwMasterID=update->masterCharID;club.m_dwRank=update->rank;club.m_dwMarkVER=update->markVersion;
         StringCchCopyA(club.m_szName,CHAR_SZNAME,update->name);StringCchCopyA(club.m_szMasterName,CHAR_SZNAME,update->masterName);
         memcpy(club.m_aryMark, update->aryMark, sizeof(club.m_aryMark));

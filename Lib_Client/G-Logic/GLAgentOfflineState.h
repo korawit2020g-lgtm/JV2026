@@ -16,4 +16,6 @@ namespace GLAgentOfflineState
     bool Arm(const State& state);
     bool MarkDisconnected(DWORD gaea, State& state);
     bool Clear(DWORD gaea, DWORD user, DWORD character, State& previous);
+    bool ForceClearByGaea(DWORD gaea, State& previous);
+    bool ForceClearByClient(DWORD client, State& previous);
 }

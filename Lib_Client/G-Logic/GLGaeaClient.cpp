@@ -3515,10 +3515,11 @@ void GLGaeaClient::MsgProcess ( NET_MSG_GENERIC* nmg )
 	case NET_MSG_GCTRL_CLUB_MARK_INFO_FB:
 		{
 			GLMSG::SNET_CLUB_MARK_INFO_FB *pNetMsg = (GLMSG::SNET_CLUB_MARK_INFO_FB *)nmg;
-			
-			//	Note : 이미지에 적용.
-			DWORD dwServerID = GLGaeaClient::GetInstance().GetCharacter()->m_dwServerID;
-			DxClubMan::GetInstance().SetClubData ( DxGlobalStage::GetInstance().GetD3dDevice(), dwServerID, pNetMsg->dwClubID, pNetMsg->dwMarkVER, pNetMsg->aryMark );
+			if ( pNetMsg->emFB == EMCLUB_MARK_INFO_FB_OK )
+			{
+				DWORD dwServerID = GLGaeaClient::GetInstance().GetCharacter()->m_dwServerID;
+				DxClubMan::GetInstance().SetClubData ( DxGlobalStage::GetInstance().GetD3dDevice(), dwServerID, pNetMsg->dwClubID, pNetMsg->dwMarkVER, pNetMsg->aryMark );
+			}
 		}
 		break;
 

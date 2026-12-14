@@ -5,7 +5,11 @@
 enum { GLSERVERBOT_WIRE_VERSION = 1, GLSERVERBOT_COMMAND_BYTES = 256,
     GLSERVERBOT_REPLY_BYTES = 512 };
 enum { GLOFFLINE_WIRE_VERSION = 2 };
+// Client -> Field request modes (SNETPC_OFFLINE_MODE_REQ / FB)
 enum GLOfflineMode { GLOFFLINE_DISABLED = 0, GLOFFLINE_AFK = 1, GLOFFLINE_HUNT = 2 };
+// Field -> Agent internal wire modes (SNET_OFFLINE_AGENT_STATE)
+enum GLOfflineAgentMode { GLOFFLINE_AGENT_CLEAR = 0, GLOFFLINE_AGENT_HUNT = 1, GLOFFLINE_AGENT_AFK = 2 };
+#pragma pack(push, 1)
 namespace GLMSG
 {
     struct SNET_FAKEAI_GUILD_STATE
@@ -21,7 +25,7 @@ namespace GLMSG
             nmg.dwSize=sizeof(*this); nmg.nType=NET_MSG_GCTRL_FAKEAI_GUILD_STATE;
         }
     };
-    // Field -> Agent only. Internal mode is 0=clear, 1=hunt, 2=standing AFK.
+    // Field -> Agent only. Uses GLOfflineAgentMode: 0=clear, 1=hunt, 2=standing AFK.
     struct SNET_OFFLINE_AGENT_STATE
     {
         NET_MSG_GENERIC nmg;
@@ -65,3 +69,10 @@ namespace GLMSG
         { nmg.dwSize=sizeof(*this); nmg.nType=NET_MSG_GCTRL_FAKEAI_FB; memset(message,0,sizeof(message)); }
     };
 }
+#pragma pack(pop)
+static_assert(sizeof(GLMSG::SNET_FAKEAI_GUILD_STATE) <= NET_DATA_BUFSIZE, "SNET_FAKEAI_GUILD_STATE exceeds NET_DATA_BUFSIZE");
+static_assert(sizeof(GLMSG::SNET_OFFLINE_AGENT_STATE) <= NET_DATA_BUFSIZE, "SNET_OFFLINE_AGENT_STATE exceeds NET_DATA_BUFSIZE");
+static_assert(sizeof(GLMSG::SNETPC_OFFLINE_MODE_REQ) <= NET_DATA_BUFSIZE, "SNETPC_OFFLINE_MODE_REQ exceeds NET_DATA_BUFSIZE");
+static_assert(sizeof(GLMSG::SNETPC_OFFLINE_MODE_FB) <= NET_DATA_BUFSIZE, "SNETPC_OFFLINE_MODE_FB exceeds NET_DATA_BUFSIZE");
+static_assert(sizeof(GLMSG::SNETPC_FAKEAI_COMMAND) <= NET_DATA_BUFSIZE, "SNETPC_FAKEAI_COMMAND exceeds NET_DATA_BUFSIZE");
+static_assert(sizeof(GLMSG::SNETPC_FAKEAI_FB) <= NET_DATA_BUFSIZE, "SNETPC_FAKEAI_FB exceeds NET_DATA_BUFSIZE");

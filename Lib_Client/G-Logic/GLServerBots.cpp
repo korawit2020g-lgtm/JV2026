@@ -306,7 +306,24 @@ void GLServerBots::FrameMove(float elapsed)
         ++i;
     }
 }
-void GLServerBots::Reset() { GLFieldOfflineState::GetRegistry().Reset(); m_actors.clear(); m_presets.clear(); m_groups.clear(); m_ownedGuilds.clear(); }
+void GLServerBots::Reset()
+{
+    GLGaeaServer& server = GLGaeaServer::GetInstance();
+    for (size_t i = 0; i < m_ownedGuilds.size(); ++i)
+    {
+        GLCLUB* guild = server.GetClubMan().GetClub(m_ownedGuilds[i]);
+        if (guild)
+        {
+            MirrorGuild(*guild, false);
+            server.GetClubMan().DelClub(m_ownedGuilds[i]);
+        }
+    }
+    GLFieldOfflineState::GetRegistry().Reset();
+    m_actors.clear();
+    m_presets.clear();
+    m_groups.clear();
+    m_ownedGuilds.clear();
+}
 
 bool GLServerBots::MakeParties(const std::vector<DWORD>& actors, unsigned size, std::string& error)
 {
@@ -349,12 +366,13 @@ bool GLServerBots::MakeGuild(const std::vector<DWORD>& actors, const std::string
     GLChar* leader=server.GetChar(actors.front());
     if (!leader) return false;
     static unsigned s_emblemSeq = 0;
+    static DWORD s_bootMarkBase = (static_cast<DWORD>(time(NULL)) & 0x00FFFFFFU) | 1U;
     GLCLUB club;
     club.m_dwID=leader->m_dwCharID;
     club.m_dwMasterID=leader->m_dwCharID;
     club.m_dwRank=rank;
-    club.m_dwMarkVER=1;
-    GenerateUniqueClubMark(++s_emblemSeq, club.m_aryMark);
+    club.m_dwMarkVER=s_bootMarkBase + (++s_emblemSeq);
+    GenerateUniqueClubMark(s_emblemSeq, club.m_aryMark);
     StringCchCopy(club.m_szName,CHAR_SZNAME,name.c_str());
     StringCchCopy(club.m_szMasterName,CHAR_SZNAME,leader->m_szName);
     for (size_t n=0;n<actors.size();++n)
@@ -465,10 +483,11 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
     GLServerBotConfig& cfg = GLServerBotConfig::GetInstance();
     cfg.EnsureLoaded();
     if (!gm || !gm->m_pLandMan) { reply = "GM must be on a valid map."; return false; }
-    if (!count || BotCount() + count > cfg.maxBots)
+    const unsigned effectiveMax = (std::min)(cfg.maxBots, static_cast<unsigned>(MAX_BOTS));
+    if (!count || BotCount() + count > effectiveMax)
     {
         std::ostringstream err;
-        err << "Bot limit reached (" << BotCount() << "/" << cfg.maxBots << ").";
+        err << "Bot limit reached (" << BotCount() << "/" << effectiveMax << ").";
         reply = err.str();
         return false;
     }
@@ -477,7 +496,7 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
     const SNATIVEID map = overrideMap ? *overrideMap : gm->m_sMapID;
     const D3DXVECTOR3 center = overridePos ? *overridePos : gm->GetPosition();
     GLLandMan* targetLand = server.GetByMapID(map);
-    if (!targetLand) { reply = "Target map is not loaded on this Field server."; return false; }
+    if (!targetLand || targetLand->IsInstantMap()) { reply = "Target map is not loaded or is an instant map."; return false; }
 
     const char* warEventName = NULL;
     if (behavior == BOT_BEHAVIOR_WAR)
@@ -722,9 +741,12 @@ bool GLServerBots::SpawnMode(GLChar* gm, EBotBehavior behavior, unsigned count,
         }
         if (!actor)
         {
-            CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT] SpawnMode FAIL at map=%u/%u pos=(%.1f,%.1f,%.1f)", map.wMainID, map.wSubID, center.x, center.y, center.z);
-            reply = "CreateServerBot failed; check _bot_audit.txt.";
-            break;
+            CDebugSet::ToFileWithTime("_bot_audit.txt", "[BOT] SpawnMode FAIL at map=%u/%u pos=(%.1f,%.1f,%.1f) - rolling back %u bots", map.wMainID, map.wSubID, center.x, center.y, center.z, static_cast<unsigned>(spawned.size()));
+            for (size_t k = 0; k < spawned.size(); ++k)
+                server.ReserveDropOutPC(spawned[k]);
+            spawned.clear();
+            reply = "CreateServerBot failed; rolled back partial spawn (check _bot_audit.txt).";
+            return false;
         }
 
         Actor state;
@@ -1146,7 +1168,7 @@ bool GLServerBots::ExecuteAdminCommand(GLChar* gm, const char* text, std::string
                 if (!actor || actor->m_sMapID!=gm->m_sMapID) continue;
                 GLMSG::SNETPC_GOTO message; message.vCurPos=actor->GetPosition(); message.vTarPos=point; message.dwActState=EM_ACT_RUN;
                 if (SUCCEEDED(actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&message))))
-                { actor->m_pAutoPilot->m_vPos=point; ++moved; }
+                { if (actor->m_pAutoPilot) actor->m_pAutoPilot->m_vPos=point; ++moved; }
             }
         std::ostringstream s; s<<moved<<" bot navigation requests accepted toward the attack point."; reply=s.str(); return moved!=0;
     }

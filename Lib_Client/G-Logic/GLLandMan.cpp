@@ -7,6 +7,7 @@
 #include "./GLChar.h"
 #include "./GLGaeaServer.h"
 #include "./GLDungeonField.h"
+#include "./GLServerBots.h"
 #include "./stl_Func.h"
 
 #include "../DBActionLogic.h"
@@ -4107,7 +4108,7 @@ BOOL GLLandMan::DoGateOutPCAll ( DWORD dwExceptClubID, DWORD dwGateID, DWORD dwT
 		for ( std::vector<DWORD>::size_type i=0; i<nSIZE; ++i )
 		{
 			PGLCHAR pCHAR = GLGaeaServer::GetInstance().GetChar ( vecGATEOUTPC[i] );
-			if ( !pCHAR )	continue;
+			if ( !pCHAR || GLServerBots::IsSyntheticCharacterID(pCHAR->m_dwCharID) )	continue;
 
 			if ( pCHAR->m_dwUserLvl >= NSUSER_TYPE::USER_TYPE_GM4 )
 			{
@@ -4124,7 +4125,7 @@ BOOL GLLandMan::DoGateOutPCAll ( DWORD dwExceptClubID, DWORD dwGateID, DWORD dwT
 		for ( std::vector<DWORD>::size_type i=0; i<nSIZE; ++i )
 		{
 			PGLCHAR pCHAR = GLGaeaServer::GetInstance().GetChar ( vecGATEOUTPC[i] );
-			if ( !pCHAR )	continue;
+			if ( !pCHAR || GLServerBots::IsSyntheticCharacterID(pCHAR->m_dwCharID) )	continue;
 
 			sNetMsg.dwGaeaID = pCHAR->m_dwGaeaID;
 			GLGaeaServer::GetInstance().SENDTOAGENT ( &sNetMsg );
@@ -4145,7 +4146,8 @@ BOOL GLLandMan::DoGateOutPCAll ( DWORD dwGateID, DWORD dwToIndex )
 		GLCHARNODE* pCharNode = m_GlobPCList.m_pHead;
 		for ( ; pCharNode; pCharNode = pCharNode->pNext )
 		{
-			if ( pCharNode && pCharNode->Data->m_dwUserLvl >= NSUSER_TYPE::USER_TYPE_GM4 )
+			if ( pCharNode && (pCharNode->Data->m_dwUserLvl >= NSUSER_TYPE::USER_TYPE_GM4 ||
+				GLServerBots::IsSyntheticCharacterID(pCharNode->Data->m_dwCharID)) )
 			{
 				continue;
 			}
@@ -4159,6 +4161,8 @@ BOOL GLLandMan::DoGateOutPCAll ( DWORD dwGateID, DWORD dwToIndex )
 		GLCHARNODE* pCharNode = m_GlobPCList.m_pHead;
 		for ( ; pCharNode; pCharNode = pCharNode->pNext )
 		{
+			if ( !pCharNode->Data || GLServerBots::IsSyntheticCharacterID(pCharNode->Data->m_dwCharID) )
+				continue;
 			sNetMsg.dwGaeaID = pCharNode->Data->m_dwGaeaID;
 			GLGaeaServer::GetInstance().SENDTOAGENT( &sNetMsg );
 		}

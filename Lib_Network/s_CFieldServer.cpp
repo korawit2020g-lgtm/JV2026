@@ -693,7 +693,8 @@ void CFieldServer::CloseClient(
                         }
                         else
                         {
-                            // Losing the Agent transport ends the retained session.
+                            // Losing the Agent transport ends the retained session (including offline market).
+                            bOffVend = false;
                             GLFieldOfflineState::GetRegistry().Clear(dwGaeaID,
                                 static_cast<DWORD>(nUserNum),
                                 static_cast<DWORD>(m_pClientManager->GetChaNum(dwFieldAgent)),0);

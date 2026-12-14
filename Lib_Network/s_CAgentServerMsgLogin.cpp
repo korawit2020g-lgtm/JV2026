@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "./s_CAgentServer.h"
+#include "../Lib_Client/G-Logic/GLAgentOfflineState.h"
 
 #include "../Lib_Client/MShieldGlobal.h"
 #include "../Lib_Client/HackShieldGlobal.h"
@@ -1327,6 +1328,10 @@ void CAgentServer::GsMsgLoginBack( GS_NET_LOGIN_FEEDBACK_DATA2* nlfd2 )
 					{
 						if( i != dwClient )
 						{
+							GLAgentOfflineState::State prevOff;
+							GLAgentOfflineState::ForceClearByClient(i, prevOff);
+							PGLCHARAG pOldChar = GLAgentServer::GetInstance().GetChar(m_pClientManager->GetGaeaID(i));
+							if (pOldChar) { pOldChar->m_bOffVend = false; pOldChar->m_sPMarket.DoMarketClose(); }
 							CloseClient(i);
 							bFind = TRUE;
 							CConsoleMessage::GetInstance()->Write(_T("GsMsgLoginBack Duplication Login CloseClient(ID: %s ClientID: %d )"),
@@ -1584,6 +1589,10 @@ void CAgentServer::MsgLogInBack (NET_LOGIN_FEEDBACK_DATA2* nlfd2)
 					{
 						if( i != dwClient )
 						{
+							GLAgentOfflineState::State prevOff;
+							GLAgentOfflineState::ForceClearByClient(i, prevOff);
+							PGLCHARAG pOldChar = GLAgentServer::GetInstance().GetChar(m_pClientManager->GetGaeaID(i));
+							if (pOldChar) { pOldChar->m_bOffVend = false; pOldChar->m_sPMarket.DoMarketClose(); }
 							CloseClient(i);
 							bFind = TRUE;
 							CConsoleMessage::GetInstance()->Write(_T("MsgLoginBack Duplication Login CloseClient(ID: %s ClientID: %d )"),
@@ -3577,6 +3586,10 @@ void CAgentServer::JapanMsgLoginBack (JAPAN_NET_LOGIN_FEEDBACK_DATA2* nlfd2)
 					{
 						if( i != dwClient )
 						{
+							GLAgentOfflineState::State prevOff;
+							GLAgentOfflineState::ForceClearByClient(i, prevOff);
+							PGLCHARAG pOldChar = GLAgentServer::GetInstance().GetChar(m_pClientManager->GetGaeaID(i));
+							if (pOldChar) { pOldChar->m_bOffVend = false; pOldChar->m_sPMarket.DoMarketClose(); }
 							CloseClient(i);
 							bFind = TRUE;
 							CConsoleMessage::GetInstance()->Write(_T("MsgLoginBack Duplication Login CloseClient(ID: %s ClientID: %d )"),

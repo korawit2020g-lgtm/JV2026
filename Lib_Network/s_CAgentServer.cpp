@@ -1115,13 +1115,16 @@ void CAgentServer::CloseClient( DWORD dwClient )
 				PGLCHARAG pChar = GLAgentServer::GetInstance().GetChar(dwGaeaID);
                 if(pChar)bOffVend=pChar->m_bOffVend;
                 GLAgentOfflineState::State offline;
-                if(pChar && GLAgentOfflineState::Get(dwGaeaID,offline) && offline.client==dwClient && offline.user==pChar->m_dwUserID && offline.character==pChar->m_dwCharID && GLAgentOfflineState::MarkDisconnected(dwGaeaID,offline))
+                if(pChar && GLAgentOfflineState::Get(dwGaeaID,offline) && offline.client==dwClient && offline.user==pChar->m_dwUserID && offline.character==pChar->m_dwCharID)
                 {
                     bOffVend=true;
-                    GLMSG::SNET_OFFLINE_AGENT_STATE detach;
-                    detach.nmg.nType=NET_MSG_GCTRL_OFFLINE_FIELD_DETACH;
-                    detach.dwGaeaID=offline.gaea;detach.dwUserID=offline.user;detach.dwCharID=offline.character;detach.mode=offline.mode;detach.request=offline.request;
-                    m_pClientManager->SendField(dwClient+(DWORD)m_nMaxClient,&detach);
+                    if(GLAgentOfflineState::MarkDisconnected(dwGaeaID,offline))
+                    {
+                        GLMSG::SNET_OFFLINE_AGENT_STATE detach;
+                        detach.nmg.nType=NET_MSG_GCTRL_OFFLINE_FIELD_DETACH;
+                        detach.dwGaeaID=offline.gaea;detach.dwUserID=offline.user;detach.dwCharID=offline.character;detach.mode=offline.mode;detach.request=offline.request;
+                        m_pClientManager->SendField(dwClient+(DWORD)m_nMaxClient,&detach);
+                    }
                 }
 
 #if defined(_RELEASED) || defined(TW_PARAM) || defined(TH_PARAM) || defined(HK_PARAM) // ***Tracing Log print

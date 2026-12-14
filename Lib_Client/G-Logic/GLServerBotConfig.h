@@ -266,7 +266,7 @@ private:
             const std::string val = Trim(line.substr(eq + 1));
             if (section == "GENERAL")
             {
-                if (key == "MAXBOTS") { int v = atoi(val.c_str()); if (v >= 1 && v <= 500) maxBots = static_cast<unsigned>(v); }
+                if (key == "MAXBOTS") { int v = atoi(val.c_str()); if (v >= 1 && v <= 100) maxBots = static_cast<unsigned>(v); else if (v > 100) maxBots = 100; }
                 else if (key == "SPAWNRADIUS") { float v = static_cast<float>(atof(val.c_str())); if (v >= 5.0f && v <= 150.0f) spawnRadius = v; }
                 else if (key == "LEASHRADIUS") { float v = static_cast<float>(atof(val.c_str())); if (v >= 15.0f && v <= 300.0f) leashRadius = v; }
                 else if (key == "REVIVEDELAYMIN") { float v = static_cast<float>(atof(val.c_str())); if (v >= 1.0f && v <= 60.0f) reviveDelayMin = v; }
@@ -340,7 +340,7 @@ private:
                     const std::string pk = Upper(Trim(part.substr(0, peq)));
                     const std::string pv = Trim(part.substr(peq + 1));
                     if (pk == "PRICE") entry.price = _atoi64(pv.c_str());
-                    else if (pk == "STOCK") entry.stock = static_cast<unsigned>(atoi(pv.c_str()));
+                    else if (pk == "STOCK") { int sv = atoi(pv.c_str()); entry.stock = (sv > 0) ? static_cast<unsigned>(sv) : 0u; }
                 }
                 if (entry.itemID.IsValidNativeID() && entry.price > 0) shopItems.push_back(entry);
             }

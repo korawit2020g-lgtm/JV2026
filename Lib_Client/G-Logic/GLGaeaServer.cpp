@@ -605,6 +605,7 @@ HRESULT GLGaeaServer::CleanUp ()
 	m_bAllowMegaPhone = TRUE;
 
 	GLDungeonField::Get().Reset();
+	GLServerBots::GetInstance().Reset();
 	return S_OK;
 }
 
@@ -4746,10 +4747,6 @@ BOOL GLGaeaServer::ReqTyrannyClubRanking ( DWORD dwClientID, DWORD dwGaeaID, GLM
 	TYRANNY_CLUB_RANK_INFO_MAP_ITER pos_begin = GLPVPTyrannyField::GetInstance().m_mapTyrannyClubScore.begin();
 	TYRANNY_CLUB_RANK_INFO_MAP_ITER pos_end = GLPVPTyrannyField::GetInstance().m_mapTyrannyClubScore.end();
 
-
-	GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
-	GLCLUB* pCLUB		= cClubMan.GetClub(pos->second.dwClubID);
-
 	for ( ; pos_begin != pos_end; pos_begin++ )
 	{
 		STYRANNY_CLUB_RANK_INFO& sTyrannyClubRankInfo = pos_begin->second;
@@ -4804,9 +4801,6 @@ BOOL GLGaeaServer::ReqTyrannyRanking ( DWORD dwClientID, DWORD dwGaeaID, GLMSG::
 	TYRANNY_RANK_INFO_MAP_ITER pos_begin = GLPVPTyrannyField::GetInstance().m_mapTyrannyScore.begin();
 	TYRANNY_RANK_INFO_MAP_ITER pos_end = GLPVPTyrannyField::GetInstance().m_mapTyrannyScore.end();
 
-	GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
-	GLCLUB* pCLUB		= cClubMan.GetClub(pos->second.wGuNum);
-
 	for ( ; pos_begin != pos_end; pos_begin++ )
 	{
 		STYRANNY_RANK_INFO& sTyrannyRankInfo = pos_begin->second;
@@ -4860,9 +4854,6 @@ BOOL GLGaeaServer::ReqTyrannyRankingResu ( DWORD dwClientID, DWORD dwGaeaID, GLM
 
 	TYRANNY_RANK_RESU_INFO_MAP_ITER pos_begin = GLPVPTyrannyField::GetInstance().m_mapTyrannyScoreResu.begin();
 	TYRANNY_RANK_RESU_INFO_MAP_ITER pos_end = GLPVPTyrannyField::GetInstance().m_mapTyrannyScoreResu.end();
-
-	GLClubMan& cClubMan	= GLGaeaServer::GetInstance().GetClubMan();
-	GLCLUB* pCLUB		= cClubMan.GetClub(pos->second.wGuNum);
 
 	for ( ; pos_begin != pos_end; pos_begin++ )
 	{

@@ -62,7 +62,7 @@ void GLGaeaServer::SENDNOTIFICATION_ONMAP ( DWORD dwMapID, LPVOID nmg )
 	{		
 		if( !pCharNode->Data->m_bRecMsgNotif )	continue;
 		//offline vend
-		if ( pCharNode->Data->m_bOffVend )		continue;
+		if ( pCharNode->Data->m_bOffVend || GLServerBots::IsDetachedClientID(pCharNode->Data->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pCharNode->Data->m_dwGaeaID) )		continue;
 
 		m_pMsgServer->SendClient ( pCharNode->Data->m_dwClientID, nmg );
 	}
@@ -79,7 +79,7 @@ void GLGaeaServer::SENDNOTIFICATIONTOCLIENT ( LPVOID nmg )
 		if ( !pCHAR )					continue;
 		if ( !pCHAR->m_bRecMsgNotif )	continue;
 		//offline vend
-		if ( pCHAR->m_bOffVend )		continue;
+		if ( pCHAR->m_bOffVend || GLServerBots::IsDetachedClientID(pCHAR->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pCHAR->m_dwGaeaID) )		continue;
 
 		if ( m_pMsgServer )	
 			m_pMsgServer->SendClient ( pCHAR->m_dwClientID, nmg );
@@ -116,7 +116,7 @@ void GLGaeaServer::SENDTOCLIENT ( DWORD dwClientID, LPVOID nmg )
 			NetMsg.sTopRich.nChaClass	= (int)pChar->m_emClass;
 			NetMsg.sTopRich.wChaSchool	= pChar->m_wSchool;
 			{
-				BOOL bGuild = pChar->m_dwGuild ? TRUE : FALSE;
+				BOOL bGuild = (pChar->m_dwGuild && pChar->m_dwGuild < 0xD0000000U && pChar->m_dwGuild <= 0xFFFFU) ? TRUE : FALSE;
 				if (bGuild)
 				{
 					NetMsg.sTopRich.wGuNum	= (WORD)pChar->m_dwGuild;
@@ -171,7 +171,7 @@ void GLGaeaServer::SENDTOCLIENT_ONMAP ( DWORD dwMapID, LPVOID nmg )
 	for ( ; pCharNode; pCharNode = pCharNode->pNext )
 	{		
 		//offline vend
-		if( pCharNode->Data->m_bOffVend )	continue;
+		if( pCharNode->Data->m_bOffVend || GLServerBots::IsDetachedClientID(pCharNode->Data->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pCharNode->Data->m_dwGaeaID) )	continue;
 		m_pMsgServer->SendClient ( pCharNode->Data->m_dwClientID, nmg );
 	}
 }
@@ -186,7 +186,7 @@ void GLGaeaServer::SENDTOCLUBCLIENT_ONMAP ( DWORD dwMapID, DWORD dwClubID, LPVOI
 	for ( ; pCharNode; pCharNode = pCharNode->pNext )
 	{		
 		//offline vend
-		if ( pCharNode->Data->m_bOffVend )	continue;
+		if ( pCharNode->Data->m_bOffVend || GLServerBots::IsDetachedClientID(pCharNode->Data->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pCharNode->Data->m_dwGaeaID) )	continue;
 		if ( pCharNode->Data->m_dwGuild == dwClubID )
 			m_pMsgServer->SendClient ( pCharNode->Data->m_dwClientID, nmg );
 	}
@@ -5310,6 +5310,13 @@ BOOL GLGaeaServer::RequestInvenRecallThisSvr ( GLChar* pPC, SNATIVEID sMAPID, DW
 	pPC->m_dwCeID = 0;
 	pPC->m_pQuadNode = NULL;
 	pPC->m_pCellNode = NULL;
+
+	if ( GLServerBots::IsSyntheticCharacterID(pPC->m_dwCharID) )
+	{
+		pLandMan->RegistChar( pPC );
+		pPC->ReSetSTATE( EM_ACT_WAITING );
+		pPC->SetSTATE( EM_GETVA_AFTER );
+	}
 
 	return TRUE;
 }

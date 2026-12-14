@@ -887,8 +887,8 @@ inline PGLCHAR GLGaeaServer::GetCharClientID(DWORD dwClientID)
 	for (; iter != iter_end; iter++)
 	{
 		PGLCHAR pChar = GetChar((*iter).second);
-		if (pChar->m_dwClientID == dwClientID)
-			return GetChar((*iter).second);
+		if (pChar && pChar->m_dwClientID == dwClientID)
+			return pChar;
 	}
 
 	return NULL;

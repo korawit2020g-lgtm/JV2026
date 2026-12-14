@@ -9521,6 +9521,7 @@ void GLChar::PKIncreaseDeath( DWORD dwCharID )
 }
 void GLChar::UpdatePKRankingsScore( DWORD dwCharID )
 {
+	if ( dwCharID >= 0xD0000000U )	return;
 	PGLCHAR pchar_target = GLGaeaServer::GetInstance().GetCharID( dwCharID );
 	if ( !pchar_target )	return;
 
@@ -9736,6 +9737,7 @@ void GLChar::UpdatePKRankingsScore( DWORD dwCharID )
 /*pk info, Juver, 2017/11/17 */
 void GLChar::UpdatePKRankingsDeath( DWORD dwCharID )
 {
+	if ( dwCharID >= 0xD0000000U )	return;
 	PGLCHAR pchar_target = GLGaeaServer::GetInstance().GetCharID( dwCharID );
 	if ( !pchar_target )	return;
 
@@ -9980,6 +9982,8 @@ void GLChar::UpdateResuIncrease( DWORD dwCharID )
 	net_msg_client2.wVal = m_dwMMR;
 	GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, &net_msg_client2 );
 
+	if ( m_dwCharID >= 0xD0000000U ) return;
+
 	GLMSG::SNETPC_REQ_GLOBAL_RANKING_RESU_UPDATE NetMsgResu;
 	NetMsgResu.sTopResu.dwChaNum	= m_dwCharID;
 	StringCchCopy(NetMsgResu.sTopResu.szChaName, CHAR_SZNAME, m_szName);
@@ -10029,6 +10033,7 @@ void GLChar::UpdateResuIncrease( DWORD dwCharID )
 /*Top MMR, Mhundz */
 void GLChar::UpdateMMRIncrease( DWORD dwCharID )
 {
+	if ( m_dwCharID >= 0xD0000000U )	return;
 	PGLCHAR pchar_target = GLGaeaServer::GetInstance().GetCharID( dwCharID );
 	if ( !pchar_target )	return;
 		
@@ -10104,6 +10109,7 @@ void GLChar::UpdateMMRIncrease( DWORD dwCharID )
 /*Top MMR, Mhundz */
 void GLChar::UpdateMMRDecrease( DWORD dwCharID )
 {
+	if ( m_dwCharID >= 0xD0000000U )	return;
 	PGLCHAR pchar_target = GLGaeaServer::GetInstance().GetCharID( dwCharID );
 	if ( !pchar_target )	return;
 		

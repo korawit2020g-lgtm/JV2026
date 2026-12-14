@@ -33,7 +33,7 @@ void GLPVPTyrannyField::AddTyrannyClubScore( DWORD dwKillClub, DWORD dwDeathClub
 	else
 	{
 		GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( dwKillClub );
-		if ( pClub )
+		if ( pClub && pClub->m_dwID < 0xD0000000U && pClub->m_dwID <= 0xFFFFU )
 		{
 			STYRANNY_CLUB_RANK_INFO sTyrannyRankInfo;		
 			sTyrannyRankInfo.dwClubID = dwKillClub;
@@ -57,7 +57,7 @@ void GLPVPTyrannyField::AddTyrannyClubScore( DWORD dwKillClub, DWORD dwDeathClub
 	else
 	{
 		GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( dwDeathClub );
-		if ( pClub )
+		if ( pClub && pClub->m_dwID < 0xD0000000U && pClub->m_dwID <= 0xFFFFU )
 		{
 			STYRANNY_CLUB_RANK_INFO sTyrannyRankInfo;		
 			sTyrannyRankInfo.dwClubID = dwDeathClub;
@@ -90,7 +90,7 @@ void GLPVPTyrannyField::AddTyrannyClubScoreResu( DWORD dwResuClub )
 	else
 	{
 		GLCLUB* pClub = GLGaeaServer::GetInstance().GetClubMan().GetClub( dwResuClub );
-		if ( pClub )
+		if ( pClub && pClub->m_dwID < 0xD0000000U && pClub->m_dwID <= 0xFFFFU )
 		{
 			STYRANNY_CLUB_RANK_INFO sTyrannyRankInfo;		
 			sTyrannyRankInfo.dwClubID = dwResuClub;

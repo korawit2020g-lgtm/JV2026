@@ -25,7 +25,11 @@ namespace GLAgentOfflineState
         states[state.gaea]=state;return true;
     }
     bool MarkDisconnected(DWORD gaea,State& state)
-    { Guard guard;auto i=states.find(gaea);if(i==states.end())return false;i->second.disconnected=true;state=i->second;return true; }
+    { Guard guard;auto i=states.find(gaea);if(i==states.end()||i->second.disconnected)return false;i->second.disconnected=true;state=i->second;return true; }
     bool Clear(DWORD gaea,DWORD user,DWORD character,State& previous)
     { Guard guard;auto i=states.find(gaea);if(i==states.end()||i->second.user!=user||i->second.character!=character)return false;previous=i->second;states.erase(i);return true; }
+    bool ForceClearByGaea(DWORD gaea,State& previous)
+    { Guard guard;auto i=states.find(gaea);if(i==states.end())return false;previous=i->second;states.erase(i);return true; }
+    bool ForceClearByClient(DWORD client,State& previous)
+    { Guard guard;for(auto i=states.begin();i!=states.end();++i){if(i->second.client==client){previous=i->second;states.erase(i);return true;}}return false; }
 }

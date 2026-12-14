@@ -128,15 +128,33 @@ namespace GLServerBotBrain
             if (brain.deadTimer <= 0.0f)
             {
                 brain.wasDead = false;
-                if (GLGaeaServer::GetInstance().RequestReBirth(actor->m_dwGaeaID, brain.homeMap, UINT_MAX, brain.home))
+                D3DXVECTOR3 spawnPos = brain.home;
+                if (GLLandMan* homeLand = GLGaeaServer::GetInstance().GetByMapID(brain.homeMap))
+                {
+                    if (NavigationMesh* navi = homeLand->GetNavi())
+                    {
+                        D3DXVECTOR3 vColl(0, 0, 0);
+                        DWORD dwCollID = 0;
+                        BOOL bColl = FALSE;
+                        navi->IsCollision(spawnPos + D3DXVECTOR3(0, 30.0f, 0), spawnPos - D3DXVECTOR3(0, 30.0f, 0), vColl, dwCollID, bColl);
+                        if (bColl) spawnPos = vColl;
+                    }
+                }
+                if (GLGaeaServer::GetInstance().RequestReBirth(actor->m_dwGaeaID, brain.homeMap, UINT_MAX, spawnPos))
                 {
                     if (actor->m_pLandMan && (!actor->m_pQuadNode || !actor->m_pCellNode))
                         actor->m_pLandMan->RegistChar(actor);
+                    actor->ReSetSTATE(EM_ACT_WAITING);
                     actor->SetSTATE(EM_GETVA_AFTER);
                     actor->ReSetSTATE(EM_ACT_DIE);
                     actor->m_fGenAge = 0.0f;
                     actor->INIT_RECOVER(100);
                     actor->ResetAction();
+                    if (actor->m_pAutoPilot)
+                    {
+                        actor->m_pAutoPilot->m_sMap = actor->m_sMapID;
+                        actor->m_pAutoPilot->m_vPos = spawnPos;
+                    }
                     ApplyCombatMode(actor, brain);
                 }
                 brain.idleTimer = 1.5f;
@@ -185,16 +203,32 @@ namespace GLServerBotBrain
 
             if (gm->m_sMapID != actor->m_sMapID)
             {
-                if (GLGaeaServer::GetInstance().GetByMapID(gm->m_sMapID))
+                GLLandMan* destLand = GLGaeaServer::GetInstance().GetByMapID(gm->m_sMapID);
+                if (destLand && !destLand->IsInstantMap())
                 {
-                    const D3DXVECTOR3 nearGm = RandomOffsetPos(gm->GetPosition(), 4.0f, 12.0f);
+                    D3DXVECTOR3 nearGm = RandomOffsetPos(gm->GetPosition(), 4.0f, 12.0f);
+                    if (NavigationMesh* navi = destLand->GetNavi())
+                    {
+                        D3DXVECTOR3 vColl(0, 0, 0);
+                        DWORD dwCollID = 0;
+                        BOOL bColl = FALSE;
+                        navi->IsCollision(nearGm + D3DXVECTOR3(0, 30.0f, 0), nearGm - D3DXVECTOR3(0, 30.0f, 0), vColl, dwCollID, bColl);
+                        if (bColl) nearGm = vColl;
+                        else nearGm = gm->GetPosition();
+                    }
                     if (GLGaeaServer::GetInstance().RequestReBirth(actor->m_dwGaeaID, gm->m_sMapID, UINT_MAX, nearGm))
                     {
                         if (actor->m_pLandMan && (!actor->m_pQuadNode || !actor->m_pCellNode))
                             actor->m_pLandMan->RegistChar(actor);
+                        actor->ReSetSTATE(EM_ACT_WAITING);
                         actor->SetSTATE(EM_GETVA_AFTER);
                         brain.homeMap = gm->m_sMapID;
                         brain.home = nearGm;
+                        if (actor->m_pAutoPilot)
+                        {
+                            actor->m_pAutoPilot->m_sMap = actor->m_sMapID;
+                            actor->m_pAutoPilot->m_vPos = nearGm;
+                        }
                     }
                 }
                 return;

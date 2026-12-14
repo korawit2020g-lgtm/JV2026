@@ -796,6 +796,10 @@ HRESULT GLAgentServer::DropOutPC ( DWORD dwGaeaID, bool bForce )
 	//	Note : 메모리 해지.
 	//
     GLShopPresence::ReleaseActor(GLShopPresence::Agent,pPChar->m_dwUserID,pPChar->m_dwCharID,pPChar->m_dwGaeaID);
+    {
+        GLAgentOfflineState::State offlineRemoved;
+        GLAgentOfflineState::ForceClearByGaea(pPChar->m_dwGaeaID, offlineRemoved);
+    }
 	SAFE_DELETE(pPChar);
 
 	return S_OK;
@@ -843,12 +847,12 @@ BOOL GLAgentServer::ClearReservedDropOutPC ()
 
 			PVPPBG::ManagerAgent::GetInstance().RequestPlayerCancelRegister(pChar->m_dwCharID);
 
+			/*woe Arc Development 08-06-2024*/
+			GLPVPWoeAgent::GetInstance().RequestPlayerCancelRegister(pChar->m_dwCharID);
+
 			//	GLAgentServer DropOut Char.
 			/*dmk14 offline vend new code*/
 			DropOutPC ( dwGaeaID, true );
-			
-			/*woe Arc Development 08-06-2024*/
-			GLPVPWoeAgent::GetInstance().RequestPlayerCancelRegister(pChar->m_dwCharID);
 		}
 
 		m_RegDropOutPC.clear ();

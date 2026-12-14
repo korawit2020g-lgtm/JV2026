@@ -7395,7 +7395,7 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
             for (CLUBS_ITER it = clubs.begin(); it != clubs.end(); ++it)
             {
                 const GLCLUB& club = it->second;
-                if (club.m_dwRank >= MAX_CLUBRANK) continue;
+                if (club.m_dwID >= 0xD0000000U || club.m_dwRank >= MAX_CLUBRANK || club.m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK) continue;
                 GLMSG::SNET_GUILDFINDER_ROW msg;
                 msg.row.clubId = club.m_dwID;
                 msg.row.memberCount = static_cast<DWORD>(club.m_mapMembers.size());
@@ -7417,7 +7417,7 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
             GLCLUB* club = GetClubMan().GetClub(req->clubId);
             PGLCHARAG leader = club ? GetCharID(club->m_dwMasterID) : NULL;
             if (applicant->m_dwGuild != CLUB_NULL) result.status = GLMSG::GFS_ALREADY_MEMBER;
-            else if (!club || club->m_dwRank >= MAX_CLUBRANK) result.status = GLMSG::GFS_INVALID;
+            else if (!club || club->m_dwID >= 0xD0000000U || club->m_dwRank >= MAX_CLUBRANK || club->m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK) result.status = GLMSG::GFS_INVALID;
             else if (club->m_mapMembers.size() >= GLCONST_CHAR::sCLUBRANK[club->m_dwRank].m_dwMember) result.status = GLMSG::GFS_FULL;
             else if (!leader || leader->m_dwGuild != club->m_dwID) result.status = GLMSG::GFS_OFFLINE;
             else if (!GLCONST_CHAR::bCLUB_2OTHERSCHOOL && leader->m_wSchool != applicant->m_wSchool) result.status = GLMSG::GFS_SCHOOL;
@@ -9952,24 +9952,24 @@ BOOL GLAgentServer::MsgReqGlobalRanking(NET_MSG_GENERIC* nmg, DWORD dwClientID, 
 
 		GLClubMan& cClubMan	= GetClubMan();
 
-			for(size_t i = 0; i < cClubMan.m_mapCLUB.size(); i++)
+			for (CLUBS_ITER pos = cClubMan.m_mapCLUB.begin(); pos != cClubMan.m_mapCLUB.end(); ++pos)
 			{
-				GLCLUB* pCLUB = cClubMan.GetClub(cClubMan.m_mapCLUB[i].m_dwID);
-				if (pCLUB && pCLUB->m_dwID > 0)
+				GLCLUB* pCLUB = &(*pos).second;
+				if (pCLUB && pCLUB->m_dwID > 0 && pCLUB->m_dwID < 0xD0000000U && pCLUB->m_dwID <= 0xFFFFU)
 				{
 					STOP_RANK_GUILD sGuild;
-					sGuild.wGuNum			= pCLUB->m_dwID;
+					sGuild.wGuNum			= static_cast<WORD>(pCLUB->m_dwID);
 					StringCchCopy(sGuild.szGuName, CHAR_SZNAME, pCLUB->m_szName);
 
-					sGuild.wRank			= pCLUB->m_dwRank;
-					sGuild.wGuMarkVer		= pCLUB->m_dwMarkVER;
+					sGuild.wRank			= static_cast<WORD>(pCLUB->m_dwRank);
+					sGuild.wGuMarkVer		= static_cast<WORD>(pCLUB->m_dwMarkVER);
 
-					CLUBMEMBERS_ITER pos	= pCLUB->m_mapMembers.begin();
-					CLUBMEMBERS_ITER end	= pCLUB->m_mapMembers.end();
+					CLUBMEMBERS_ITER mpos	= pCLUB->m_mapMembers.begin();
+					CLUBMEMBERS_ITER mend	= pCLUB->m_mapMembers.end();
 					PGLCHARAG pMemberOn = NULL;
-					for (; pos != end; ++pos)
+					for (; mpos != mend; ++mpos)
 					{
-						pMemberOn = GetCharID((*pos).first);
+						pMemberOn = GetCharID((*mpos).first);
 						if (pMemberOn)
 							sGuild.wOnline++;
 					}
