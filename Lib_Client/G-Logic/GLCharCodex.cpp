@@ -56,123 +56,65 @@ void GLChar::CodexComplete( SCODEX_CHAR_DATA& scodex_char_data )
 	CODEX_STATS(1,1);//send to client-serverside
 }
 
-void GLChar::DoCodexRegisterItem( SNATIVEID sidItem, DWORD dwCodexID, WORD wTurnNum, WORD wGrade )
+bool GLChar::DoCodexRegisterItem( SNATIVEID sidItem, DWORD dwCodexID, WORD wTurnNum, WORD wGrade )
 {
 	if ( wTurnNum == 0 )	wTurnNum = 1;
-	
-	int wReturn = 1;
 
-	std::vector<DWORD> vecComplete;
-	for( SCODEX_CHAR_DATA_MAP_ITER iter_codex_prog = m_mapCodexProg.begin();
-		iter_codex_prog != m_mapCodexProg.end(); ++ iter_codex_prog )
+	SCODEX_CHAR_DATA_MAP_ITER iter_codex_prog = m_mapCodexProg.find( dwCodexID );
+	if ( iter_codex_prog == m_mapCodexProg.end() )
+		return false;
+
+	SCODEX_CHAR_DATA& scodex_char_data = (*iter_codex_prog).second;
+	auto trySlot = [&](const SNATIVEID& slotId, DWORD& slotDone, WORD slotGrade, WORD slotQty) -> bool {
+		if ( !slotId.IsValidNativeID() || slotId != sidItem ) return false;
+		if ( slotDone == 1 ) return false;
+		if ( slotGrade != wGrade ) return false;
+		const WORD reqQty = (slotQty == 0) ? 1 : slotQty;
+		if ( wTurnNum < reqQty ) return false;
+		slotDone = 1;
+		return true;
+	};
+
+	bool bRegistered = false;
+	if ( trySlot(scodex_char_data.sidProgressItem1, scodex_char_data.dwProgressItemDone1, scodex_char_data.wItemGrade1, scodex_char_data.wQuantity1) )
+		bRegistered = true;
+	else if ( trySlot(scodex_char_data.sidProgressItem2, scodex_char_data.dwProgressItemDone2, scodex_char_data.wItemGrade2, scodex_char_data.wQuantity2) )
+		bRegistered = true;
+	else if ( trySlot(scodex_char_data.sidProgressItem3, scodex_char_data.dwProgressItemDone3, scodex_char_data.wItemGrade3, scodex_char_data.wQuantity3) )
+		bRegistered = true;
+	else if ( trySlot(scodex_char_data.sidProgressItem4, scodex_char_data.dwProgressItemDone4, scodex_char_data.wItemGrade4, scodex_char_data.wQuantity4) )
+		bRegistered = true;
+	else if ( trySlot(scodex_char_data.sidProgressItem5, scodex_char_data.dwProgressItemDone5, scodex_char_data.wItemGrade5, scodex_char_data.wQuantity5) )
+		bRegistered = true;
+
+	if ( !bRegistered )
+		return false;
+
+	// Recompute exact progress from valid slots
+	DWORD dwMaxSlots = 0;
+	DWORD dwDoneSlots = 0;
+	if ( scodex_char_data.sidProgressItem1.IsValidNativeID() ) { dwMaxSlots++; if ( scodex_char_data.dwProgressItemDone1 == 1 ) dwDoneSlots++; }
+	if ( scodex_char_data.sidProgressItem2.IsValidNativeID() ) { dwMaxSlots++; if ( scodex_char_data.dwProgressItemDone2 == 1 ) dwDoneSlots++; }
+	if ( scodex_char_data.sidProgressItem3.IsValidNativeID() ) { dwMaxSlots++; if ( scodex_char_data.dwProgressItemDone3 == 1 ) dwDoneSlots++; }
+	if ( scodex_char_data.sidProgressItem4.IsValidNativeID() ) { dwMaxSlots++; if ( scodex_char_data.dwProgressItemDone4 == 1 ) dwDoneSlots++; }
+	if ( scodex_char_data.sidProgressItem5.IsValidNativeID() ) { dwMaxSlots++; if ( scodex_char_data.dwProgressItemDone5 == 1 ) dwDoneSlots++; }
+	if ( dwMaxSlots == 0 ) dwMaxSlots = 1;
+	scodex_char_data.dwProgressMax = dwMaxSlots;
+	scodex_char_data.dwProgressNow = dwDoneSlots;
+
+	if ( scodex_char_data.dwProgressNow >= scodex_char_data.dwProgressMax )
 	{
-		SCODEX_CHAR_DATA& scodex_char_data = (*iter_codex_prog).second;
-
-		//if ( scodex_char_data.emType != EMCODEX_TYPE_TAKE_ITEM )	continue;
-		if ( scodex_char_data.dwCodexID != dwCodexID ) continue;
-		
-		if ( scodex_char_data.sidProgressItem1 == sidItem )
-		{
-			if ( scodex_char_data.dwProgressItemDone1 != 1 )
-			{
-				if ( scodex_char_data.wItemGrade1 == wGrade )
-				{
-					if (scodex_char_data.wQuantity1 == wTurnNum)
-					{
-						scodex_char_data.dwProgressItemDone1 = 1;
-						scodex_char_data.dwProgressNow++;
-					}
-				}
-			}
-		}
-		if ( scodex_char_data.sidProgressItem2 == sidItem )
-		{
-			if ( scodex_char_data.dwProgressItemDone2 != 1 )
-			{
-				if ( scodex_char_data.wItemGrade2 == wGrade )
-				{
-					if (scodex_char_data.wQuantity2 == wTurnNum)
-					{
-						scodex_char_data.dwProgressItemDone2 = 1;
-						scodex_char_data.dwProgressNow++;
-					}
-				}
-			}
-		}
-		if ( scodex_char_data.sidProgressItem3 == sidItem )
-		{
-			if ( scodex_char_data.dwProgressItemDone3 != 1 )
-			{
-				if ( scodex_char_data.wItemGrade3 == wGrade )
-				{
-					if (scodex_char_data.wQuantity3 == wTurnNum)
-					{
-						scodex_char_data.dwProgressItemDone3 = 1;
-						scodex_char_data.dwProgressNow++;
-					}
-				}
-			}
-		}
-		if ( scodex_char_data.sidProgressItem4 == sidItem )
-		{
-			if ( scodex_char_data.dwProgressItemDone4 != 1 )
-			{
-				if ( scodex_char_data.wItemGrade4 == wGrade )
-				{
-					if (scodex_char_data.wQuantity4 == wTurnNum)
-					{
-						scodex_char_data.dwProgressItemDone4 = 1;
-						scodex_char_data.dwProgressNow++;
-					}
-				}
-			}
-		}
-		if ( scodex_char_data.sidProgressItem5 == sidItem )
-		{
-			if ( scodex_char_data.dwProgressItemDone5 != 1 )
-			{
-				if ( scodex_char_data.wItemGrade5 == wGrade )
-				{
-					if (scodex_char_data.wQuantity5 == wTurnNum)
-					{
-						scodex_char_data.dwProgressItemDone5 = 1;
-						scodex_char_data.dwProgressNow++;
-					}
-				}
-			}
-		}
-
-		
-		if ( scodex_char_data.dwProgressNow >= scodex_char_data.dwProgressMax )
-		{
-			scodex_char_data.dwProgressNow = scodex_char_data.dwProgressMax;
-			vecComplete.push_back( scodex_char_data.dwCodexID );
-		}
-		else
-		{
-			GLMSG::SNETPC_CODEX_UPDATE net_msg_client;
-			net_msg_client.sData = scodex_char_data;
-			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID, &net_msg_client );
-		}
+		scodex_char_data.dwProgressNow = scodex_char_data.dwProgressMax;
+		SCODEX_CHAR_DATA sCompleted = scodex_char_data;
+		m_mapCodexProg.erase( iter_codex_prog );
+		CodexComplete( sCompleted );
+	}
+	else
+	{
+		GLMSG::SNETPC_CODEX_UPDATE net_msg_client;
+		net_msg_client.sData = scodex_char_data;
+		GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, &net_msg_client );
 	}
 
-
-	for( int i=0; i<(int)vecComplete.size(); ++i )
-	{
-		DWORD dwID = vecComplete[i];
-
-		SCODEX_CHAR_DATA_MAP_ITER pos = m_mapCodexProg.find( dwID );
-		if ( pos != m_mapCodexProg.end() )
-		{
-			SCODEX_CHAR_DATA scodex_char_data = (*pos).second;
-
-			CodexComplete( scodex_char_data );
-			m_mapCodexProg.erase ( pos );
-		}
-	}
-
-	if ( vecComplete.size() )
-	{
-		//DoCodexReachPoint();
-	}
+	return true;
 }

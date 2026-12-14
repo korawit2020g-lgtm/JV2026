@@ -53,6 +53,7 @@ CCodexPage::CCodexPage ()
 
 	, m_bOption (false)
 	, m_dwSelect(0)
+	, m_dwLastDoneCount(UINT_MAX)
 	, m_pInProgressText(NULL)
 	, m_pCompletedText(NULL)
 	, m_pCheckProgress(NULL)
@@ -304,11 +305,10 @@ void CCodexPage::TranslateUIMessage ( UIGUID ControlID, DWORD dwMsg )
 				if ( nIndex < 0 ) return ;
 
 				m_pComboBoxTypeRollOver->SetVisibleSingle ( FALSE );
-				m_pComboBoxTypeOpen->SetText ( COMMENT::CODEX_MID[nIndex-1].c_str() );
-				//set type here
-				
 				if ( nIndex == 0 )
 					m_pComboBoxTypeOpen->SetText ( "All Types" );
+				else if ( nIndex - 1 < EMCODEX_TYPE_SIZE )
+					m_pComboBoxTypeOpen->SetText ( COMMENT::CODEX_MID[nIndex-1].c_str() );
 
 				SelectType( nIndex );
 			}
@@ -405,6 +405,18 @@ void CCodexPage::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll, 
 	{
 		m_fActPointUpdate = 0.0f;
 		UpdateActPoint();
+
+		GLCharacter* pChar = GLGaeaClient::GetInstance().GetCharacter();
+		if ( pChar )
+		{
+			const DWORD dwNowDone = pChar->GetCodexDoneNum();
+			if ( m_dwLastDoneCount != dwNowDone )
+			{
+				m_dwLastDoneCount = dwNowDone;
+				if ( m_pMainPage )
+					m_pMainPage->LoadData( m_dwSelect, m_bOption );
+			}
+		}
 		
 		m_pListTextBox->SetVisibleSingle(false);
 
@@ -556,6 +568,7 @@ void CCodexPage::LoadData()
 
 void CCodexPage::SelectType( DWORD dwSelect )
 {
+	m_dwSelect = dwSelect;
 	if ( !m_pMainPage )	return;
 
 	m_pMainPage->LoadData( dwSelect, m_bOption );

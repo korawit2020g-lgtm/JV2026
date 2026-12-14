@@ -38,6 +38,8 @@ CPartyFinderWindow::CPartyFinderWindow ( bool bGuildMode )
 	, m_pButtonPrev(NULL)
 	, m_pButtonNext(NULL)
 	, m_pTextPage(NULL)
+	, m_pTextGuildCount(NULL)
+	, m_pTextGuildEmpty(NULL)
 {
 	for( int i=0; i<PARTY_FINDER_MAX_SLOT; ++i )
 	{
@@ -53,53 +55,129 @@ void CPartyFinderWindow::CreateSubControl ()
 {
 	CD3DFontPar* pFont9 = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG );
 
-	CBasicLineBox* pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SEARCH_REGION_LINEBOX" );
-	RegisterControl ( pBasicLineBox );
+	if ( m_bGuildMode )
+	{
+		auto addFill = [this](const UIRECT& rc, D3DCOLOR col)
+		{
+			CUIControl* p = new CUIControl;
+			p->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+			p->SetLocalPos ( rc );
+			p->SetDiffuse ( col );
+			p->SetNoMessage ( TRUE );
+			RegisterControl ( p );
+		};
+		auto addBorder = [&addFill](const UIRECT& rc, D3DCOLOR col)
+		{
+			addFill( UIRECT(rc.left, rc.top, rc.sizeX, 1.0f), col );
+			addFill( UIRECT(rc.left, rc.top + rc.sizeY - 1.0f, rc.sizeX, 1.0f), col );
+			addFill( UIRECT(rc.left, rc.top, 1.0f, rc.sizeY), col );
+			addFill( UIRECT(rc.left + rc.sizeX - 1.0f, rc.top, 1.0f, rc.sizeY), col );
+		};
+		auto addHeaderText = [this, pFont9](const UIRECT& rc, int align, const char* txt, D3DCOLOR col)
+		{
+			CBasicTextBox* pTxt = new CBasicTextBox;
+			pTxt->CreateSub ( this, "PARTY_FINDER_RESULT_REGION_TEXT_HEAD" );
+			pTxt->SetFont ( pFont9 );
+			pTxt->SetTextAlign ( align );
+			pTxt->SetLocalPos ( rc );
+			pTxt->SetOneLineText ( txt, col );
+			pTxt->SetNoMessage ( TRUE );
+			RegisterControl ( pTxt );
+			return pTxt;
+		};
 
-	pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX" );
-	RegisterControl ( pBasicLineBox );
+		// Left guide panel
+		const UIRECT rcLeft( 6.0f, 24.0f, 208.0f, 412.0f );
+		addFill( rcLeft, D3DCOLOR_ARGB(236, 17, 22, 32) );
+		addFill( UIRECT(rcLeft.left, rcLeft.top, rcLeft.sizeX, 24.0f), D3DCOLOR_ARGB(248, 28, 42, 64) );
+		addBorder( rcLeft, D3DCOLOR_ARGB(210, 68, 92, 128) );
+		addFill( UIRECT(rcLeft.left + 1.0f, rcLeft.top + 24.0f, rcLeft.sizeX - 2.0f, 1.0f), D3DCOLOR_ARGB(210, 68, 92, 128) );
+		addHeaderText( UIRECT(12.0f, 26.0f, 196.0f, 20.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xA4\xD9\xE8\xC1\xD7\xCD\xA4\xE9\xB9\xCB\xD2\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::GOLD );
 
-	pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SEARCH_REGION_LINEBOX_HEAD" );
-	RegisterControl ( pBasicLineBox );
+		// Summary box inside left panel
+		const UIRECT rcSummary( 14.0f, 386.0f, 192.0f, 38.0f );
+		addFill( rcSummary, D3DCOLOR_ARGB(230, 24, 34, 50) );
+		addBorder( rcSummary, D3DCOLOR_ARGB(190, 76, 108, 152) );
+		m_pTextGuildCount = addHeaderText( UIRECT(18.0f, 394.0f, 184.0f, 22.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xBE\xBA\xB7\xD1\xE9\xA7\xCB\xC1\xB4\x20\x30\x20\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::PALEGREEN );
 
-	pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX_HEAD" );
-	RegisterControl ( pBasicLineBox );
+		// Right guild table panel
+		const UIRECT rcRight( 220.0f, 24.0f, 544.0f, 412.0f );
+		addFill( rcRight, D3DCOLOR_ARGB(238, 14, 18, 27) );
+		addFill( UIRECT(rcRight.left, rcRight.top, rcRight.sizeX, 24.0f), D3DCOLOR_ARGB(248, 28, 42, 64) );
+		addBorder( rcRight, D3DCOLOR_ARGB(210, 68, 92, 128) );
+		addFill( UIRECT(rcRight.left + 1.0f, rcRight.top + 24.0f, rcRight.sizeX - 2.0f, 1.0f), D3DCOLOR_ARGB(210, 86, 118, 164) );
 
-	pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX_PAGES" );
-	RegisterControl ( pBasicLineBox );
+		// Column headers aligned with slot layout (slot origin X=224)
+		addHeaderText( UIRECT(224.0f, 26.0f, 34.0f, 20.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xB5\xC3\xD2", NS_UITEXTCOLOR::GOLD );
+		addHeaderText( UIRECT(260.0f, 26.0f, 134.0f, 20.0f), TEXT_ALIGN_LEFT | TEXT_ALIGN_CENTER_Y, "\xAA\xD7\xE8\xCD\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::GOLD );
+		addHeaderText( UIRECT(396.0f, 26.0f, 104.0f, 20.0f), TEXT_ALIGN_LEFT | TEXT_ALIGN_CENTER_Y, "\xCB\xD1\xC7\xCB\xB9\xE9\xD2\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::GOLD );
+		addHeaderText( UIRECT(502.0f, 26.0f, 68.0f, 20.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xC3\xD0\xB4\xD1\xBA\xA2\xD1\xE9\xB9", NS_UITEXTCOLOR::GOLD );
+		addHeaderText( UIRECT(572.0f, 26.0f, 66.0f, 20.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xCA\xC1\xD2\xAA\xD4\xA1", NS_UITEXTCOLOR::GOLD );
+		addHeaderText( UIRECT(640.0f, 26.0f, 120.0f, 20.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xCA\xB6\xD2\xB9\xD0\x20\x2F\x20\xCA\xC1\xD1\xA4\xC3", NS_UITEXTCOLOR::GOLD );
 
+		// Column divider hairlines in header bar
+		const float divX[] = { 258.0f, 394.0f, 500.0f, 570.0f, 638.0f };
+		for ( int d = 0; d < 5; ++d )
+			addFill( UIRECT(divX[d], 27.0f, 1.0f, 18.0f), D3DCOLOR_ARGB(140, 96, 126, 168) );
 
-	CBasicTextBox* pTextBox = new CBasicTextBox;
-	pTextBox->CreateSub ( this, "PARTY_FINDER_SEARCH_REGION_TEXT_HEAD" );
-	pTextBox->SetFont ( pFont9 );
-	pTextBox->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
-	pTextBox->SetText( m_bGuildMode ? ID2GAMEEXTEXT("GUILD_FIND_HEADER") : ID2GAMEWORD( "PARTY_FINDER_TEXT", 0), NS_UITEXTCOLOR::WHITE );
-	RegisterControl ( pTextBox );
+		// Bottom paging bar
+		const UIRECT rcPage( 220.0f, 440.0f, 544.0f, 42.0f );
+		addFill( rcPage, D3DCOLOR_ARGB(236, 17, 22, 32) );
+		addBorder( rcPage, D3DCOLOR_ARGB(210, 68, 92, 128) );
 
-	pTextBox = new CBasicTextBox;
-	pTextBox->CreateSub ( this, "PARTY_FINDER_RESULT_REGION_TEXT_HEAD" );
-	pTextBox->SetFont ( pFont9 );
-	pTextBox->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
-	pTextBox->SetText( m_bGuildMode ? ID2GAMEEXTEXT("GUILD_FIND_COLUMNS") : ID2GAMEWORD( "PARTY_FINDER_TEXT", 1), NS_UITEXTCOLOR::WHITE );
-	RegisterControl ( pTextBox );
+		m_pTextGuildEmpty = addHeaderText( UIRECT(230.0f, 210.0f, 524.0f, 24.0f), TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y, "\xC2\xD1\xA7\xE4\xC1\xE8\xC1\xD5\xC3\xD2\xC2\xAA\xD7\xE8\xCD\xA1\xD4\xC5\xB4\xEC\x20\xA1\xB4\xBB\xD8\xE8\xC1\xA4\xE9\xB9\xCB\xD2\xA1\xD4\xC5\xB4\xEC", NS_UITEXTCOLOR::SILVER );
+	}
+	else
+	{
+		CBasicLineBox* pBasicLineBox = new CBasicLineBox;
+		pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SEARCH_REGION_LINEBOX" );
+		RegisterControl ( pBasicLineBox );
+
+		pBasicLineBox = new CBasicLineBox;
+		pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX" );
+		RegisterControl ( pBasicLineBox );
+
+		pBasicLineBox = new CBasicLineBox;
+		pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SEARCH_REGION_LINEBOX_HEAD" );
+		RegisterControl ( pBasicLineBox );
+
+		pBasicLineBox = new CBasicLineBox;
+		pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX_HEAD" );
+		RegisterControl ( pBasicLineBox );
+
+		pBasicLineBox = new CBasicLineBox;
+		pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_RESULT_REGION_LINEBOX_PAGES" );
+		RegisterControl ( pBasicLineBox );
+
+		CBasicTextBox* pTextBox = new CBasicTextBox;
+		pTextBox->CreateSub ( this, "PARTY_FINDER_SEARCH_REGION_TEXT_HEAD" );
+		pTextBox->SetFont ( pFont9 );
+		pTextBox->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
+		pTextBox->SetText( ID2GAMEWORD( "PARTY_FINDER_TEXT", 0), NS_UITEXTCOLOR::WHITE );
+		RegisterControl ( pTextBox );
+
+		pTextBox = new CBasicTextBox;
+		pTextBox->CreateSub ( this, "PARTY_FINDER_RESULT_REGION_TEXT_HEAD" );
+		pTextBox->SetFont ( pFont9 );
+		pTextBox->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
+		pTextBox->SetText( ID2GAMEWORD( "PARTY_FINDER_TEXT", 1), NS_UITEXTCOLOR::WHITE );
+		RegisterControl ( pTextBox );
+	}
 
 
 	m_pListTextBox = new CBasicTextBoxEx;
 	m_pListTextBox->CreateSub ( this, "PARTY_FINDER_SEARCH_REGION_TEXT_SELECT", UI_FLAG_DEFAULT, PARTY_FINDER_SELECTION_TEXTBOX );
 	m_pListTextBox->SetFont ( pFont9 );		
-	m_pListTextBox->SetLineInterval ( 3.0f );
+	m_pListTextBox->SetLineInterval ( 4.0f );
 	m_pListTextBox->SetSensitive ( true );
 	m_pListTextBox->SetLimitLine ( 10000 );
+	if ( m_bGuildMode )
+		m_pListTextBox->SetLocalPos ( UIRECT( 14.0f, 56.0f, 192.0f, 320.0f ) );
 	RegisterControl ( m_pListTextBox );
 
 	int nTotalLine = m_pListTextBox->GetVisibleLine ();
@@ -134,6 +212,11 @@ void CPartyFinderWindow::CreateSubControl ()
 		m_pSlot[i] = new CPartyFinderSlot;
 		m_pSlot[i]->CreateSub ( this, strSlot[i].c_str(), UI_FLAG_DEFAULT, PARTY_FINDER_SLOT_00 + i );
 		m_pSlot[i]->CreateSubControl ();
+		if ( m_bGuildMode )
+		{
+			m_pSlot[i]->SetLocalPos ( UIRECT( 224.0f, 52.0f + i * 47.0f, 536.0f, 44.0f ) );
+			m_pSlot[i]->ConfigureGuildLayout ( (i % 2) == 1 );
+		}
 		m_pSlot[i]->SetVisibleSingle ( TRUE );
 		RegisterControl ( m_pSlot[i] );
 	}
@@ -407,10 +490,16 @@ void CPartyFinderWindow::ShowSlot( int nPage )
 	if ( m_pTextPage )
 	{
 		CString strTemp;
-		strTemp.Format( "%d", nPage );
+		if ( m_bGuildMode )
+			strTemp.Format( "%d / %d", nPage, m_nMaxPage );
+		else
+			strTemp.Format( "%d", nPage );
 		m_pTextPage->ClearText();
 		m_pTextPage->SetText( strTemp.GetString() );
 	}
+
+	if ( m_bGuildMode && m_pTextGuildEmpty )
+		m_pTextGuildEmpty->SetVisibleSingle( m_vecGuildResult.empty() ? TRUE : FALSE );
 }
 
 void CPartyFinderWindow::SelectSlot( int nSelect )
@@ -452,6 +541,12 @@ void CPartyFinderWindow::UpdateGuildSearchResult()
     m_vecGuildResult = gGuildFinderRows;
     m_nMaxPage = max(1, ((int)m_vecGuildResult.size() + PARTY_FINDER_MAX_SLOT - 1) / PARTY_FINDER_MAX_SLOT);
     m_nCurrentPage = 1;
+    if ( m_pTextGuildCount )
+    {
+        CString strCnt;
+        strCnt.Format("\xBE\xBA\xB7\xD1\xE9\xA7\xCB\xC1\xB4\x20\x25\x75\x20\xA1\xD4\xC5\xB4\xEC", (unsigned)m_vecGuildResult.size());
+        m_pTextGuildCount->SetOneLineText(strCnt.GetString(), m_vecGuildResult.empty() ? NS_UITEXTCOLOR::SILVER : NS_UITEXTCOLOR::PALEGREEN);
+    }
     ShowSlot(m_nCurrentPage);
 }
 

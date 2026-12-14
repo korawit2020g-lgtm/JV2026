@@ -48,38 +48,115 @@ const char* const kBotStates[7]   = {
     "\xC3\xD0\xBA\xBA\xA1\xD3\xC5\xD1\xA7\xB4\xD3\xE0\xB9\xD4\xB9\xA1\xD2\xC3\x20\xA1\xC3\xD8\xB3\xD2\xC3\xCD\xCA\xD1\xA1\xA4\xC3\xD9\xE8",
     "\xC3\xD0\xBA\xBA\xBA\xCD\xB7\xBB\xD4\xB4\xE3\xAA\xE9\xA7\xD2\xB9\xCD\xC2\xD9\xE8"
 };
+const char* const kBotSec1Title   = "\xB5\xD1\xE9\xA7\xA4\xE8\xD2\xA1\xD2\xC3\xE2\xA8\xC1\xB5\xD5\xE1\xC5\xD0\xC3\xD0\xC2\xD0\xB5\xC3\xC7\xA8\xA8\xD1\xBA";
+const char* const kBotSec2Title   = "\xBB\xD2\xC3\xEC\xB5\xD5\xE9\xE1\xC5\xD0\xBA\xD1\xBF\xCD\xD1\xB5\xE2\xB9\xC1\xD1\xB5\xD4";
+const char* const kBotSec3Title   = "\xE4\xCD\xE0\xB7\xE7\xC1\xE3\xAA\xE9\xCD\xD1\xB5\xE2\xB9\xC1\xD1\xB5\xD4\x20\x28\xA4\xC5\xD4\xA1\xAB\xE9\xD2\xC2\xE0\xC5\xD7\xCD\xA1\x20\x2F\x20\xA4\xC5\xD4\xA1\xA2\xC7\xD2\xC5\xE9\xD2\xA7\x29";
+const char* const kBotSec4Title   = "\xE2\xA4\xC7\xB5\xE9\xD2\xE0\xC7\xC5\xD2\xBA\xCD\xB7\xBF\xC3\xD5\xE1\xC5\xD0\xCA\xB6\xD2\xB9\xD0";
 GLAutoPilotC* Pilot(){GLCharacter* actor=GLGaeaClient::GetInstance().GetCharacter();return actor?actor->m_pAutoPilot:NULL;}
 GLCharacter* LocalBotCharacter(){return GLGaeaClient::GetInstance().GetCharacter();}
 enum SkillKind { BAD_SKILL, ATTACK_SKILL, SUPPORT_SKILL, PASSIVE_SKILL };
 SkillKind Kind(PGLSKILL skill){if(!skill)return BAD_SKILL;if(skill->m_sBASIC.emROLE==SKILL::EMROLE_PASSIVE)return PASSIVE_SKILL;if(skill->m_sBASIC.emIMPACT_SIDE==SIDE_ENEMY)return ATTACK_SKILL;if(skill->m_sBASIC.emIMPACT_SIDE==SIDE_OUR&&skill->m_sBASIC.emIMPACT_TAR==TAR_SELF)return SUPPORT_SKILL;return BAD_SKILL;}
 CString ItemLabel(const char* prefix,SNATIVEID id,WORD x,WORD y){SITEM* item=GLItemMan::GetInstance().GetItem(id);CString text;if(item&&x!=0xffff&&y!=0xffff)text.Format(kBotItemFmt,prefix,item->GetName(),x+1,y+1);else text.Format(kBotItemNoneFmt,prefix);return text;}
-void AddSectionBox(CAutoPilotWindow* parent,const UIRECT& rect){CBasicLineBox* sec=new CBasicLineBox;sec->CreateSub(parent,"BASIC_LINE_BOX_OPTION",UI_FLAG_XSIZE|UI_FLAG_YSIZE);sec->CreateBaseBoxOption("AUTO_PILOT_SCAN_RANGE_LINE");const UIRECT old=sec->GetLocalPos();sec->AlignSubControl(old,rect);sec->SetLocalPos(rect);sec->SetNoMessage(TRUE);parent->RegisterControl(sec);}
+void SetRectResize(CUIControl* ctrl,const UIRECT& rect){if(!ctrl)return;const UIRECT old=ctrl->GetLocalPos();const WORD flags=ctrl->GetAlignFlag();ctrl->SetAlignFlag(flags|UI_FLAG_XSIZE|UI_FLAG_YSIZE);ctrl->AlignSubControl(old,rect);ctrl->SetAlignFlag(flags);ctrl->SetLocalPos(rect);}
+CUIControl* AddSolidFill(CAutoPilotWindow* parent,const UIRECT& rect,D3DCOLOR color){
+ CUIControl* fill=new CUIControl;
+ fill->CreateSub(parent,"LIVE_SHOP_CART_DIVIDER",UI_FLAG_XSIZE|UI_FLAG_YSIZE);
+ fill->SetLocalPos(rect);
+ fill->SetDiffuse(color);
+ fill->SetNoMessage(TRUE);
+ parent->RegisterControl(fill);
+ return fill;
+}
+void AddStyledCard(CAutoPilotWindow* parent,CD3DFontPar* font,const UIRECT& rect,D3DCOLOR bodyColor,D3DCOLOR headerColor,D3DCOLOR borderColor,const char* title){
+ AddSolidFill(parent,rect,bodyColor);
+ AddSolidFill(parent,UIRECT(rect.left,rect.top,rect.sizeX,21.0f),headerColor);
+ AddSolidFill(parent,UIRECT(rect.left,rect.top,rect.sizeX,1.0f),borderColor);
+ AddSolidFill(parent,UIRECT(rect.left,rect.top+rect.sizeY-1.0f,rect.sizeX,1.0f),borderColor);
+ AddSolidFill(parent,UIRECT(rect.left,rect.top,1.0f,rect.sizeY),borderColor);
+ AddSolidFill(parent,UIRECT(rect.left+rect.sizeX-1.0f,rect.top,1.0f,rect.sizeY),borderColor);
+ AddSolidFill(parent,UIRECT(rect.left+1.0f,rect.top+21.0f,rect.sizeX-2.0f,1.0f),borderColor);
+ if(title&&title[0]){
+  CBasicTextBox* lbl=new CBasicTextBox;
+  lbl->CreateSub(parent,"AUTO_PILOT_HEADING_PARTY");
+  lbl->SetFont(font);
+  lbl->SetTextAlign(TEXT_ALIGN_LEFT|TEXT_ALIGN_CENTER_Y);
+  lbl->SetLocalPos(UIRECT(rect.left+10.0f,rect.top+1.0f,rect.sizeX-20.0f,19.0f));
+  lbl->SetOneLineText(title,NS_UITEXTCOLOR::GOLD);
+  lbl->SetNoMessage(TRUE);
+  parent->RegisterControl(lbl);
+ }
+}
 }
 CAutoPilotWindow::CAutoPilotWindow():m_pScanRangeStatic(NULL),m_pScanRangeProgressBar(NULL),m_pScanRangeDummyControl(NULL),m_pScanRangeTextBox(NULL),m_pApplyButton(NULL),m_pCloseButton(NULL),m_pToggleButton(NULL),m_follow(NULL),m_recast(NULL),m_pet(NULL),m_card(NULL),m_timeBar(NULL),m_quota(NULL),m_status(NULL),m_fRange(100),m_refreshTimer(0),m_bActive(FALSE),m_dirty(false),m_pagesInitialized(false),m_seenState(0){for(int i=0;i<4;++i){m_pages[i]=NULL;m_checks[i]=NULL;m_pageSelected[i]=false;}}
 CAutoPilotWindow::~CAutoPilotWindow(){}
 CBasicTextButton* CAutoPilotWindow::MakeButton(const char* xml,UIGUID id,const char* text){CBasicTextButton* button=new CBasicTextButton;button->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,id);button->CreateBaseButton(xml,CBasicTextButton::SIZE18,CBasicButton::CLICK_FLIP,text);RegisterControl(button);return button;}
 void CAutoPilotWindow::CreateSubControl(){
+ const UIRECT winOld=GetLocalPos();
+ const UIRECT winBounds(winOld.left,winOld.top,600.0f,382.0f);
+ SetRectResize(this,winBounds);
+
  CD3DFontPar* font=DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,9,_DEFAULT_FONT_SHADOW_FLAG);
- CBasicLineBox* box=new CBasicLineBox;box->CreateSub(this,"BASIC_LINE_BOX_WHITE",UI_FLAG_XSIZE|UI_FLAG_YSIZE);box->CreateBaseBoxWhite("AUTO_PILOT_WINDOW_REGION");RegisterControl(box);
- CUIControl* region=new CUIControl;region->CreateSub(this,"AUTO_PILOT_WINDOW_REGION_TEXTURE",UI_FLAG_XSIZE|UI_FLAG_YSIZE);region->SetVisibleSingle(TRUE);RegisterControl(region);region->AlignToControl(box,TRUE);
- box=new CBasicLineBox;box->CreateSub(this,"BASIC_LINE_BOX_QUEST_LIST",UI_FLAG_XSIZE|UI_FLAG_YSIZE);box->CreateBaseBoxQuestList("AUTO_PILOT_WINDOW_SETTING");RegisterControl(box);
- AddSectionBox(this,UIRECT(9,28,582,78));
- AddSectionBox(this,UIRECT(9,108,582,44));
- AddSectionBox(this,UIRECT(9,154,582,66));
- AddSectionBox(this,UIRECT(9,222,582,76));
- box=new CBasicLineBox;box->CreateSub(this,"BASIC_LINE_BOX_OPTION",UI_FLAG_XSIZE|UI_FLAG_YSIZE);box->CreateBaseBoxOption("AUTO_PILOT_SCAN_RANGE_LINE");RegisterControl(box);
- m_pScanRangeStatic=new CBasicTextBox;m_pScanRangeStatic->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_STATIC");m_pScanRangeStatic->SetFont(font);m_pScanRangeStatic->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_pScanRangeStatic->SetOneLineText(kBotRadius,NS_UITEXTCOLOR::GOLD);RegisterControl(m_pScanRangeStatic);
- m_pScanRangeProgressBar=new CBasicProgressBar;m_pScanRangeProgressBar->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_PROGRESS");m_pScanRangeProgressBar->CreateOverImage("AUTO_PILOT_SCAN_RANGE_PROGRESS_OVERIMAGE");RegisterControl(m_pScanRangeProgressBar);
- m_pScanRangeDummyControl=new CUIControl;m_pScanRangeDummyControl->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_PROGRESS_DUMMY",UI_FLAG_DEFAULT,AUTO_PILOT_SCAN_RANGE_PROGRESS);RegisterControl(m_pScanRangeDummyControl);
- m_pScanRangeTextBox=new CBasicTextBox;m_pScanRangeTextBox->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_VALUE");m_pScanRangeTextBox->SetFont(font);m_pScanRangeTextBox->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);RegisterControl(m_pScanRangeTextBox);
- auto caption=[this,font](const char* id,const char* text,D3DCOLOR color){CBasicTextBox* label=new CBasicTextBox;label->CreateSub(this,id);label->SetFont(font);label->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);label->SetOneLineText(text,color);RegisterControl(label);};
- caption("AUTO_PILOT_HEADING_ATTACK",kBotQuickTitle,NS_UITEXTCOLOR::GOLD);caption("AUTO_PILOT_PASSIVE_INFO",kBotPassiveInfo,NS_UITEXTCOLOR::SILVER);caption("AUTO_PILOT_HEADING_PARTY",kBotPartyTitle,NS_UITEXTCOLOR::GOLD);caption("AUTO_PILOT_HEADING_ITEMS",kBotItemsTitle,NS_UITEXTCOLOR::GOLD);caption("AUTO_PILOT_TIME_CARD_INFO",kBotTimeCard,NS_UITEXTCOLOR::SILVER);
- m_pApplyButton=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_APPLY_BUTTON,kBotApply);m_pCloseButton=MakeButton("AUTO_PILOT_BUTTON_CLOSE",AUTO_PILOT_CLOSE_BUTTON,kBotClose);m_pToggleButton=MakeButton("AUTO_PILOT_BUTTON_TOGGLE",AUTO_PILOT_TOGGLE_BUTTON,kBotStart);
- for(int i=0;i<4;++i){CString xml,text;xml.Format("AUTO_PILOT_PAGE_F%d",i+1);text.Format("F%d",i+1);m_pages[i]=MakeButton(xml,AUTO_PILOT_PAGE_FIRST+i,text);xml.Format("AUTO_PILOT_PAGE_CHECK_F%d",i+1);m_checks[i]=new CCheckBox;m_checks[i]->CreateSub(this,xml,UI_FLAG_DEFAULT,AUTO_PILOT_CHECK_FIRST+i);m_checks[i]->CreateSubControl("PLATINUM_CHECKBOX_OFF","PLATINUM_CHECKBOX_ON");RegisterControl(m_checks[i]);}
- m_follow=MakeButton("AUTO_PILOT_FOLLOW_LEADER",AUTO_PILOT_FOLLOW,kBotFollowOff);m_recast=MakeButton("AUTO_PILOT_AUTO_RECAST",AUTO_PILOT_RECAST,kBotRecastOn);m_pet=MakeButton("AUTO_PILOT_PET_FOOD",AUTO_PILOT_PET,ItemLabel(kBotPetLabel,NATIVEID_NULL(),0xffff,0xffff));m_card=MakeButton("AUTO_PILOT_BUFF_CARD",AUTO_PILOT_CARD,ItemLabel(kBotCardLabel,NATIVEID_NULL(),0xffff,0xffff));
- m_quota=new CBasicTextBox;m_quota->CreateSub(this,"AUTO_PILOT_QUOTA_TEXT");m_quota->SetFont(font);m_quota->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);RegisterControl(m_quota);
- m_timeBar=new CBasicProgressBar;m_timeBar->CreateSub(this,"AUTO_PILOT_TIME_BAR");m_timeBar->CreateOverImage("AUTO_PILOT_TIME_FILL");RegisterControl(m_timeBar);
- m_status=new CBasicTextBox;m_status->CreateSub(this,"AUTO_PILOT_STATUS_TEXT");m_status->SetFont(font);m_status->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);RegisterControl(m_status);RefreshOptions();
+
+ // Main dark backdrop
+ AddSolidFill(this,UIRECT(5.0f,22.0f,590.0f,354.0f),D3DCOLOR_ARGB(242,14,18,26));
+ AddSolidFill(this,UIRECT(5.0f,22.0f,590.0f,1.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(5.0f,375.0f,590.0f,1.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(5.0f,22.0f,1.0f,354.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(594.0f,22.0f,1.0f,354.0f),D3DCOLOR_ARGB(220,78,94,122));
+
+ // 4 distinct themed sections
+ AddStyledCard(this,font,UIRECT(12.0f,28.0f,576.0f,102.0f),
+  D3DCOLOR_ARGB(235,21,27,39),D3DCOLOR_ARGB(245,30,44,66),D3DCOLOR_ARGB(200,72,102,146),kBotSec1Title);
+ AddStyledCard(this,font,UIRECT(12.0f,136.0f,576.0f,58.0f),
+  D3DCOLOR_ARGB(235,19,31,34),D3DCOLOR_ARGB(245,25,48,54),D3DCOLOR_ARGB(200,60,114,124),kBotSec2Title);
+ AddStyledCard(this,font,UIRECT(12.0f,200.0f,576.0f,78.0f),
+  D3DCOLOR_ARGB(235,33,27,21),D3DCOLOR_ARGB(245,56,42,27),D3DCOLOR_ARGB(200,132,102,64),kBotSec3Title);
+ AddStyledCard(this,font,UIRECT(12.0f,284.0f,576.0f,58.0f),
+  D3DCOLOR_ARGB(235,24,22,35),D3DCOLOR_ARGB(245,40,34,62),D3DCOLOR_ARGB(200,96,86,144),kBotSec4Title);
+
+ // Section 1: Scan range slider + value box + F1..F4 quick pages
+ m_pScanRangeStatic=new CBasicTextBox;m_pScanRangeStatic->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_STATIC");m_pScanRangeStatic->SetFont(font);m_pScanRangeStatic->SetTextAlign(TEXT_ALIGN_LEFT|TEXT_ALIGN_CENTER_Y);m_pScanRangeStatic->SetLocalPos(UIRECT(22.0f,56.0f,78.0f,20.0f));m_pScanRangeStatic->SetOneLineText(kBotRadius,NS_UITEXTCOLOR::WHITE);RegisterControl(m_pScanRangeStatic);
+ m_pScanRangeProgressBar=new CBasicProgressBar;m_pScanRangeProgressBar->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_PROGRESS");m_pScanRangeProgressBar->CreateOverImage("AUTO_PILOT_SCAN_RANGE_PROGRESS_OVERIMAGE");SetRectResize(m_pScanRangeProgressBar,UIRECT(104.0f,63.0f,348.0f,6.0f));RegisterControl(m_pScanRangeProgressBar);
+ m_pScanRangeDummyControl=new CUIControl;m_pScanRangeDummyControl->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_PROGRESS_DUMMY",UI_FLAG_DEFAULT,AUTO_PILOT_SCAN_RANGE_PROGRESS);m_pScanRangeDummyControl->SetLocalPos(UIRECT(100.0f,55.0f,356.0f,22.0f));RegisterControl(m_pScanRangeDummyControl);
+ AddSolidFill(this,UIRECT(464.0f,55.0f,112.0f,22.0f),D3DCOLOR_ARGB(235,12,16,24));
+ AddSolidFill(this,UIRECT(464.0f,55.0f,112.0f,1.0f),D3DCOLOR_ARGB(200,90,122,168));
+ AddSolidFill(this,UIRECT(464.0f,76.0f,112.0f,1.0f),D3DCOLOR_ARGB(200,90,122,168));
+ AddSolidFill(this,UIRECT(464.0f,55.0f,1.0f,22.0f),D3DCOLOR_ARGB(200,90,122,168));
+ AddSolidFill(this,UIRECT(575.0f,55.0f,1.0f,22.0f),D3DCOLOR_ARGB(200,90,122,168));
+ m_pScanRangeTextBox=new CBasicTextBox;m_pScanRangeTextBox->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_VALUE");m_pScanRangeTextBox->SetFont(font);m_pScanRangeTextBox->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_pScanRangeTextBox->SetLocalPos(UIRECT(466.0f,57.0f,108.0f,18.0f));RegisterControl(m_pScanRangeTextBox);
+
+ auto caption=[this,font](const char* id,const UIRECT& rect,int align,const char* text,D3DCOLOR color){CBasicTextBox* label=new CBasicTextBox;label->CreateSub(this,id);label->SetFont(font);label->SetTextAlign(align);label->SetLocalPos(rect);label->SetOneLineText(text,color);label->SetNoMessage(TRUE);RegisterControl(label);};
+ caption("AUTO_PILOT_HEADING_ATTACK",UIRECT(22.0f,84.0f,84.0f,20.0f),TEXT_ALIGN_LEFT|TEXT_ALIGN_CENTER_Y,kBotQuickTitle,NS_UITEXTCOLOR::WHITE);
+ caption("AUTO_PILOT_PASSIVE_INFO",UIRECT(22.0f,108.0f,554.0f,16.0f),TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y,kBotPassiveInfo,NS_UITEXTCOLOR::SILVER);
+
+ for(int i=0;i<4;++i){
+  CString xml,text;
+  const float baseX=112.0f+i*116.0f;
+  xml.Format("AUTO_PILOT_PAGE_CHECK_F%d",i+1);
+  m_checks[i]=new CCheckBox;m_checks[i]->CreateSub(this,xml,UI_FLAG_DEFAULT,AUTO_PILOT_CHECK_FIRST+i);m_checks[i]->CreateSubControl("PLATINUM_CHECKBOX_OFF","PLATINUM_CHECKBOX_ON");m_checks[i]->SetLocalPos(UIRECT(baseX,86.0f,16.0f,16.0f));RegisterControl(m_checks[i]);
+  xml.Format("AUTO_PILOT_PAGE_F%d",i+1);text.Format("F%d",i+1);
+  m_pages[i]=MakeButton(xml,AUTO_PILOT_PAGE_FIRST+i,text);SetRectResize(m_pages[i],UIRECT(baseX+22.0f,85.0f,78.0f,18.0f));
+ }
+
+ // Section 2: Party & Buff
+ m_follow=MakeButton("AUTO_PILOT_FOLLOW_LEADER",AUTO_PILOT_FOLLOW,kBotFollowOff);SetRectResize(m_follow,UIRECT(22.0f,165.0f,272.0f,20.0f));
+ m_recast=MakeButton("AUTO_PILOT_AUTO_RECAST",AUTO_PILOT_RECAST,kBotRecastOn);SetRectResize(m_recast,UIRECT(306.0f,165.0f,272.0f,20.0f));
+
+ // Section 3: Auto Items
+ m_pet=MakeButton("AUTO_PILOT_PET_FOOD",AUTO_PILOT_PET,ItemLabel(kBotPetLabel,NATIVEID_NULL(),0xffff,0xffff));SetRectResize(m_pet,UIRECT(22.0f,227.0f,556.0f,20.0f));
+ m_card=MakeButton("AUTO_PILOT_BUFF_CARD",AUTO_PILOT_CARD,ItemLabel(kBotCardLabel,NATIVEID_NULL(),0xffff,0xffff));SetRectResize(m_card,UIRECT(22.0f,251.0f,556.0f,20.0f));
+
+ // Section 4: Quota & Status
+ m_quota=new CBasicTextBox;m_quota->CreateSub(this,"AUTO_PILOT_QUOTA_TEXT");m_quota->SetFont(font);m_quota->SetTextAlign(TEXT_ALIGN_RIGHT|TEXT_ALIGN_CENTER_Y);m_quota->SetLocalPos(UIRECT(210.0f,285.0f,368.0f,19.0f));RegisterControl(m_quota);
+ m_timeBar=new CBasicProgressBar;m_timeBar->CreateSub(this,"AUTO_PILOT_TIME_BAR");m_timeBar->CreateOverImage("AUTO_PILOT_TIME_FILL");SetRectResize(m_timeBar,UIRECT(22.0f,311.0f,556.0f,8.0f));RegisterControl(m_timeBar);
+ m_status=new CBasicTextBox;m_status->CreateSub(this,"AUTO_PILOT_STATUS_TEXT");m_status->SetFont(font);m_status->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_status->SetLocalPos(UIRECT(22.0f,322.0f,556.0f,18.0f));RegisterControl(m_status);
+
+ // Footer buttons
+ m_pToggleButton=MakeButton("AUTO_PILOT_BUTTON_TOGGLE",AUTO_PILOT_TOGGLE_BUTTON,kBotStart);SetRectResize(m_pToggleButton,UIRECT(72.0f,349.0f,136.0f,20.0f));
+ m_pApplyButton=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_APPLY_BUTTON,kBotApply);SetRectResize(m_pApplyButton,UIRECT(232.0f,349.0f,136.0f,20.0f));
+ m_pCloseButton=MakeButton("AUTO_PILOT_BUTTON_CLOSE",AUTO_PILOT_CLOSE_BUTTON,kBotClose);SetRectResize(m_pCloseButton,UIRECT(392.0f,349.0f,136.0f,20.0f));
+
+ RefreshOptions();
 }
 void CAutoPilotWindow::SetPageSelected(int page,bool selected){if(page<0||page>=4)return;m_pageSelected[page]=selected;m_pagesInitialized=true;m_dirty=true;RefreshOptions();}
 void CAutoPilotWindow::RestoreSelectedPages(){if(m_pagesInitialized)return;for(int i=0;i<GLAUTOBOT_SKILL_SLOTS;++i)if(m_options.attackSkills[i].IsValidNativeID()||m_options.supportSkills[i].IsValidNativeID())m_pageSelected[i/10]=true;m_pagesInitialized=true;}

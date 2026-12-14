@@ -8588,22 +8588,72 @@ HRESULT GLChar::MsgReqRegisterCodex ( NET_MSG_GENERIC* nmg )
 	if ( !IsValidBody() )	return E_FAIL;
 
 	GLMSG::SNET_REGISTER_CODEX *pNetMsg = (GLMSG::SNET_REGISTER_CODEX *) nmg;
-
 	GLMSG::SNET_REGISTER_CODEX_FB NetMsgFB;
 
-	WORD wPosX;
-	WORD wPosY;
+	SCODEX_CHAR_DATA_MAP_ITER iter_codex_done = m_mapCodexDone.find( pNetMsg->sActivityID );
+	if ( iter_codex_done != m_mapCodexDone.end() )
+	{
+		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_DONE;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return E_FAIL;
+	}
 
-	SINVENITEM* pInvenItem = m_cInventory.FindItem ( pNetMsg->sItemID, pNetMsg->wGrade, pNetMsg->wQuantity);
+	SCODEX_CHAR_DATA_MAP_ITER iter_codex_prog = m_mapCodexProg.find( pNetMsg->sActivityID );
+	if ( iter_codex_prog == m_mapCodexProg.end() )
+	{
+		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_NOBOX;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return E_FAIL;
+	}
+
+	// Authoritatively resolve required grade and quantity from server-side Codex entry
+	const SCODEX_CHAR_DATA& sCodex = (*iter_codex_prog).second;
+	bool bMatchedSlot = false;
+	bool bAnyAlreadyDone = false;
+	WORD wReqGrade = 0;
+	WORD wReqQty = 1;
+
+	auto checkSlot = [&](const SNATIVEID& slotId, DWORD slotDone, WORD slotGrade, WORD slotQty, bool exactGrade) {
+		if ( bMatchedSlot ) return;
+		if ( !slotId.IsValidNativeID() || slotId != pNetMsg->sItemID ) return;
+		if ( exactGrade && slotGrade != pNetMsg->wGrade ) return;
+		if ( slotDone == 1 ) { bAnyAlreadyDone = true; return; }
+		bMatchedSlot = true;
+		wReqGrade = slotGrade;
+		wReqQty = (slotQty == 0) ? 1 : slotQty;
+	};
+
+	// First pass: exact item + grade match
+	checkSlot(sCodex.sidProgressItem1, sCodex.dwProgressItemDone1, sCodex.wItemGrade1, sCodex.wQuantity1, true);
+	checkSlot(sCodex.sidProgressItem2, sCodex.dwProgressItemDone2, sCodex.wItemGrade2, sCodex.wQuantity2, true);
+	checkSlot(sCodex.sidProgressItem3, sCodex.dwProgressItemDone3, sCodex.wItemGrade3, sCodex.wQuantity3, true);
+	checkSlot(sCodex.sidProgressItem4, sCodex.dwProgressItemDone4, sCodex.wItemGrade4, sCodex.wQuantity4, true);
+	checkSlot(sCodex.sidProgressItem5, sCodex.dwProgressItemDone5, sCodex.wItemGrade5, sCodex.wQuantity5, true);
+
+	// Fallback pass: matching item ID in an undone slot
+	if ( !bMatchedSlot )
+	{
+		checkSlot(sCodex.sidProgressItem1, sCodex.dwProgressItemDone1, sCodex.wItemGrade1, sCodex.wQuantity1, false);
+		checkSlot(sCodex.sidProgressItem2, sCodex.dwProgressItemDone2, sCodex.wItemGrade2, sCodex.wQuantity2, false);
+		checkSlot(sCodex.sidProgressItem3, sCodex.dwProgressItemDone3, sCodex.wItemGrade3, sCodex.wQuantity3, false);
+		checkSlot(sCodex.sidProgressItem4, sCodex.dwProgressItemDone4, sCodex.wItemGrade4, sCodex.wQuantity4, false);
+		checkSlot(sCodex.sidProgressItem5, sCodex.dwProgressItemDone5, sCodex.wItemGrade5, sCodex.wQuantity5, false);
+	}
+
+	if ( !bMatchedSlot )
+	{
+		NetMsgFB.emFB = bAnyAlreadyDone ? EMREQ_REGISTER_CODEX_FB_DONE : EMREQ_REGISTER_CODEX_FB_NOBOX;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return E_FAIL;
+	}
+
+	SINVENITEM* pInvenItem = m_cInventory.FindItem ( pNetMsg->sItemID, wReqGrade, wReqQty );
 	if ( !pInvenItem )
 	{
 		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_NOITEM;
 		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 		return E_FAIL;
 	}
-
-	wPosX = pInvenItem->wPosX;
-	wPosY = pInvenItem->wPosY;
 
 	SITEM* pItem = GLItemMan::GetInstance().GetItem ( pInvenItem->sItemCustom.sNativeID );
 	if ( !pItem )
@@ -8612,96 +8662,44 @@ HRESULT GLChar::MsgReqRegisterCodex ( NET_MSG_GENERIC* nmg )
 		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 		return E_FAIL;
 	}
-	
-	UINT cGRADE = pInvenItem->sItemCustom.GETGRADE ( EMGRINDING_NONE );
-	
-	bool bReturn = false;
-	
-	SCODEX_CHAR_DATA_MAP_ITER iter_codex_done = m_mapCodexDone.find( pNetMsg->sActivityID );
-	if ( iter_codex_done != m_mapCodexDone.end() )
+
+	const WORD wPosX = pInvenItem->wPosX;
+	const WORD wPosY = pInvenItem->wPosY;
+	const WORD wGrade = static_cast<WORD>( pInvenItem->sItemCustom.GETGRADE ( EMGRINDING_NONE ) );
+
+	if ( !DoCodexRegisterItem( pNetMsg->sItemID, pNetMsg->sActivityID, wReqQty, wGrade ) )
 	{
 		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_DONE;
 		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 		return E_FAIL;
 	}
-	
-	SCODEX_CHAR_DATA_MAP_ITER iter_codex_prog = m_mapCodexProg.find( pNetMsg->sActivityID );
-	if ( iter_codex_prog != m_mapCodexProg.end() )
+
+	// Deduct only the required quantity (preserve remainder in stack)
+	GLITEMLMT::GetInstance().ReqItemRoute ( pInvenItem->sItemCustom, ID_CHAR, m_dwCharID, ID_CHAR, 0, EMITEM_ROUTE_DELETE, wReqQty );
+
+	if ( pInvenItem->sItemCustom.wTurnNum > wReqQty )
 	{
-		SCODEX_CHAR_DATA& scodex_char_data = (*iter_codex_prog).second;
-		
-		if ( scodex_char_data.sidProgressItem1 == pNetMsg->sItemID )
-		{
-			if ( scodex_char_data.dwProgressItemDone1 == 1 )
-			{
-				bReturn = true;
-			}
-		}
-		if ( scodex_char_data.sidProgressItem2 == pNetMsg->sItemID )
-		{
-			if ( scodex_char_data.dwProgressItemDone2 == 1 )
-			{
-				bReturn = true;
-			}
-		}
-		if ( scodex_char_data.sidProgressItem3 == pNetMsg->sItemID )
-		{
-			if ( scodex_char_data.dwProgressItemDone3 == 1 )
-			{
-				bReturn = true;
-			}
-		}
-		if ( scodex_char_data.sidProgressItem4 == pNetMsg->sItemID )
-		{
-			if ( scodex_char_data.dwProgressItemDone4 == 1 )
-			{
-				bReturn = true;
-			}
-		}
-		if ( scodex_char_data.sidProgressItem5 == pNetMsg->sItemID )
-		{
-			if ( scodex_char_data.dwProgressItemDone5 == 1 )
-			{
-				bReturn = true;
-			}
-		}
+		pInvenItem->sItemCustom.wTurnNum -= wReqQty;
+		GLMSG::SNETPC_INVEN_DRUG_UPDATE NetMsg_Inven_Update;
+		NetMsg_Inven_Update.wPosX = wPosX;
+		NetMsg_Inven_Update.wPosY = wPosY;
+		NetMsg_Inven_Update.wTurnNum = pInvenItem->sItemCustom.wTurnNum;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsg_Inven_Update);
 	}
-	
-	if ( bReturn ) 
+	else
 	{
-		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_DONE;
-		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
-		return E_FAIL;
+		m_cInventory.DeleteItem ( wPosX, wPosY );
+		GLMSG::SNETPC_INVEN_DELETE NetMsg_Inven_Delete;
+		NetMsg_Inven_Delete.wPosX = wPosX;
+		NetMsg_Inven_Delete.wPosY = wPosY;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsg_Inven_Delete);
 	}
-	
-	DoCodexRegisterItem( pNetMsg->sItemID, pNetMsg->sActivityID, pNetMsg->wQuantity, cGRADE );
-	/*{
-		NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_NOBOX;
-		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
-		return E_FAIL;
-	}*/
 
-	//	상자 삭제 로그.
-	GLITEMLMT::GetInstance().ReqItemRoute ( pInvenItem->sItemCustom, ID_CHAR, m_dwCharID, ID_CHAR, 0, EMITEM_ROUTE_DELETE, pInvenItem->sItemCustom.wTurnNum );
-
-	//	Note : 상자 아이템 삭제.
-	//
-	m_cInventory.DeleteItem ( wPosX, wPosY );
-
-	//	[자신에게] 인밴에 아이탬 제거.
-	GLMSG::SNETPC_INVEN_DELETE NetMsg_Inven_Delete;
-	NetMsg_Inven_Delete.wPosX = wPosX;
-	NetMsg_Inven_Delete.wPosY = wPosY;
-	GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsg_Inven_Delete);
-
-	//	Note : 상자를 성공적으로 열었음.
-	//
 	NetMsgFB.emFB = EMREQ_REGISTER_CODEX_FB_OK;
 	GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 
 	return S_OK;
-}
-// Contribution Item - JX
+}// Contribution Item - JX
 HRESULT GLChar::MsgReqCardContribution ( NET_MSG_GENERIC* nmg )
 {
 	GLMSG::SNETPC_CARD_CONTRIBUTION *pNetMsg = (GLMSG::SNETPC_CARD_CONTRIBUTION *)nmg;

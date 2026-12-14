@@ -374,22 +374,29 @@ void SCODEX_CHAR_DATA::Assign( SCODEX_FILE_DATA& sactivity_file_data )
 	emType = sactivity_file_data.emType;
 	
 	/*Item Codex, Jhoniex 2/5/2024*/
-	dwProgressMax = 5;
+	sidProgressItem1 = sactivity_file_data.sidMobKill;
+	sidProgressItem2 = sactivity_file_data.sidMapKill;
+	sidProgressItem3 = sactivity_file_data.sidMapReach;
+	sidProgressItem4 = sactivity_file_data.sidItemGet;
+	sidProgressItem5 = sactivity_file_data.sidItemUse;
 
-	if ( sactivity_file_data.wProgressItemUse == 0 )
-		dwProgressMax = 4;
-	if ( sactivity_file_data.wProgressItemGet == 0 )
-		dwProgressMax = 3;
-	if ( sactivity_file_data.wProgressMapReach == 0 )
-		dwProgressMax = 2;
-	if ( sactivity_file_data.wProgressMapKill == 0 )
-		dwProgressMax = 1;
-	
-	wQuantity1 = sactivity_file_data.wProgressMobKill;
-	wQuantity2 = sactivity_file_data.wProgressMapKill;
-	wQuantity3 = sactivity_file_data.wProgressMapReach;
-	wQuantity4 = sactivity_file_data.wProgressItemGet;
-	wQuantity5 = sactivity_file_data.wProgressItemUse;
+	auto normQty = [](const SNATIVEID& sid, WORD rawQty) -> WORD {
+		if ( !sid.IsValidNativeID() ) return 0;
+		return (rawQty == 0) ? 1 : rawQty;
+	};
+	wQuantity1 = normQty(sidProgressItem1, sactivity_file_data.wProgressMobKill);
+	wQuantity2 = normQty(sidProgressItem2, sactivity_file_data.wProgressMapKill);
+	wQuantity3 = normQty(sidProgressItem3, sactivity_file_data.wProgressMapReach);
+	wQuantity4 = normQty(sidProgressItem4, sactivity_file_data.wProgressItemGet);
+	wQuantity5 = normQty(sidProgressItem5, sactivity_file_data.wProgressItemUse);
+
+	dwProgressMax = 0;
+	if ( sidProgressItem1.IsValidNativeID() ) dwProgressMax++;
+	if ( sidProgressItem2.IsValidNativeID() ) dwProgressMax++;
+	if ( sidProgressItem3.IsValidNativeID() ) dwProgressMax++;
+	if ( sidProgressItem4.IsValidNativeID() ) dwProgressMax++;
+	if ( sidProgressItem5.IsValidNativeID() ) dwProgressMax++;
+	if ( dwProgressMax == 0 ) dwProgressMax = 1;
 	
 	wItemGrade1 = sactivity_file_data.wItemGrade1;
 	wItemGrade2 = sactivity_file_data.wItemGrade2;
@@ -399,12 +406,6 @@ void SCODEX_CHAR_DATA::Assign( SCODEX_FILE_DATA& sactivity_file_data )
 	
 	dwProgressNow = 0;
 	sidProgress = sactivity_file_data.sidMobKill;
-	
-	sidProgressItem1 = sactivity_file_data.sidMobKill;
-	sidProgressItem2 = sactivity_file_data.sidMapKill;
-	sidProgressItem3 = sactivity_file_data.sidMapReach;
-	sidProgressItem4 = sactivity_file_data.sidItemGet;
-	sidProgressItem5 = sactivity_file_data.sidItemUse;
 
 	dwProgressItemDone1 = 0;
 	dwProgressItemDone2 = 0;
@@ -497,57 +498,42 @@ void SCODEX_CHAR_DATA::Correction( SCODEX_FILE_DATA& sactivity_file_data )
 	//CDebugSet::ErrorVersion( "Not Assign %d", sactivity_file_data.dwCodexID );
 	
 	/*Item Codex, Jhoniex 2/5/2024*/
-	/*reset data every open meaning kung ilan yung progress*/
-	dwProgressMax = 5;
+	sidProgressItem1 = sactivity_file_data.sidMobKill;
+	sidProgressItem2 = sactivity_file_data.sidMapKill;
+	sidProgressItem3 = sactivity_file_data.sidMapReach;
+	sidProgressItem4 = sactivity_file_data.sidItemGet;
+	sidProgressItem5 = sactivity_file_data.sidItemUse;
 
-	if ( sactivity_file_data.wProgressItemUse == 0 )
-		dwProgressMax = 4;
-	if ( sactivity_file_data.wProgressItemGet == 0 )
-		dwProgressMax = 3;
-	if ( sactivity_file_data.wProgressMapReach == 0 )
-		dwProgressMax = 2;
-	if ( sactivity_file_data.wProgressMapKill == 0 )
-		dwProgressMax = 1;
-	
-	
-	//it means if ever hindi pa done ng player yung codex registration and naka 1 yung enable/disable or quantity
-	//matic = 0 or undone
-	//dapat make sure ka talga to enable/disable dun sa codex dapat naka 1 palagi pag mag lagay ka item req pero for double checking purpose nalang po both client and server side
-	if ( dwProgressItemDone1 != 1 && sactivity_file_data.wProgressMobKill == 1 )
-		dwProgressItemDone1 = 0;
-	if ( dwProgressItemDone2 != 1 && sactivity_file_data.wProgressMapKill == 1 )
-		dwProgressItemDone2 = 0;
-	if ( dwProgressItemDone3 != 1 && sactivity_file_data.wProgressMapReach == 1 )
-		dwProgressItemDone3 = 0;
-	if ( dwProgressItemDone4 != 1 && sactivity_file_data.wProgressItemGet == 1 )
-		dwProgressItemDone4 = 0;
-	if ( dwProgressItemDone5 != 1 && sactivity_file_data.wProgressItemUse == 1 )
-		dwProgressItemDone5 = 0;
-	
-	/*Codex correction, jhoniex*/
-	if ( sidProgressItem1 != sactivity_file_data.sidMobKill)
-		sidProgressItem1 = sactivity_file_data.sidMobKill;
-	if ( sidProgressItem2 != sactivity_file_data.sidMapKill)
-		sidProgressItem2 = sactivity_file_data.sidMapKill;
-	if ( sidProgressItem3 != sactivity_file_data.sidMapReach)
-		sidProgressItem3 = sactivity_file_data.sidMapReach;
-	if ( sidProgressItem4 != sactivity_file_data.sidItemGet)
-		sidProgressItem4 = sactivity_file_data.sidItemGet;
-	if ( sidProgressItem5 != sactivity_file_data.sidItemUse)
-		sidProgressItem5 = sactivity_file_data.sidItemUse;
-	
-	
-	
-	if ( wItemGrade1 != sactivity_file_data.wItemGrade1 )
-		wItemGrade1 = sactivity_file_data.wItemGrade1;
-	if ( wItemGrade2 != sactivity_file_data.wItemGrade2 )
-		wItemGrade2 = sactivity_file_data.wItemGrade2;
-	if ( wItemGrade3 != sactivity_file_data.wItemGrade3 )
-		wItemGrade3 = sactivity_file_data.wItemGrade3;
-	if ( wItemGrade4 != sactivity_file_data.wItemGrade4 )
-		wItemGrade4 = sactivity_file_data.wItemGrade4;
-	if ( wItemGrade5 != sactivity_file_data.wItemGrade5 )
-		wItemGrade5 = sactivity_file_data.wItemGrade5;
+	auto normQty = [](const SNATIVEID& sid, WORD rawQty) -> WORD {
+		if ( !sid.IsValidNativeID() ) return 0;
+		return (rawQty == 0) ? 1 : rawQty;
+	};
+	wQuantity1 = normQty(sidProgressItem1, sactivity_file_data.wProgressMobKill);
+	wQuantity2 = normQty(sidProgressItem2, sactivity_file_data.wProgressMapKill);
+	wQuantity3 = normQty(sidProgressItem3, sactivity_file_data.wProgressMapReach);
+	wQuantity4 = normQty(sidProgressItem4, sactivity_file_data.wProgressItemGet);
+	wQuantity5 = normQty(sidProgressItem5, sactivity_file_data.wProgressItemUse);
+
+	wItemGrade1 = sactivity_file_data.wItemGrade1;
+	wItemGrade2 = sactivity_file_data.wItemGrade2;
+	wItemGrade3 = sactivity_file_data.wItemGrade3;
+	wItemGrade4 = sactivity_file_data.wItemGrade4;
+	wItemGrade5 = sactivity_file_data.wItemGrade5;
+
+	if ( !sidProgressItem1.IsValidNativeID() ) dwProgressItemDone1 = 0;
+	if ( !sidProgressItem2.IsValidNativeID() ) dwProgressItemDone2 = 0;
+	if ( !sidProgressItem3.IsValidNativeID() ) dwProgressItemDone3 = 0;
+	if ( !sidProgressItem4.IsValidNativeID() ) dwProgressItemDone4 = 0;
+	if ( !sidProgressItem5.IsValidNativeID() ) dwProgressItemDone5 = 0;
+
+	dwProgressMax = 0;
+	dwProgressNow = 0;
+	if ( sidProgressItem1.IsValidNativeID() ) { dwProgressMax++; if ( dwProgressItemDone1 == 1 ) dwProgressNow++; }
+	if ( sidProgressItem2.IsValidNativeID() ) { dwProgressMax++; if ( dwProgressItemDone2 == 1 ) dwProgressNow++; }
+	if ( sidProgressItem3.IsValidNativeID() ) { dwProgressMax++; if ( dwProgressItemDone3 == 1 ) dwProgressNow++; }
+	if ( sidProgressItem4.IsValidNativeID() ) { dwProgressMax++; if ( dwProgressItemDone4 == 1 ) dwProgressNow++; }
+	if ( sidProgressItem5.IsValidNativeID() ) { dwProgressMax++; if ( dwProgressItemDone5 == 1 ) dwProgressNow++; }
+	if ( dwProgressMax == 0 ) dwProgressMax = 1;
 	/*switch ( emType )
 	{
 	case EMCODEX_TYPE_REACH_LEVEL:

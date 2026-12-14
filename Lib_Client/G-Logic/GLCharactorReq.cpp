@@ -8605,6 +8605,7 @@ void GLCharacter::ReqOpenGacha ( SNATIVEID sItemID, bool bDraw )
 /* Codex, Archie 02/16/24 */
 void GLCharacter::ReqCodexRegister ( SNATIVEID sItemID, DWORD m_dwActivityID, WORD wGrade, WORD wQuantity )
 {
+	if ( wQuantity == 0 ) wQuantity = 1;
 	SINVENITEM* pInvenItem = m_cInventory.FindItem ( sItemID, wGrade, wQuantity );
 	if ( !pInvenItem )
 	{

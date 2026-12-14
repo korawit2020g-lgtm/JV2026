@@ -12,7 +12,9 @@
 #include "../../Lib_Client/G-Logic/GLParty.h"
 #include "../../Lib_Client/G-Logic/GLGaeaClient.h"
 #include "../../Lib_Engine/DxCommon/d3dfont.h"
+#include "../../Lib_Engine/DxCommon/DxClubMan.h"
 #include "../../Lib_Engine/Core/NSRParam.h"
+#include <math.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -24,11 +26,17 @@ CPartyFinderSlot::CPartyFinderSlot ()
 	, m_pTextLeaderInfo3(NULL)
 	, m_pTextLeaderInfo4(NULL)
 	, m_pTextLeaderInfo5(NULL)
+	, m_pGuildMark(NULL)
+	, m_pGuildRowBg(NULL)
+	, m_pGuildRowLine(NULL)
+	, m_pBaseLineBox(NULL)
 	, m_pSelectImage(NULL)
 	, m_pButtonJoin(NULL)
 	, m_dwPartyID(PARTY_NULL)
+	, m_dwMarkVer(0)
 	, m_bGuildMode(false)
 	, m_bGuildOnline(false)
+	, m_bGuildLayout(false)
 {
 	for( int i=0; i<GLSCHOOL_NUM; ++i )
 	{
@@ -49,10 +57,29 @@ void CPartyFinderSlot::CreateSubControl ()
 {
 	CD3DFontPar* pFont9 = DxFontMan::GetInstance().LoadDxFont ( _DEFAULT_FONT, 9, _DEFAULT_FONT_SHADOW_FLAG );
 
-	CBasicLineBox* pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SLOT_LINEBOX" );
-	RegisterControl ( pBasicLineBox );
+	m_pBaseLineBox = new CBasicLineBox;
+	m_pBaseLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	m_pBaseLineBox->CreateBaseBoxQuestList( "PARTY_FINDER_SLOT_LINEBOX" );
+	RegisterControl ( m_pBaseLineBox );
+
+	m_pGuildRowBg = new CUIControl;
+	m_pGuildRowBg->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	m_pGuildRowBg->SetVisibleSingle ( FALSE );
+	m_pGuildRowBg->SetNoMessage ( TRUE );
+	RegisterControl ( m_pGuildRowBg );
+
+	m_pGuildRowLine = new CUIControl;
+	m_pGuildRowLine->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+	m_pGuildRowLine->SetVisibleSingle ( FALSE );
+	m_pGuildRowLine->SetNoMessage ( TRUE );
+	RegisterControl ( m_pGuildRowLine );
+
+	m_pGuildMark = new CUIControl;
+	m_pGuildMark->CreateSub ( this, "LIVE_SHOP_CART_DIVIDER", UI_FLAG_DEFAULT );
+	m_pGuildMark->SetUseRender ( TRUE );
+	m_pGuildMark->SetVisibleSingle ( FALSE );
+	m_pGuildMark->SetNoMessage ( TRUE );
+	RegisterControl ( m_pGuildMark );
 
 	m_pSelectImage = new CBasicLineBox;
 	m_pSelectImage->CreateSub ( this, "BASIC_LINE_BOX_WHITE", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
@@ -254,17 +281,151 @@ void CPartyFinderSlot::DataSet( const SPARTY_FINDER_RESULT* pParty )
 	m_dwPartyID = pParty->dwPartyID;
 }
 
+void CPartyFinderSlot::ConfigureGuildLayout( bool bAlternate )
+{
+	m_bGuildLayout = true;
+	const UIRECT rcRow( 0.0f, 0.0f, 536.0f, 44.0f );
+
+	if ( m_pBaseLineBox )
+		m_pBaseLineBox->SetVisibleSingle ( FALSE );
+
+	if ( m_pGuildRowBg )
+	{
+		m_pGuildRowBg->SetLocalPos ( rcRow );
+		m_pGuildRowBg->SetDiffuse ( bAlternate ? D3DCOLOR_ARGB(225, 22, 29, 41) : D3DCOLOR_ARGB(225, 16, 21, 31) );
+		m_pGuildRowBg->SetVisibleSingle ( TRUE );
+	}
+
+	if ( m_pGuildRowLine )
+	{
+		m_pGuildRowLine->SetLocalPos ( UIRECT( 0.0f, 43.0f, 536.0f, 1.0f ) );
+		m_pGuildRowLine->SetDiffuse ( D3DCOLOR_ARGB(170, 56, 74, 102) );
+		m_pGuildRowLine->SetVisibleSingle ( TRUE );
+	}
+
+	if ( m_pSelectImage )
+	{
+		const UIRECT oldSel = m_pSelectImage->GetLocalPos();
+		m_pSelectImage->AlignSubControl ( oldSel, rcRow );
+		m_pSelectImage->SetLocalPos ( rcRow );
+	}
+
+	if ( m_pGuildMark )
+	{
+		m_pGuildMark->SetLocalPos ( UIRECT( 10.0f, 16.0f, 16.0f, 11.0f ) );
+		m_pGuildMark->SetVisibleSingle ( FALSE );
+	}
+
+	// Columns aligned with table header:
+	// [0..34] Mark | [36..170] Guild Name | [172..276] Leader | [278..346] Rank | [348..414] Members | [416..472] Status | [474..532] Apply
+	if ( m_pTextLeaderInfo1 )
+	{
+		m_pTextLeaderInfo1->SetLocalPos ( UIRECT( 36.0f, 12.0f, 134.0f, 20.0f ) );
+		m_pTextLeaderInfo1->SetTextAlign ( TEXT_ALIGN_LEFT | TEXT_ALIGN_CENTER_Y );
+	}
+	if ( m_pTextLeaderInfo2 )
+	{
+		m_pTextLeaderInfo2->SetLocalPos ( UIRECT( 172.0f, 12.0f, 104.0f, 20.0f ) );
+		m_pTextLeaderInfo2->SetTextAlign ( TEXT_ALIGN_LEFT | TEXT_ALIGN_CENTER_Y );
+	}
+	if ( m_pTextLeaderInfo4 )
+	{
+		m_pTextLeaderInfo4->SetLocalPos ( UIRECT( 278.0f, 12.0f, 68.0f, 20.0f ) );
+		m_pTextLeaderInfo4->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
+	}
+	if ( m_pTextLeaderInfo5 )
+	{
+		m_pTextLeaderInfo5->SetLocalPos ( UIRECT( 348.0f, 12.0f, 66.0f, 20.0f ) );
+		m_pTextLeaderInfo5->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
+	}
+	if ( m_pTextLeaderInfo3 )
+	{
+		m_pTextLeaderInfo3->SetLocalPos ( UIRECT( 416.0f, 12.0f, 56.0f, 20.0f ) );
+		m_pTextLeaderInfo3->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
+	}
+	if ( m_pButtonJoin )
+	{
+		const UIRECT oldBtn = m_pButtonJoin->GetLocalPos();
+		const UIRECT newBtn( 474.0f, 13.0f, 56.0f, 18.0f );
+		m_pButtonJoin->AlignSubControl ( oldBtn, newBtn );
+		m_pButtonJoin->SetLocalPos ( newBtn );
+	}
+}
+
+HRESULT CPartyFinderSlot::Render ( LPDIRECT3DDEVICEQ pd3dDevice )
+{
+	if ( !IsVisible() ) return S_OK;
+
+	if ( m_pGuildMark )
+		m_pGuildMark->SetVisibleSingle ( FALSE );
+
+	HRESULT hr = CUIGroup::Render ( pd3dDevice );
+	if ( FAILED( hr ) ) return hr;
+
+	if ( m_bGuildMode && m_bGuildLayout && m_pGuildMark && m_dwPartyID != PARTY_NULL && m_dwPartyID != CLUB_NULL )
+	{
+		GLCharacter* pChar = GLGaeaClient::GetInstance().GetCharacter();
+		if ( pChar )
+		{
+			const int nServer = static_cast<int>( pChar->m_dwServerID );
+			const DxClubMan::DXDATA& sMarkData = DxClubMan::GetInstance().GetClubData ( pd3dDevice, nServer, static_cast<int>(m_dwPartyID), m_dwMarkVer );
+			if ( sMarkData.pddsTexture )
+			{
+				m_pGuildMark->SetVisibleSingle ( TRUE );
+				m_pGuildMark->SetDiffuse ( D3DCOLOR_ARGB(255, 255, 255, 255) );
+				m_pGuildMark->SetTexturePos ( 0, sMarkData.vTex_1_LU );
+				m_pGuildMark->SetTexturePos ( 1, sMarkData.vTex_2_RU );
+				m_pGuildMark->SetTexturePos ( 3, sMarkData.vTex_3_LD );
+				m_pGuildMark->SetTexturePos ( 2, sMarkData.vTex_4_RD );
+				const UIRECT& rcGlobal = m_pGuildMark->GetGlobalPos ();
+				m_pGuildMark->SetGlobalPos ( UIRECT( ceil(rcGlobal.left), ceil(rcGlobal.top), ceil(rcGlobal.sizeX), ceil(rcGlobal.sizeY) ) );
+				m_pGuildMark->SetTexture ( sMarkData.pddsTexture );
+				hr = m_pGuildMark->Render ( pd3dDevice );
+			}
+		}
+	}
+
+	return hr;
+}
+
 void CPartyFinderSlot::DataSetGuild( const SGuildFinderRow* guild )
 {
     DataReset();
     if (!guild) return;
-    m_bGuildMode = true; m_bGuildOnline = guild->leaderOnline != FALSE; m_dwPartyID = guild->clubId;
-    m_pButtonJoin->SetOneLineText(ID2GAMEEXTEXT("GUILD_FIND_APPLY"));
+    m_bGuildMode = true;
+    m_bGuildOnline = guild->leaderOnline != FALSE;
+    m_dwPartyID = guild->clubId;
+    m_dwMarkVer = guild->markVersion;
+
+    if ( m_pButtonJoin )
+        m_pButtonJoin->SetOneLineText("\xCA\xC1\xD1\xA4\xC3");
+
     CString line;
-    line.Format(ID2GAMEEXTEXT("GUILD_FIND_GUILD_FMT"), guild->clubName); m_pTextLeaderInfo1->SetText(line.GetString());
-    line.Format(ID2GAMEEXTEXT("GUILD_FIND_LEADER_FMT"), guild->leaderName); m_pTextLeaderInfo2->SetText(line.GetString());
-    m_pTextLeaderInfo3->SetText(m_bGuildOnline ? ID2GAMEEXTEXT("GUILD_FIND_LEADER_ONLINE") : ID2GAMEEXTEXT("GUILD_FIND_LEADER_OFFLINE"));
-    line.Format(ID2GAMEEXTEXT("GUILD_FIND_MEMBERS_FMT"), guild->memberCount, guild->memberLimit); m_pTextLeaderInfo5->SetText(line.GetString());
+    if ( m_pTextLeaderInfo1 )
+        m_pTextLeaderInfo1->SetOneLineText( guild->clubName, NS_UITEXTCOLOR::GOLD );
+
+    if ( m_pTextLeaderInfo2 )
+        m_pTextLeaderInfo2->SetOneLineText( guild->leaderName, NS_UITEXTCOLOR::WHITE );
+
+    if ( m_pTextLeaderInfo4 )
+    {
+        line.Format("\xC3\xD0\xB4\xD1\xBA\x20\x25\x75", guild->clubRank + 1);
+        m_pTextLeaderInfo4->SetOneLineText( line.GetString(), NS_UITEXTCOLOR::ORANGE );
+    }
+
+    if ( m_pTextLeaderInfo5 )
+    {
+        line.Format("%u / %u", guild->memberCount, guild->memberLimit);
+        const D3DCOLOR memColor = (guild->memberLimit > 0 && guild->memberCount >= guild->memberLimit) ? NS_UITEXTCOLOR::RED : NS_UITEXTCOLOR::PALEGREEN;
+        m_pTextLeaderInfo5->SetOneLineText( line.GetString(), memColor );
+    }
+
+    if ( m_pTextLeaderInfo3 )
+    {
+        m_pTextLeaderInfo3->SetOneLineText(
+            m_bGuildOnline ? "\xCD\xCD\xB9\xE4\xC5\xB9\xEC" : "\xCD\xCD\xBF\xE4\xC5\xB9\xEC",
+            m_bGuildOnline ? NS_UITEXTCOLOR::BRIGHTGREEN : NS_UITEXTCOLOR::DARKGRAY );
+    }
 }
 
 void CPartyFinderSlot::DataReset()
@@ -290,7 +451,11 @@ void CPartyFinderSlot::DataReset()
 	if ( m_pSelectImage )	
 		m_pSelectImage->SetVisibleSingle( FALSE );
 
+	if ( m_pGuildMark )
+		m_pGuildMark->SetVisibleSingle( FALSE );
+
 	m_dwPartyID = PARTY_NULL;
+	m_dwMarkVer = 0;
 	m_bGuildMode = false;
 	m_bGuildOnline = false;
 }

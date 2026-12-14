@@ -7402,6 +7402,8 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
                 msg.row.memberLimit = GLCONST_CHAR::sCLUBRANK[club.m_dwRank].m_dwMember;
                 PGLCHARAG leader = GetCharID(club.m_dwMasterID);
                 msg.row.leaderOnline = leader && leader->m_dwGuild == club.m_dwID;
+                msg.row.markVersion = club.m_dwMarkVER;
+                msg.row.clubRank = club.m_dwRank;
                 StringCchCopy(msg.row.clubName, CHAR_SZNAME, club.m_szName);
                 StringCchCopy(msg.row.leaderName, CHAR_SZNAME, club.m_szMasterName);
                 SENDTOCLIENT(dwClientID, &msg);

@@ -7886,28 +7886,97 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 		return;
 
 	if (m_pAutoPilot->IsFollowing()) return;
+
+	// If stuck recovery scheduled a lateral detour around a wall/pillar, execute it first
+	D3DXVECTOR3 vDetour(0,0,0);
+	if ( m_pAutoPilot->ConsumeDetour( vDetour ) )
+	{
+		bMove = TRUE;
+		vMoveTo = vDetour;
+		return;
+	}
+
 	if ( m_pAutoPilot->m_bValidTarget == FALSE )
 	{
-		//find target
-
+		//find target: prioritize clear line-of-sight monsters not on temporary obstacle blacklist
 		DETECTMAP_RANGE	pairRange;
 		SACTIONTAR sACTAR_MOB;
-		STARGETID sTID_FOUND;
+		STARGETID sTID_CLEAR;
+		STARGETID sTID_OCCLUDED;
+		float fBestClearSq = FLT_MAX;
+		float fBestOccludedSq = FLT_MAX;
+		bool bHasClear = false;
+		bool bHasOccluded = false;
 
 		DETECTMAP* pDetectMap = NULL;
 		DWORD emCrow = CROW_EX_MOB;
+		PLANDMANCLIENT pActiveLand = GLGaeaClient::GetInstance().GetActiveMap();
+		DxLandMan* pLandGeom = pActiveLand ? pActiveLand->GetLandMan() : NULL;
+		const D3DXVECTOR3 vEyeSelf = GetPosition() + D3DXVECTOR3(0.0f, 15.0f, 0.0f);
 
 		pDetectMap = GLGaeaClient::GetInstance().DetectCrow(emCrow, m_pAutoPilot->m_vPos, m_pAutoPilot->m_fRange );
 		if (pDetectMap)
 		{
 			pairRange = std::equal_range(pDetectMap->begin(), pDetectMap->end(), CROW_MOB, STAR_ORDER());
-			if (pairRange.first != pairRange.second)
+			for ( DETECTMAP_ITER it = pairRange.first; it != pairRange.second; ++it )
 			{
-				sTID_FOUND = CFINDER::GetInstance().FindClosedCrow(pairRange, m_pAutoPilot->m_vPos);
+				const STARGETID& sCand = (*it);
+				if ( m_pAutoPilot->IsTargetBlocked( sCand.dwID ) )
+					continue;
 
-				sACTAR_MOB.emACTAR	= EMACTAR_MOB;
-				sACTAR_MOB.sTARID	= sTID_FOUND;
+				GLCOPY* pMob = GLGaeaClient::GetInstance().GetCopyActor( sCand );
+				if ( !pMob || pMob->IsACTION(GLAT_DIE) || pMob->IsACTION(GLAT_FALLING) )
+					continue;
+
+				D3DXVECTOR3 vMobPos = pMob->GetPosition();
+				D3DXVECTOR3 vFromAnchor = vMobPos - m_pAutoPilot->m_vPos;
+				if ( D3DXVec3LengthSq(&vFromAnchor) > m_pAutoPilot->m_fRange * m_pAutoPilot->m_fRange )
+					continue;
+
+				D3DXVECTOR3 vDelta = vMobPos - m_vPos;
+				const float fDistSq = D3DXVec3LengthSq(&vDelta);
+
+				BOOL bColl = FALSE;
+				if ( pLandGeom )
+				{
+					D3DXVECTOR3 vCollPt;
+					LPDXFRAME pFrame = NULL;
+					D3DXVECTOR3 vEyeMob = vMobPos + D3DXVECTOR3(0.0f, 15.0f, 0.0f);
+					pLandGeom->IsCollision( vEyeSelf, vEyeMob, vCollPt, bColl, pFrame, FALSE );
+				}
+
+				if ( !bColl )
+				{
+					if ( fDistSq < fBestClearSq )
+					{
+						fBestClearSq = fDistSq;
+						sTID_CLEAR = sCand;
+						sTID_CLEAR.vPos = vMobPos;
+						bHasClear = true;
+					}
+				}
+				else
+				{
+					if ( fDistSq < fBestOccludedSq )
+					{
+						fBestOccludedSq = fDistSq;
+						sTID_OCCLUDED = sCand;
+						sTID_OCCLUDED.vPos = vMobPos;
+						bHasOccluded = true;
+					}
+				}
 			}
+		}
+
+		if ( bHasClear )
+		{
+			sACTAR_MOB.emACTAR = EMACTAR_MOB;
+			sACTAR_MOB.sTARID = sTID_CLEAR;
+		}
+		else if ( bHasOccluded )
+		{
+			sACTAR_MOB.emACTAR = EMACTAR_MOB;
+			sACTAR_MOB.sTARID = sTID_OCCLUDED;
 		}
 
 		if (sACTAR_MOB.emACTAR != EMACTAR_NULL)
@@ -7921,10 +7990,13 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 			{
 				//no target was found
 				//lets to back to starting position
-				bMove = TRUE;
-				vMoveTo = m_pAutoPilot->m_vPos;
+				D3DXVECTOR3 vHome = m_pAutoPilot->m_vPos - m_vPos;
+				if ( D3DXVec3LengthSq(&vHome) > 25.0f * 25.0f )
+				{
+					bMove = TRUE;
+					vMoveTo = m_pAutoPilot->m_vPos;
+				}
 			}
-			
 		}
 		return;
 	}
@@ -8030,8 +8102,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 					m_sREACTION = sREC_TEMP;
 				}
 
-				//target too far
-				m_pAutoPilot->m_bValidTarget = FALSE;
+				// Keep current target tracked so stuck/detour recovery can steer around obstacles
 				return;
 			}
 		}
@@ -8051,8 +8122,17 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 		DxLandMan *pLandMan = GLGaeaClient::GetInstance().GetActiveMap()->GetLandMan();
 		pLandMan->IsCollision ( vPos1, vPos2, vCollision, bCollision, pDxFrame, FALSE );
-		if ( bCollision )						
+		if ( bCollision )
+		{
+			// Pillar/wall blocks line of sight: walk toward monster via navmesh instead of standing still
+			m_pAutoPilot->NotifyObstacleBlocked();
+			if ( !IsACTION(GLAT_MOVE) )
+			{
+				bMove = TRUE;
+				vMoveTo = vTarPos;
+			}
 			return;
+		}
 	}
 
 	PANIMCONTNODE pAnicont = m_pSkinChar->GETANI ( pSkill->m_sEXT_DATA.emANIMTYPE, pSkill->m_sEXT_DATA.emANISTYPE );

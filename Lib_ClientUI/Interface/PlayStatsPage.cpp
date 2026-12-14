@@ -535,14 +535,13 @@ void CPlayStatsPage::CreateSubControl ()
 		if (m_pImageMMRBadges[i])
 		{
 			m_pImageMMRBadges[i]->SetVisibleSingle(FALSE);
-			RegisterControl(m_pImageMMRBadges[i]);
 		}
 	}
 
 
 	m_pImageMMRBadge = CreateCUIControl("MMR_DISPLAY_1", UI_FLAG_XSIZE | UI_FLAG_YSIZE);
-	m_pImageMMRBadge->SetVisibleSingle(FALSE);  // Initially hidden
-	RegisterControl(m_pImageMMRBadge);
+	if (m_pImageMMRBadge)
+		m_pImageMMRBadge->SetVisibleSingle(FALSE);  // Initially hidden
 
 	m_pMMRProgressBar = new CBasicProgressBar;
 	m_pMMRProgressBar->CreateSub(this, "PLAY_STATS_MMR_PROGRESS_BAR");
@@ -571,24 +570,10 @@ void CPlayStatsPage::Update(int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll
     CUIGroup::Update(x, y, LB, MB, RB, nScroll, fElapsedTime, bFirstControl);
 
     m_fUpdateTimer += fElapsedTime;
-    if (m_fUpdateTimer >= 1.0f)
+    if (m_fUpdateTimer >= 0.5f)
     {
         m_fUpdateTimer = 0.0f;
-
-        // Track previous MMR value for accurate badge refresh
-        DWORD previousMMR = m_dwMMR;
-        
-        // Fetch the updated MMR value
-        GLCharacter* pCharacter = GLGaeaClient::GetInstance().GetCharacter();
-        if (pCharacter) 
-            m_dwMMR = pCharacter->m_dwMMR;
-
-        // Only refresh the badge if MMR has changed
-        if (m_dwMMR != previousMMR)
-        {
-            ResetMMRBadge();
-            UpdateInfo();
-        }
+        UpdateInfo();
     }
 }
 
@@ -680,20 +665,26 @@ void CPlayStatsPage::UpdateInfo()
 	if ( m_pTextBasicInformationSchool )
 	{
 		m_pTextBasicInformationSchool->ClearText();
-		m_pTextBasicInformationSchool->SetText( GLCONST_CHAR::strSCHOOLNAME[wSchoolIndex].c_str(), NS_UITEXTCOLOR::GREENYELLOW );
+		if ( wSchoolIndex < INFO_SCHOOL_SIZE )
+			m_pTextBasicInformationSchool->SetText( GLCONST_CHAR::strSCHOOLNAME[wSchoolIndex].c_str(), NS_UITEXTCOLOR::GREENYELLOW );
+		else
+			m_pTextBasicInformationSchool->SetText( "--", NS_UITEXTCOLOR::GREENYELLOW );
 	}
 
 	if ( m_pTextBasicInformationClass )
 	{
 		m_pTextBasicInformationClass->ClearText();
-		m_pTextBasicInformationClass->SetText( COMMENT::CHARCLASS[wClassIndex].c_str(), NS_UITEXTCOLOR::GREENYELLOW );
+		if ( wClassIndex < INFO_CLASS_SIZE )
+			m_pTextBasicInformationClass->SetText( COMMENT::CHARCLASS[wClassIndex].c_str(), NS_UITEXTCOLOR::GREENYELLOW );
+		else
+			m_pTextBasicInformationClass->SetText( "--", NS_UITEXTCOLOR::GREENYELLOW );
 	}
 
 	if ( m_pTextBasicInformationGuild )
 	{
 		m_pTextBasicInformationGuild->ClearText();
 
-		if ( pCharacter->m_sCLUB.IsMember( pCharacter->m_dwCharID ) )
+		if ( pCharacter->m_sCLUB.m_dwID != CLUB_NULL && pCharacter->m_sCLUB.m_szName[0] != '\0' )
 			m_pTextBasicInformationGuild->SetText( pCharacter->m_sCLUB.m_szName, NS_UITEXTCOLOR::GREENYELLOW );
 		else
 			m_pTextBasicInformationGuild->SetText( "None", NS_UITEXTCOLOR::GREENYELLOW );
@@ -711,10 +702,10 @@ void CPlayStatsPage::UpdateInfo()
 			m_pImageBasicInfoClass[i]->SetVisibleSingle( FALSE );
 	}
 
-	if ( m_pImageBasicInfoSchool[wSchoolIndex] )
+	if ( wSchoolIndex < INFO_SCHOOL_SIZE && m_pImageBasicInfoSchool[wSchoolIndex] )
 		m_pImageBasicInfoSchool[wSchoolIndex]->SetVisibleSingle( TRUE );
 
-	if ( m_pImageBasicInfoClass[wClassIndex] )
+	if ( wClassIndex < INFO_CLASS_SIZE && m_pImageBasicInfoClass[wClassIndex] )
 		m_pImageBasicInfoClass[wClassIndex]->SetVisibleSingle( TRUE );
 
 
@@ -873,7 +864,7 @@ void CPlayStatsPage::UpdateInfo()
 	if ( m_pTextCombatRecordClubDeathMatchResu )
 	{
 		m_pTextCombatRecordClubDeathMatchResu->ClearText();
-		strTemp.Format( "K:%u", sCombatRecord.dwClubDeathMatchResu );
+		strTemp.Format( "R:%u", sCombatRecord.dwClubDeathMatchResu );
 		m_pTextCombatRecordClubDeathMatchResu->SetOneLineText( strTemp, NS_UITEXTCOLOR::GOLDENROD );
 	}
 
@@ -894,7 +885,7 @@ void CPlayStatsPage::UpdateInfo()
 	if ( m_pTextCombatRecordSchoolWarsResu )
 	{
 		m_pTextCombatRecordSchoolWarsResu->ClearText();
-		strTemp.Format( "K:%u", sCombatRecord.dwSchoolWarsResu );
+		strTemp.Format( "R:%u", sCombatRecord.dwSchoolWarsResu );
 		m_pTextCombatRecordSchoolWarsResu->SetOneLineText( strTemp, NS_UITEXTCOLOR::GOLDENROD );
 	}
 
@@ -915,7 +906,7 @@ void CPlayStatsPage::UpdateInfo()
 	if ( m_pTextCombatRecordPKMapResu )
 	{
 		m_pTextCombatRecordPKMapResu->ClearText();
-		strTemp.Format( "K:%u", sCombatRecord.dwPKMapResu );
+		strTemp.Format( "R:%u", sCombatRecord.dwPKMapResu );
 		m_pTextCombatRecordPKMapResu->SetOneLineText( strTemp, NS_UITEXTCOLOR::GOLDENROD );
 	}
 
@@ -1010,6 +1001,7 @@ void CPlayStatsPage::UpdateMMRProgressBar()
 
     DWORD dwNextMMR = 0;
     DWORD dwPreviousMMR = 0;
+    bool bFoundNext = false;
 
     // Identify current and next rank thresholds
     for (int i = 0; i < 10; ++i)
@@ -1018,19 +1010,26 @@ void CPlayStatsPage::UpdateMMRProgressBar()
         {
             dwNextMMR = GLCONST_CHAR::dwRank_Point[i];
             dwPreviousMMR = (i == 0) ? 0 : GLCONST_CHAR::dwRank_Point[i - 1];
+            bFoundNext = true;
             break;
         }
     }
 
-    // Calculate progress as a percentage
-    DWORD dwMMRInBetween = m_dwMMR - dwPreviousMMR;
-    DWORD dwRange = dwNextMMR - dwPreviousMMR;
-    float fPercent = (dwRange > 0) ? (float)dwMMRInBetween / dwRange : 0.0f;
-
-    // Display values
     CString strMMRProgress;
-    strMMRProgress.Format("%d / %d", dwMMRInBetween, dwRange);
-    m_pMMRProgressText->SetOneLineText(strMMRProgress, NS_UITEXTCOLOR::GREENYELLOW);
+    float fPercent = 0.0f;
+    if (bFoundNext)
+    {
+        DWORD dwMMRInBetween = (m_dwMMR >= dwPreviousMMR) ? (m_dwMMR - dwPreviousMMR) : 0;
+        DWORD dwRange = (dwNextMMR > dwPreviousMMR) ? (dwNextMMR - dwPreviousMMR) : 0;
+        fPercent = (dwRange > 0) ? (float)dwMMRInBetween / dwRange : 0.0f;
+        strMMRProgress.Format("%u / %u", dwMMRInBetween, dwRange);
+    }
+    else
+    {
+        fPercent = 1.0f;
+        strMMRProgress.Format("%u / MAX", m_dwMMR);
+    }
 
+    m_pMMRProgressText->SetOneLineText(strMMRProgress, NS_UITEXTCOLOR::GREENYELLOW);
     m_pMMRProgressBar->SetPercent(fPercent);
 }

@@ -12,9 +12,11 @@ struct SGuildFinderRow
     DWORD memberCount;
     DWORD memberLimit;
     BOOL leaderOnline;
+    DWORD markVersion;
+    DWORD clubRank;
     char clubName[CHAR_SZNAME];
     char leaderName[CHAR_SZNAME];
-    SGuildFinderRow() : clubId(0), memberCount(0), memberLimit(0), leaderOnline(FALSE)
+    SGuildFinderRow() : clubId(0), memberCount(0), memberLimit(0), leaderOnline(FALSE), markVersion(0), clubRank(0)
     { ZeroMemory(clubName, sizeof(clubName)); ZeroMemory(leaderName, sizeof(leaderName)); }
 };
 extern std::vector<SGuildFinderRow> gGuildFinderRows;

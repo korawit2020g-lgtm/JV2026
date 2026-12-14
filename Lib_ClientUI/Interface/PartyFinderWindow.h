@@ -55,6 +55,8 @@ public:
 	CBasicButton*		m_pButtonPrev;
 	CBasicButton*		m_pButtonNext;
 	CBasicTextBox*		m_pTextPage;
+	CBasicTextBox*		m_pTextGuildCount;
+	CBasicTextBox*		m_pTextGuildEmpty;
 
 private:
 	int	m_nSelectIndexType;

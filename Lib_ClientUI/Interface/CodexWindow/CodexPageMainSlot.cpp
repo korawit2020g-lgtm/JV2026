@@ -301,364 +301,83 @@ void CCodexPageMainSlot::CreateSubControl ()
 void CCodexPageMainSlot::TranslateUIMessage ( UIGUID ControlID, DWORD dwMsg )
 {
 	CUIGroup::TranslateUIMessage ( ControlID, dwMsg );
-	
+
+	auto handleSlot = [&](const SNATIVEID& sidItem, bool bAlreadyDone, WORD wGrade, WORD wQty)
+	{
+		if ( !CHECK_MOUSE_IN( dwMsg ) ) return;
+		if ( sidItem == NATIVEID_NULL() ) return;
+
+		SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sidItem );
+		if ( !pitem_data ) return;
+
+		const WORD wReqQty = (wQty == 0) ? 1 : wQty;
+
+		SITEMCUSTOM sitemcustom;
+		sitemcustom.sNativeID = sidItem;
+		if ( pitem_data->ISPILE() )
+			sitemcustom.wTurnNum = wReqQty;
+		else
+			sitemcustom.wTurnNum = 1;
+
+		sitemcustom.cDAMAGE = 0;
+		sitemcustom.cDEFENSE = 0;
+
+		switch ( pitem_data->sSuitOp.emSuit )
+		{
+		case SUIT_HEADGEAR:
+		case SUIT_UPPER:
+		case SUIT_LOWER:
+		case SUIT_HAND:
+		case SUIT_FOOT:
+			sitemcustom.cDEFENSE = static_cast<BYTE>( wGrade );
+			break;
+		case SUIT_HANDHELD:
+			sitemcustom.cDAMAGE = static_cast<BYTE>( wGrade );
+			break;
+		}
+
+		CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
+
+		if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU ) & DXKEY_DOWNED )
+		{
+			if ( dwMsg & UIMSG_LB_UP )
+			{
+				CInnerInterface::GetInstance().PreviewItem( sitemcustom );
+				return;
+			}
+			if ( dwMsg & UIMSG_RB_UP )
+			{
+				CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
+				return;
+			}
+		}
+
+		if ( dwMsg & UIMSG_LB_UP )
+		{
+			if ( bAlreadyDone )
+			{
+				CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, "\xC5\xA7\xB7\xD0\xE0\xBA\xD5\xC2\xB9\xE4\xCD\xE0\xB7\xE7\xC1\xAA\xE8\xCD\xA7\xB9\xD5\xE9\xE0\xC3\xD5\xC2\xBA\xC3\xE9\xCD\xC2\xE1\xC5\xE9\xC7" );
+				return;
+			}
+
+			CString strCombine;
+			if ( wGrade > 0 )
+				strCombine.Format( "\xC2\xD7\xB9\xC2\xD1\xB9\xC5\xA7\xB7\xD0\xE0\xBA\xD5\xC2\xB9\x20\x5B\x25\x73\x20\x2B\x25\x75\x5D\x20\xA8\xD3\xB9\xC7\xB9\x20\x25\x75\x20\xAA\xD4\xE9\xB9\x20\xC5\xA7\xE3\xB9\x20\x43\x6F\x64\x65\x78\x3F", pitem_data->GetName(), wGrade, wReqQty );
+			else
+				strCombine.Format( "\xC2\xD7\xB9\xC2\xD1\xB9\xC5\xA7\xB7\xD0\xE0\xBA\xD5\xC2\xB9\x20\x5B\x25\x73\x5D\x20\xA8\xD3\xB9\xC7\xB9\x20\x25\x75\x20\xAA\xD4\xE9\xB9\x20\xC5\xA7\xE3\xB9\x20\x43\x6F\x64\x65\x78\x3F", pitem_data->GetName(), wReqQty );
+
+			SetCodexModalData ( sidItem, m_dwCodexID, wGrade, wReqQty );
+			DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
+		}
+	};
+
 	switch ( ControlID )
 	{
-	case ITEM_SLOT_IMAGE0:
-		{
-			if ( CHECK_MOUSE_IN ( dwMsg ) )
-			{
-				SITEMCUSTOM sitemcustom;
-				sitemcustom.sNativeID = m_sidItem0;
-				//sItemCustom.cDAMAGE = pItem->sBasicOp.wGradeAttack;
-				//sItemCustom.cDEFENSE = pItem->sBasicOp.wGradeDefense;
-
-				if( sitemcustom.sNativeID == NATIVEID_NULL() ) return;
-
-				SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sitemcustom.sNativeID );
-				if ( pitem_data && pitem_data->ISPILE() )	sitemcustom.wTurnNum = pitem_data->GETAPPLYNUM();
-				
-				sitemcustom.cDAMAGE = 0;
-				sitemcustom.cDEFENSE = 0;
-
-				switch ( pitem_data->sSuitOp.emSuit )
-				{
-					case SUIT_HEADGEAR:
-					case SUIT_UPPER:
-					case SUIT_LOWER:
-					case SUIT_HAND:
-					case SUIT_FOOT:
-					{
-						sitemcustom.cDEFENSE = m_wGradeItem0;
-					}
-					break;
-
-					case SUIT_HANDHELD:
-					{
-						sitemcustom.cDAMAGE = m_wGradeItem0;
-					}
-					break;
-				};
-
-				CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
-
-				/*item preview, Juver, 2017/07/27 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_LB_UP )
-					{
-						CInnerInterface::GetInstance().PreviewItem( sitemcustom );
-						return;
-					}
-				}
-
-				/*box contents, Juver, 2017/08/30 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_RB_UP )
-					{
-						CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
-						return;
-					}
-				}	
-				if ( dwMsg & UIMSG_LB_UP )
-				{				
-					//if ( bItem0 == true )
-					//	CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_REGISTER_CODEX_FB_DONE") );
-					//else				
-						//GLGaeaClient::GetInstance().GetCharacter()->ReqCodexRegister(m_sidItem0, m_dwCodexID, m_wGradeItem0);
-					
-					CString strCombine = CInnerInterface::GetInstance().MakeString ( "Are you sure you want to register this item?" );
-					SetCodexModalData ( m_sidItem0, m_dwCodexID, m_wGradeItem0, m_wQuantity0 );
-					DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
-				}
-			}
-		}
-		break;
-	case ITEM_SLOT_IMAGE1:
-		{
-			if ( CHECK_MOUSE_IN ( dwMsg ) )
-			{
-				SITEMCUSTOM sitemcustom;
-				sitemcustom.sNativeID = m_sidItem1;
-				//sItemCustom.cDAMAGE = pItem->sBasicOp.wGradeAttack;
-				//sItemCustom.cDEFENSE = pItem->sBasicOp.wGradeDefense;
-
-				if( sitemcustom.sNativeID == NATIVEID_NULL() ) return;
-
-				SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sitemcustom.sNativeID );
-				if ( pitem_data && pitem_data->ISPILE() )	sitemcustom.wTurnNum = pitem_data->GETAPPLYNUM();
-				
-				sitemcustom.cDAMAGE = 0;
-				sitemcustom.cDEFENSE = 0;
-
-				switch ( pitem_data->sSuitOp.emSuit )
-				{
-					case SUIT_HEADGEAR:
-					case SUIT_UPPER:
-					case SUIT_LOWER:
-					case SUIT_HAND:
-					case SUIT_FOOT:
-					{
-						sitemcustom.cDEFENSE = m_wGradeItem1;
-					}
-					break;
-
-					case SUIT_HANDHELD:
-					{
-						sitemcustom.cDAMAGE = m_wGradeItem1;
-					}
-					break;
-				};
-
-				CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
-
-				/*item preview, Juver, 2017/07/27 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_LB_UP )
-					{
-						CInnerInterface::GetInstance().PreviewItem( sitemcustom );
-						return;
-					}
-				}
-
-				/*box contents, Juver, 2017/08/30 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_RB_UP )
-					{
-						CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
-						return;
-					}
-				}	
-				if ( dwMsg & UIMSG_LB_UP )
-				{				
-					//if ( bItem1 == true )
-					//	CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_REGISTER_CODEX_FB_DONE") );
-					//else				
-					//	GLGaeaClient::GetInstance().GetCharacter()->ReqCodexRegister(m_sidItem1, m_dwCodexID, m_wGradeItem1);
-				
-					CString strCombine = CInnerInterface::GetInstance().MakeString ( "Are you sure you want to register this item?" );
-					SetCodexModalData ( m_sidItem1, m_dwCodexID, m_wGradeItem1, m_wQuantity1);
-					DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
-				}
-			}
-		}
-		break;
-	case ITEM_SLOT_IMAGE2:
-		{
-			if ( CHECK_MOUSE_IN ( dwMsg ) )
-			{
-				SITEMCUSTOM sitemcustom;
-				sitemcustom.sNativeID = m_sidItem2;
-				//sItemCustom.cDAMAGE = pItem->sBasicOp.wGradeAttack;
-				//sItemCustom.cDEFENSE = pItem->sBasicOp.wGradeDefense;
-
-				if( sitemcustom.sNativeID == NATIVEID_NULL() ) return;
-
-				SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sitemcustom.sNativeID );
-				if ( pitem_data && pitem_data->ISPILE() )	sitemcustom.wTurnNum = pitem_data->GETAPPLYNUM();
-				
-				sitemcustom.cDAMAGE = 0;
-				sitemcustom.cDEFENSE = 0;
-
-				switch ( pitem_data->sSuitOp.emSuit )
-				{
-					case SUIT_HEADGEAR:
-					case SUIT_UPPER:
-					case SUIT_LOWER:
-					case SUIT_HAND:
-					case SUIT_FOOT:
-					{
-						sitemcustom.cDEFENSE = m_wGradeItem2;
-					}
-					break;
-
-					case SUIT_HANDHELD:
-					{
-						sitemcustom.cDAMAGE = m_wGradeItem2;
-					}
-					break;
-				};
-
-				CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
-
-				/*item preview, Juver, 2017/07/27 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_LB_UP )
-					{
-						CInnerInterface::GetInstance().PreviewItem( sitemcustom );
-						return;
-					}
-				}
-
-				/*box contents, Juver, 2017/08/30 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_RB_UP )
-					{
-						CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
-						return;
-					}
-				}	
-				if ( dwMsg & UIMSG_LB_UP )
-				{				
-					//if ( bItem2 == true )
-					//	CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_REGISTER_CODEX_FB_DONE") );
-					//else				
-					//	GLGaeaClient::GetInstance().GetCharacter()->ReqCodexRegister(m_sidItem2, m_dwCodexID, m_wGradeItem2);
-				
-					CString strCombine = CInnerInterface::GetInstance().MakeString ( "Are you sure you want to register this item?" );
-					SetCodexModalData ( m_sidItem2, m_dwCodexID, m_wGradeItem2, m_wQuantity2);
-					DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
-				}
-			}
-		}
-		break;
-	case ITEM_SLOT_IMAGE3:
-		{
-			if ( CHECK_MOUSE_IN ( dwMsg ) )
-			{
-				SITEMCUSTOM sitemcustom;
-				sitemcustom.sNativeID = m_sidItem3;
-				//sItemCustom.cDAMAGE = pItem->sBasicOp.wGradeAttack;
-				//sItemCustom.cDEFENSE = pItem->sBasicOp.wGradeDefense;
-
-				if( sitemcustom.sNativeID == NATIVEID_NULL() ) return;
-
-				SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sitemcustom.sNativeID );
-				if ( pitem_data && pitem_data->ISPILE() )	sitemcustom.wTurnNum = pitem_data->GETAPPLYNUM();
-				
-				sitemcustom.cDAMAGE = 0;
-				sitemcustom.cDEFENSE = 0;
-
-				switch ( pitem_data->sSuitOp.emSuit )
-				{
-					case SUIT_HEADGEAR:
-					case SUIT_UPPER:
-					case SUIT_LOWER:
-					case SUIT_HAND:
-					case SUIT_FOOT:
-					{
-						sitemcustom.cDEFENSE = m_wGradeItem3;
-					}
-					break;
-
-					case SUIT_HANDHELD:
-					{
-						sitemcustom.cDAMAGE = m_wGradeItem3;
-					}
-					break;
-				};
-
-				CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
-
-				/*item preview, Juver, 2017/07/27 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_LB_UP )
-					{
-						CInnerInterface::GetInstance().PreviewItem( sitemcustom );
-						return;
-					}
-				}
-
-				/*box contents, Juver, 2017/08/30 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_RB_UP )
-					{
-						CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
-						return;
-					}
-				}	
-				if ( dwMsg & UIMSG_LB_UP )
-				{				
-					//if ( bItem3 == true )
-					//	CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_REGISTER_CODEX_FB_DONE") );
-					//else				
-					//	GLGaeaClient::GetInstance().GetCharacter()->ReqCodexRegister(m_sidItem3, m_dwCodexID, m_wGradeItem3);
-					
-					CString strCombine = CInnerInterface::GetInstance().MakeString ( "Are you sure you want to register this item?" );
-					SetCodexModalData ( m_sidItem3, m_dwCodexID, m_wGradeItem3, m_wQuantity3);
-					DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
-				}
-			}
-		}
-		break;
-	case ITEM_SLOT_IMAGE4:
-		{
-			if ( CHECK_MOUSE_IN ( dwMsg ) )
-			{
-				SITEMCUSTOM sitemcustom;
-				sitemcustom.sNativeID = m_sidItem4;
-				//sItemCustom.cDAMAGE = pItem->sBasicOp.wGradeAttack;
-				//sItemCustom.cDEFENSE = pItem->sBasicOp.wGradeDefense;
-
-				if( sitemcustom.sNativeID == NATIVEID_NULL() ) return;
-
-				SITEM* pitem_data = GLItemMan::GetInstance().GetItem( sitemcustom.sNativeID );
-				if ( pitem_data && pitem_data->ISPILE() )	sitemcustom.wTurnNum = pitem_data->GETAPPLYNUM();
-				
-				sitemcustom.cDAMAGE = 0;
-				sitemcustom.cDEFENSE = 0;
-
-				switch ( pitem_data->sSuitOp.emSuit )
-				{
-					case SUIT_HEADGEAR:
-					case SUIT_UPPER:
-					case SUIT_LOWER:
-					case SUIT_HAND:
-					case SUIT_FOOT:
-					{
-						sitemcustom.cDEFENSE = m_wGradeItem4;
-					}
-					break;
-
-					case SUIT_HANDHELD:
-					{
-						sitemcustom.cDAMAGE = m_wGradeItem4;
-					}
-					break;
-				};
-				
-				CInnerInterface::GetInstance().SHOW_ITEM_INFO( sitemcustom, FALSE, FALSE, FALSE, NULL, NULL, NATIVEID_NULL(), FALSE, 0 );
-
-				/*item preview, Juver, 2017/07/27 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_LB_UP )
-					{
-						CInnerInterface::GetInstance().PreviewItem( sitemcustom );
-						return;
-					}
-				}
-
-				/*box contents, Juver, 2017/08/30 */
-				if ( DxInputDevice::GetInstance().GetKeyState ( DIK_LMENU  ) & DXKEY_DOWNED )
-				{
-					if ( dwMsg & UIMSG_RB_UP )
-					{
-						CInnerInterface::GetInstance().ShowBoxContents( sitemcustom.sNativeID );
-						return;
-					}
-				}	
-				if ( dwMsg & UIMSG_LB_UP )
-				{	
-					//if ( bItem4 == true )
-					//	CInnerInterface::GetInstance().PrintMsgTextDlg ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMREQ_REGISTER_CODEX_FB_DONE") );
-					//else				
-					//	GLGaeaClient::GetInstance().GetCharacter()->ReqCodexRegister(m_sidItem4, m_dwCodexID, m_wGradeItem4);
-				
-					CString strCombine = CInnerInterface::GetInstance().MakeString ( "Are you sure you want to register this item?" );
-					SetCodexModalData ( m_sidItem4, m_dwCodexID, m_wGradeItem4, m_wQuantity4);
-					DoModal ( strCombine, MODAL_QUESTION, YESNO, MODAL_REGISTER_CODEX );
-				}
-			}
-		}
-		break;
+	case ITEM_SLOT_IMAGE0: handleSlot( m_sidItem0, bItem0, m_wGradeItem0, m_wQuantity0 ); break;
+	case ITEM_SLOT_IMAGE1: handleSlot( m_sidItem1, bItem1, m_wGradeItem1, m_wQuantity1 ); break;
+	case ITEM_SLOT_IMAGE2: handleSlot( m_sidItem2, bItem2, m_wGradeItem2, m_wQuantity2 ); break;
+	case ITEM_SLOT_IMAGE3: handleSlot( m_sidItem3, bItem3, m_wGradeItem3, m_wQuantity3 ); break;
+	case ITEM_SLOT_IMAGE4: handleSlot( m_sidItem4, bItem4, m_wGradeItem4, m_wQuantity4 ); break;
 	}
 }
 
@@ -669,6 +388,7 @@ void CCodexPageMainSlot::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int n
 	m_fUpdateTime += fElapsedTime;
 	if ( m_fUpdateTime >= 0.2f )
 	{
+		m_fUpdateTime = 0.0f;
 		UpdateInfo();
 	}
 }
@@ -738,330 +458,62 @@ void CCodexPageMainSlot::UpdateInfo()
 	SCODEX_FILE_DATA* pcodex_data = GLCodex::GetInstance().GetCodex( m_dwCodexID );
 	if ( pcodex_data )
 	{
-		/*First Image*/
-		SNATIVEID sNativeID0;
-		sNativeID0.wMainID = pcodex_data->sidMobKill.wMainID;
-		sNativeID0.wSubID = pcodex_data->sidMobKill.wSubID;
-		SITEM* pItemData0 = GLItemMan::GetInstance().GetItem ( sNativeID0 );
-		if( pItemData0 )
+		auto updateItemSlot = [&](int idx, CItemImage* pImg, SNATIVEID& outSid, WORD& outGrade, WORD& outQty, const SNATIVEID& rawSid, WORD rawGrade, WORD rawQty)
 		{
-			m_sidItem0 = sNativeID0;
-			m_pItemImage0->SetSkill ( pItemData0->sBasicOp.sICONID, pItemData0->GetInventoryFile() );
-			m_pItemImage0->SetVisibleSingle( TRUE );
-			DWORD dwGrade = pcodex_data->wItemGrade1;
-			DWORD dwQuantity = pcodex_data->wProgressMobKill;
-			m_wGradeItem0 = dwGrade;
-			m_wQuantity0 = dwQuantity;
-			if ( dwGrade > 0 )
-			{
-				CString strNum;
-				strNum.Format( "+%d", dwGrade );
-				m_pItemImage0->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
-			}
-			/*else
-			{
-				m_pItemImage0->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
-			}*/
+			outSid = NATIVEID_NULL();
+			outGrade = 0;
+			outQty = 0;
+			if ( pImg ) pImg->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
 
-			if (dwQuantity > 1) 
+			SITEM* pItemData = GLItemMan::GetInstance().GetItem( rawSid );
+			if ( pItemData && pImg )
 			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage0->SetTextDownRight(strNum.GetString(), NS_UITEXTCOLOR::GOLD);
-			}
-			/*else
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage0->SetTextDownRight("", NS_UITEXTCOLOR::GOLD);
-			}*/
-			
-			SINVENITEM* pinven_item = ref_Inventory.FindItem( sNativeID0, dwGrade, dwQuantity );
-			if ( pinven_item )
-			{				
-				if (pinven_item->sItemCustom.wTurnNum == dwQuantity)
-				//if ( pinven_item->sItemCustom.GETGRADE ( EMGRINDING_NONE ) == pcodex_data->wItemGrade1 )
+				const WORD wReqQty = (rawQty == 0) ? 1 : rawQty;
+				outSid = rawSid;
+				outGrade = rawGrade;
+				outQty = wReqQty;
+
+				pImg->SetSkill( pItemData->sBasicOp.sICONID, pItemData->GetInventoryFile() );
+				pImg->SetVisibleSingle( TRUE );
+
+				if ( rawGrade > 0 )
 				{
-					m_pItemImageRequire[0]->SetVisibleSingle(FALSE);
-					m_pImageAvailable[0]->SetVisibleSingle(TRUE);
+					CString strNum;
+					strNum.Format( "+%u", rawGrade );
+					pImg->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
 				}
-				else 
+				else if ( wReqQty > 1 )
 				{
-					m_pItemImageRequire[0]->SetVisibleSingle(TRUE);
-					m_pImageAvailable[0]->SetVisibleSingle(FALSE);
+					CString strNum;
+					strNum.Format( "%u", wReqQty );
+					pImg->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
 				}
-			}
-			else
-			{
-				m_pItemImageRequire[0]->SetVisibleSingle(TRUE);
-				m_pImageAvailable[0]->SetVisibleSingle(FALSE);
-			}
-		}
-		else
-		{
-			m_pItemImage0->SetVisibleSingle( FALSE );
-			m_pItemImageRequire[0]->SetVisibleSingle(FALSE);
-			m_pImageAvailable[0]->SetVisibleSingle(FALSE);
-		}
-		/*Second Image*/
-		SNATIVEID sNativeID1;
-		sNativeID1.wMainID = pcodex_data->sidMapKill.wMainID;
-		sNativeID1.wSubID = pcodex_data->sidMapKill.wSubID;
-		SITEM* pItemData1 = GLItemMan::GetInstance().GetItem ( sNativeID1 );
-		if( pItemData1 )
-		{
-			m_sidItem1 = sNativeID1;
-			m_pItemImage1->SetSkill ( pItemData1->sBasicOp.sICONID, pItemData1->GetInventoryFile() );
-			m_pItemImage1->SetVisibleSingle( TRUE );
-			
-			DWORD dwGrade = pcodex_data->wItemGrade2;
-			DWORD dwQuantity = pcodex_data->wProgressMapKill;
-			m_wQuantity1 = dwQuantity;
-			m_wGradeItem1 = dwGrade;
-			if ( dwGrade > 0 )
-			{
-				CString strNum;
-				strNum.Format( "+%d", dwGrade );
-				m_pItemImage1->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
-			}
-			/*else
-			{
-				m_pItemImage1->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
-			}*/
 
-			if (dwQuantity > 1)
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage1->SetTextDownRight(strNum.GetString(), NS_UITEXTCOLOR::GOLD);
-			}
-
-			SINVENITEM* pinven_item = ref_Inventory.FindItem( sNativeID1, dwGrade, dwQuantity);
-			if ( pinven_item )
-			{
-				if (pinven_item->sItemCustom.wTurnNum == dwQuantity)
-					//if ( pinven_item->sItemCustom.GETGRADE ( EMGRINDING_NONE ) == pcodex_data->wItemGrade2 )
+				SINVENITEM* pinven_item = ref_Inventory.FindItem( rawSid, rawGrade, wReqQty );
+				if ( pinven_item )
 				{
-					m_pItemImageRequire[1]->SetVisibleSingle(FALSE);
-					m_pImageAvailable[1]->SetVisibleSingle(TRUE);
+					m_pItemImageRequire[idx]->SetVisibleSingle( FALSE );
+					m_pImageAvailable[idx]->SetVisibleSingle( TRUE );
 				}
 				else
 				{
-					m_pItemImageRequire[1]->SetVisibleSingle(TRUE);
-					m_pImageAvailable[1]->SetVisibleSingle(FALSE);
+					m_pItemImageRequire[idx]->SetVisibleSingle( TRUE );
+					m_pImageAvailable[idx]->SetVisibleSingle( FALSE );
 				}
 			}
 			else
 			{
-				m_pItemImageRequire[1]->SetVisibleSingle(TRUE);
-				m_pImageAvailable[1]->SetVisibleSingle(FALSE);
+				if ( pImg ) pImg->SetVisibleSingle( FALSE );
+				m_pItemImageRequire[idx]->SetVisibleSingle( FALSE );
+				m_pImageAvailable[idx]->SetVisibleSingle( FALSE );
 			}
-		}
-		else
-		{
-			m_pItemImage1->SetVisibleSingle( FALSE );
-			m_pItemImageRequire[1]->SetVisibleSingle(FALSE);
-			m_pImageAvailable[1]->SetVisibleSingle(FALSE);
-		}
-		/*Third Image*/
-		SNATIVEID sNativeID2;
-		sNativeID2.wMainID = pcodex_data->sidMapReach.wMainID;
-		sNativeID2.wSubID = pcodex_data->sidMapReach.wSubID;
-		SITEM* pItemData2 = GLItemMan::GetInstance().GetItem ( sNativeID2 );
-		if( pItemData2 )
-		{
-			m_sidItem2 = sNativeID2;
-			m_pItemImage2->SetSkill ( pItemData2->sBasicOp.sICONID, pItemData2->GetInventoryFile() );
-			m_pItemImage2->SetVisibleSingle( TRUE );
-			
-			DWORD dwGrade = pcodex_data->wItemGrade3;
-			DWORD dwQuantity = pcodex_data->wProgressMapReach;
-			m_wGradeItem2 = dwGrade;
-			m_wQuantity2 = dwQuantity;
-			if ( dwGrade > 0 )
-			{
-				CString strNum;
-				strNum.Format( "+%d", dwGrade );
-				m_pItemImage2->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
-			}
-			/*else
-			{
-				m_pItemImage2->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
-			}*/
+		};
 
-			if (dwQuantity > 1)
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage2->SetTextDownRight(strNum.GetString(), NS_UITEXTCOLOR::GOLD);
-			}
-			/*else
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage2->SetTextDownRight("", NS_UITEXTCOLOR::GOLD);
-			}*/
-
-			SINVENITEM* pinven_item = ref_Inventory.FindItem( sNativeID2, dwGrade, dwQuantity);
-			if ( pinven_item )
-			{
-				if (pinven_item->sItemCustom.wTurnNum == dwQuantity)
-					//if ( pinven_item->sItemCustom.GETGRADE ( EMGRINDING_NONE ) == pcodex_data->wItemGrade3 )
-				{
-					m_pItemImageRequire[2]->SetVisibleSingle(FALSE);
-					m_pImageAvailable[2]->SetVisibleSingle(TRUE);
-				}
-				else
-				{
-					m_pItemImageRequire[2]->SetVisibleSingle(TRUE);
-					m_pImageAvailable[2]->SetVisibleSingle(FALSE);
-				}
-			}
-			else
-			{
-				m_pItemImageRequire[2]->SetVisibleSingle(TRUE);
-				m_pImageAvailable[2]->SetVisibleSingle(FALSE);
-			}
-				
-		}
-		else
-		{
-			m_pItemImage2->SetVisibleSingle( FALSE );
-			m_pItemImageRequire[2]->SetVisibleSingle(FALSE);
-			m_pImageAvailable[2]->SetVisibleSingle(FALSE);
-		}
-		/*Fourth Image*/
-		SNATIVEID sNativeID3;
-		sNativeID3.wMainID = pcodex_data->sidItemGet.wMainID;
-		sNativeID3.wSubID = pcodex_data->sidItemGet.wSubID;
-		SITEM* pItemData3 = GLItemMan::GetInstance().GetItem ( sNativeID3 );
-		if( pItemData3 )
-		{
-			m_sidItem3 = sNativeID3;
-			m_pItemImage3->SetSkill ( pItemData3->sBasicOp.sICONID, pItemData3->GetInventoryFile() );
-			m_pItemImage3->SetVisibleSingle( TRUE );
-			
-			DWORD dwGrade = pcodex_data->wItemGrade4;
-			DWORD dwQuantity = pcodex_data->wProgressItemGet;
-			m_wGradeItem3 = dwGrade;
-			m_wQuantity3 = dwQuantity;
-			if ( dwGrade > 0 )
-			{
-				CString strNum;
-				strNum.Format( "+%d", dwGrade );
-				m_pItemImage3->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
-			}
-			/*else
-			{
-				m_pItemImage3->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
-			}*/
-
-			if (dwQuantity > 1)
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage3->SetTextDownRight(strNum.GetString(), NS_UITEXTCOLOR::GOLD);
-			}
-			/*else
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage3->SetTextDownRight("", NS_UITEXTCOLOR::GOLD);
-			}*/
-
-			SINVENITEM* pinven_item = ref_Inventory.FindItem( sNativeID3, dwGrade, dwQuantity);
-			if ( pinven_item )
-			{
-				if (pinven_item->sItemCustom.wTurnNum == dwQuantity)
-					//if ( pinven_item->sItemCustom.GETGRADE ( EMGRINDING_NONE ) == pcodex_data->wItemGrade4 )
-				{
-					m_pItemImageRequire[3]->SetVisibleSingle(FALSE);
-					m_pImageAvailable[3]->SetVisibleSingle(TRUE);
-				}
-				else
-				{
-					m_pItemImageRequire[3]->SetVisibleSingle(TRUE);
-					m_pImageAvailable[3]->SetVisibleSingle(FALSE);
-				}
-			}
-			else
-			{
-				m_pItemImageRequire[3]->SetVisibleSingle(TRUE);
-				m_pImageAvailable[3]->SetVisibleSingle(FALSE);
-			}
-		}
-		else
-		{
-			m_pItemImage3->SetVisibleSingle( FALSE );
-			m_pItemImageRequire[3]->SetVisibleSingle(FALSE);
-			m_pImageAvailable[3]->SetVisibleSingle(FALSE);
-		}
-		/*Fifth Image*/
-		SNATIVEID sNativeID4;
-		sNativeID4.wMainID = pcodex_data->sidItemUse.wMainID;
-		sNativeID4.wSubID = pcodex_data->sidItemUse.wSubID;
-		SITEM* pItemData4 = GLItemMan::GetInstance().GetItem ( sNativeID4 );
-		if( pItemData4 )
-		{
-			m_sidItem4 = sNativeID4;
-			m_pItemImage4->SetSkill ( pItemData4->sBasicOp.sICONID, pItemData4->GetInventoryFile() );
-			m_pItemImage4->SetVisibleSingle( TRUE );
-			
-			DWORD dwGrade = pcodex_data->wItemGrade5;
-			DWORD dwQuantity = pcodex_data->wProgressItemUse;
-			m_wGradeItem4 = dwGrade;
-			m_wQuantity4 = dwQuantity;
-			if ( dwGrade > 0 )
-			{
-				CString strNum;
-				strNum.Format( "+%d", dwGrade );
-				m_pItemImage4->SetTextDownRight( strNum.GetString(), NS_UITEXTCOLOR::GOLD );
-			}
-			/*else
-			{
-				m_pItemImage4->SetTextDownRight( "", NS_UITEXTCOLOR::GOLD );
-			}*/
-
-			if (dwQuantity > 1)
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage4->SetTextDownRight(strNum.GetString(), NS_UITEXTCOLOR::GOLD);
-			}
-			/*else
-			{
-				CString strNum;
-				strNum.Format("%d", dwQuantity);
-				m_pItemImage4->SetTextDownRight("", NS_UITEXTCOLOR::GOLD);
-			}*/
-
-			SINVENITEM* pinven_item = ref_Inventory.FindItem( sNativeID4, dwGrade, dwQuantity);
-			if ( pinven_item )
-			{
-				if (pinven_item->sItemCustom.wTurnNum == dwQuantity)
-					//if ( pinven_item->sItemCustom.GETGRADE ( EMGRINDING_NONE ) == pcodex_data->wItemGrade5 )
-				{
-					m_pItemImageRequire[4]->SetVisibleSingle(FALSE);
-					m_pImageAvailable[4]->SetVisibleSingle(TRUE);
-				}
-				else
-				{
-					m_pItemImageRequire[4]->SetVisibleSingle(TRUE);
-					m_pImageAvailable[4]->SetVisibleSingle(FALSE);
-				}
-			}
-			else
-			{
-				m_pItemImageRequire[4]->SetVisibleSingle(TRUE);
-				m_pImageAvailable[4]->SetVisibleSingle(FALSE);
-			}
-		}
-		else
-		{
-			m_pItemImage4->SetVisibleSingle( FALSE );
-			m_pItemImageRequire[4]->SetVisibleSingle(FALSE);
-			m_pImageAvailable[4]->SetVisibleSingle(FALSE);
-		}
+		updateItemSlot( 0, m_pItemImage0, m_sidItem0, m_wGradeItem0, m_wQuantity0, pcodex_data->sidMobKill, pcodex_data->wItemGrade1, pcodex_data->wProgressMobKill );
+		updateItemSlot( 1, m_pItemImage1, m_sidItem1, m_wGradeItem1, m_wQuantity1, pcodex_data->sidMapKill, pcodex_data->wItemGrade2, pcodex_data->wProgressMapKill );
+		updateItemSlot( 2, m_pItemImage2, m_sidItem2, m_wGradeItem2, m_wQuantity2, pcodex_data->sidMapReach, pcodex_data->wItemGrade3, pcodex_data->wProgressMapReach );
+		updateItemSlot( 3, m_pItemImage3, m_sidItem3, m_wGradeItem3, m_wQuantity3, pcodex_data->sidItemGet, pcodex_data->wItemGrade4, pcodex_data->wProgressItemGet );
+		updateItemSlot( 4, m_pItemImage4, m_sidItem4, m_wGradeItem4, m_wQuantity4, pcodex_data->sidItemUse, pcodex_data->wItemGrade5, pcodex_data->wProgressItemUse );
 		
 		
 		if ( m_pTextTitle )
@@ -1173,10 +625,8 @@ void CCodexPageMainSlot::UpdateInfo()
 		SCODEX_CHAR_DATA* pchar_codex_data_prog = GLGaeaClient::GetInstance().GetCharacter()->GetCodexProg( m_dwCodexID );
 		if ( pchar_codex_data_prog )
 		{
-			strTemp.Format( "%s %u/%u", ID2GAMEWORD( "RAN_SPEC_CODEX_PROGRESS_TEXT", 0 ), pchar_codex_data_prog->dwProgressNow, pchar_codex_data_prog->dwProgressMax );
-			if ( m_pTextProgress )		m_pTextProgress->AddText( "", NS_UITEXTCOLOR::WHITE );
-			//if ( m_pTextProgress )		m_pTextProgress->AddText( strTemp.GetString(), NS_UITEXTCOLOR::WHITE );
-			//if ( m_pTextComplete )		m_pTextComplete->AddText( ID2GAMEWORD( "RAN_SPEC_CODEX_PROGRESS_TEXT", 2 ), NS_UITEXTCOLOR::AQUA );
+			strTemp.Format( "\xA4\xC7\xD2\xC1\xA4\xD7\xBA\xCB\xB9\xE9\xD2\x20\x25\x75\x2F\x25\x75", pchar_codex_data_prog->dwProgressNow, pchar_codex_data_prog->dwProgressMax );
+			if ( m_pTextProgress )		m_pTextProgress->AddText( strTemp.GetString(), NS_UITEXTCOLOR::PALEGREEN );
 			
 			if ( pchar_codex_data_prog->dwProgressItemDone1 == 1 )
 			{

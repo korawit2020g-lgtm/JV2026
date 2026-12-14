@@ -157,7 +157,12 @@ void CStudentRecordWindow::SetVisibleSingle ( BOOL bVisible )
 
 	if( bVisible )
 	{
+		m_nPage = -1;
 		OpenPage( PAGE_PLAY_STATS );
+	}
+	else
+	{
+		m_nPage = -1;
 	}
 }
 

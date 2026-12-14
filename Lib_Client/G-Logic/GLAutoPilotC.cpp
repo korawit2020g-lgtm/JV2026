@@ -30,9 +30,44 @@ bool SkillFits(PGLSKILL skill,bool support) {
  (skill->m_sBASIC.emROLE!=SKILL::EMROLE_PASSIVE&&skill->m_sBASIC.emIMPACT_SIDE==SIDE_ENEMY);
 }
 }
-GLAutoPilotC::GLAutoPilotC(GLCharacter* actor):GLAutoPilot(),m_pChar(actor),m_bValidTarget(FALSE),m_remaining(8*3600),m_result(GLAUTOBOT_OK),m_stateTick(0),m_supportTimer(0),m_followTimer(0),m_following(false){m_sTargetID.RESET();m_sSkillRun.ResetNativeID();}
+GLAutoPilotC::GLAutoPilotC(GLCharacter* actor)
+ : GLAutoPilot(),m_pChar(actor),m_bValidTarget(FALSE),m_remaining(8*3600),m_result(GLAUTOBOT_OK),m_stateTick(0),m_supportTimer(0),m_followTimer(0),m_following(false)
+ , m_dwTrackedTargetID(EMTARGET_NULL), m_vLastCheckPos(0,0,0), m_fStuckCheckTimer(0), m_fStuckDuration(0), m_fLastTargetDist(FLT_MAX), m_nDetourSide(1), m_bDetourIssued(false), m_bDetourPending(false), m_vDetourPos(0,0,0)
+{m_sTargetID.RESET();m_sSkillRun.ResetNativeID();}
 GLAutoPilotC::~GLAutoPilotC(){}
-void GLAutoPilotC::Reset(){m_sTargetID.RESET();m_bValidTarget=FALSE;m_sSkillRun.ResetNativeID();m_following=false;m_supportTimer=m_followTimer=0;GLAutoPilot::Reset();}
+void GLAutoPilotC::Reset(){
+ m_sTargetID.RESET();m_bValidTarget=FALSE;m_sSkillRun.ResetNativeID();m_following=false;m_supportTimer=m_followTimer=0;
+ m_blockedTargets.clear();m_dwTrackedTargetID=EMTARGET_NULL;m_fStuckCheckTimer=0;m_fStuckDuration=0;m_fLastTargetDist=FLT_MAX;m_bDetourIssued=false;m_bDetourPending=false;
+ GLAutoPilot::Reset();
+}
+void GLAutoPilotC::BlockTarget(DWORD dwGaeaID, DWORD dwDurationMs) {
+ if (dwGaeaID == EMTARGET_NULL) return;
+ m_blockedTargets[dwGaeaID] = GLAutoBotClock::Milliseconds() + dwDurationMs;
+}
+bool GLAutoPilotC::IsTargetBlocked(DWORD dwGaeaID) const {
+ auto it = m_blockedTargets.find(dwGaeaID);
+ if (it == m_blockedTargets.end()) return false;
+ return GLAutoBotClock::Milliseconds() < it->second;
+}
+void GLAutoPilotC::ClearBlockedTargets() { m_blockedTargets.clear(); }
+void GLAutoPilotC::PruneBlockedTargets() {
+ const ULONGLONG now = GLAutoBotClock::Milliseconds();
+ for (auto it = m_blockedTargets.begin(); it != m_blockedTargets.end(); ) {
+  if (now >= it->second) it = m_blockedTargets.erase(it);
+  else ++it;
+ }
+}
+bool GLAutoPilotC::ConsumeDetour(D3DXVECTOR3& outPos) {
+ if (!m_bDetourPending) return false;
+ m_bDetourPending = false;
+ outPos = m_vDetourPos;
+ return true;
+}
+void GLAutoPilotC::NotifyObstacleBlocked() {
+ if (!m_pChar || !m_bValidTarget) return;
+ // Accelerate stuck recovery when line-of-sight is blocked by a pillar/wall
+ m_fStuckDuration += 0.35f;
+}
 DWORD GLAutoPilotC::RemainingSeconds()const {ULONGLONG seconds=m_bActive&&m_stateTick?(GLAutoBotClock::Milliseconds()-m_stateTick)/1000:0;return seconds>=m_remaining?0:m_remaining-static_cast<DWORD>(seconds);}
 void GLAutoPilotC::Configure(BOOL enabled,const GLAutoPilotConfig& config) {
  if(!m_pChar)return;
@@ -75,9 +110,74 @@ void GLAutoPilotC::FrameMove(float elapsed) {
    if(skill&&id==m_pChar->m_sSKILLQUICK[i]&&skill->m_sBASIC.emROLE!=SKILL::EMROLE_PASSIVE&&!EffectActive(m_pChar,id)&&m_pChar->CHECHSKILL(id,1,false,m_pChar->GetCurRHand(),m_pChar->GetCurLHand())==EMSKILL_OK&&m_pChar->AutoBotSupportSkill(id)){m_sSkillRun.ResetNativeID();return;}
   }
  }
+ PruneBlockedTargets();
  if(m_bValidTarget){GLCOPY* target=GLGaeaClient::GetInstance().GetCopyActor(m_sTargetID);D3DXVECTOR3 distance=target?target->GetPosition()-m_vPos:D3DXVECTOR3(0,0,0);
-  if(!target||(target->GetCrow()!=CROW_MOB&&target->GetCrow()!=CROW_SUMMON)||target->IsACTION(GLAT_DIE)||target->IsACTION(GLAT_FALLING)||D3DXVec3LengthSq(&distance)>m_fRange*m_fRange){m_sTargetID.RESET();m_bValidTarget=FALSE;}
-  else m_sTargetID.vPos=target->GetPosition(); // Aim and approach the moving target's current position.
+  if(!target||(target->GetCrow()!=CROW_MOB&&target->GetCrow()!=CROW_SUMMON)||target->IsACTION(GLAT_DIE)||target->IsACTION(GLAT_FALLING)||D3DXVec3LengthSq(&distance)>m_fRange*m_fRange){
+   m_sTargetID.RESET();m_bValidTarget=FALSE;m_dwTrackedTargetID=EMTARGET_NULL;m_fStuckDuration=0;m_fStuckCheckTimer=0;m_bDetourIssued=false;
+  }
+  else {
+   m_sTargetID.vPos=target->GetPosition(); // Aim and approach the moving target's current position.
+   const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+   D3DXVECTOR3 toTarget = m_sTargetID.vPos - curPos;
+   toTarget.y = 0.0f;
+   const float curDist = D3DXVec3Length(&toTarget);
+
+   if (m_dwTrackedTargetID != m_sTargetID.dwID) {
+    m_dwTrackedTargetID = m_sTargetID.dwID;
+    m_vLastCheckPos = curPos;
+    m_fLastTargetDist = curDist;
+    m_fStuckCheckTimer = 0.0f;
+    m_fStuckDuration = 0.0f;
+    m_bDetourIssued = false;
+    m_bDetourPending = false;
+   } else if (m_pChar->IsACTION(GLAT_ATTACK) || m_pChar->IsACTION(GLAT_SKILL)) {
+    m_vLastCheckPos = curPos;
+    m_fLastTargetDist = curDist;
+    m_fStuckCheckTimer = 0.0f;
+    m_fStuckDuration = 0.0f;
+    m_bDetourIssued = false;
+   } else {
+    m_fStuckCheckTimer += elapsed;
+    if (m_fStuckCheckTimer >= 0.45f) {
+     D3DXVECTOR3 moved = curPos - m_vLastCheckPos;
+     moved.y = 0.0f;
+     const float movedDist = D3DXVec3Length(&moved);
+     const bool madeProgress = (movedDist >= 6.0f) && (curDist < m_fLastTargetDist - 3.0f);
+     if (madeProgress) {
+      m_fStuckDuration = 0.0f;
+      m_bDetourIssued = false;
+     } else {
+      m_fStuckDuration += m_fStuckCheckTimer;
+     }
+     m_vLastCheckPos = curPos;
+     m_fLastTargetDist = curDist;
+     m_fStuckCheckTimer = 0.0f;
+
+     if (m_fStuckDuration >= 1.1f && !m_bDetourIssued) {
+      // Try stepping around the obstacle laterally (90 deg left/right alternating)
+      D3DXVECTOR3 dir = toTarget;
+      if (D3DXVec3LengthSq(&dir) > 1.0f) {
+       D3DXVec3Normalize(&dir, &dir);
+       D3DXVECTOR3 perp(-dir.z * (float)m_nDetourSide, 0.0f, dir.x * (float)m_nDetourSide);
+       m_nDetourSide = -m_nDetourSide;
+       m_vDetourPos = curPos + perp * 38.0f + dir * 12.0f;
+       m_vDetourPos.y = curPos.y;
+       m_bDetourPending = true;
+       m_bDetourIssued = true;
+      }
+     } else if (m_fStuckDuration >= 2.2f) {
+      // Target is unreachable behind wall/pillar; temporarily blacklist and switch monster
+      BlockTarget(m_sTargetID.dwID, 6000);
+      m_sTargetID.RESET();
+      m_bValidTarget = FALSE;
+      m_dwTrackedTargetID = EMTARGET_NULL;
+      m_fStuckDuration = 0.0f;
+      m_bDetourIssued = false;
+      m_bDetourPending = false;
+     }
+    }
+   }
+  }
  }
  m_sSkillRun.ResetNativeID();
  for(int i=0;i<GLAUTOBOT_SKILL_SLOTS;++i){SNATIVEID id=m_config.attackSkills[i];if(id==m_pChar->m_sSKILLQUICK[i]&&SkillFits(GLSkillMan::GetInstance().GetData(id),false)&&m_pChar->CHECHSKILL(id,1,m_pChar->IsDefenseSkill(),m_pChar->GetCurRHand(),m_pChar->GetCurLHand())==EMSKILL_OK){m_sSkillRun=id;break;}}

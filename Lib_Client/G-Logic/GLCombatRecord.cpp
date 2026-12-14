@@ -65,13 +65,12 @@ namespace nscombat_record
 
 		if (fCombatRecordUpdateTime >= COMBAT_RECORD_UPDATE_TIME)
 		{
+			fCombatRecordUpdateTime = 0.0f;
 			if ( bUpdateCombatRecord )
 			{
 				bUpdateCombatRecord = false;
 				return true;
 			}
-
-			fCombatRecordUpdateTime = 0.0f;
 		}
 
 		return false;

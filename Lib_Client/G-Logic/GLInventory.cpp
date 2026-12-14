@@ -558,18 +558,25 @@ SINVENITEM* GLInventory::FindItem ( const EMITEM_TYPE emTYPE, const SNATIVEID sN
 /* Codex, Archie 02/16/24 */
 SINVENITEM* GLInventory::FindItem ( const SNATIVEID sNID, const WORD wGrade, const WORD wQuantity )
 {
+	const WORD wReqQty = (wQuantity == 0) ? 1 : wQuantity;
+	SINVENITEM* pBest = NULL;
 	CELL_MAP_ITER iter = m_ItemMap.begin();
 	CELL_MAP_ITER iter_end = m_ItemMap.end();
 	for ( ; iter!=iter_end; ++iter )
 	{
 		SINVENITEM* pInvenItem = (*iter).second;
-		if (pInvenItem->sItemCustom.sNativeID == sNID && pInvenItem->sItemCustom.GETGRADE(EMGRINDING_NONE) == wGrade && pInvenItem->sItemCustom.wTurnNum == wQuantity)
+		if ( !pInvenItem ) continue;
+		const WORD wItemQty = (pInvenItem->sItemCustom.wTurnNum == 0) ? 1 : pInvenItem->sItemCustom.wTurnNum;
+		if ( pInvenItem->sItemCustom.sNativeID == sNID &&
+			 pInvenItem->sItemCustom.GETGRADE(EMGRINDING_NONE) == wGrade &&
+			 wItemQty >= wReqQty )
 		{
-			return pInvenItem;
+			if ( !pBest || wItemQty < pBest->sItemCustom.wTurnNum )
+				pBest = pInvenItem;
 		}
 	}
 
-	return NULL;
+	return pBest;
 }
 BOOL GLInventory::HaveEventItem ()
 {

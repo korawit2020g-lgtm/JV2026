@@ -77,6 +77,7 @@ void CGachaPageRewardSlot::CreateSubControl ()
 	m_pItemImage->CreateSubControl ();
 	m_pItemImage->SetUseRender ( TRUE );
 	m_pItemImage->CreateTextBoxDownRight();
+	m_pItemImage->SetLocalPos( UIRECT( 19.0f, 2.0f, 35.0f, 35.0f ) );
     RegisterControl ( m_pItemImage );
 
 	m_pTextRate = new CBasicTextBox;
@@ -84,6 +85,7 @@ void CGachaPageRewardSlot::CreateSubControl ()
 	m_pTextRate->SetFont ( pFont );
 	m_pTextRate->SetTextAlign ( TEXT_ALIGN_CENTER_X | TEXT_ALIGN_CENTER_Y );
 	m_pTextRate->SetText( "", NS_UITEXTCOLOR::WHITE );
+	m_pTextRate->SetVisibleSingle( FALSE );
 	RegisterControl ( m_pTextRate );
 
 	//Select Highlight
@@ -158,9 +160,11 @@ void CGachaPageRewardSlot::DataSet(SNATIVEID sItemID, float fRATE)
 		m_pItemImage->SetItem ( pItemData0->sBasicOp.sICONID, pItemData0->GetInventoryFile() );
 		m_pItemImage->SetVisibleSingle( TRUE );
 
-		CString strText;
-		strText.Format ( "%2.2f", m_fRATE );
-		m_pTextRate->SetText(strText, NS_UITEXTUTIL::WHITE);
+		if ( m_pTextRate )
+		{
+			m_pTextRate->ClearText();
+			m_pTextRate->SetVisibleSingle( FALSE );
+		}
 
 	}
 }

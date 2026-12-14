@@ -85,6 +85,7 @@ private:
 	CBasicButton*              m_pCheckProgress;
 	CBasicButton*              m_pCheckComplete;
 	DWORD					m_dwSelect;
+	DWORD					m_dwLastDoneCount;
 	bool					m_bOption;
 	CBasicTextBox*		m_pInProgressText;
 	CBasicTextBox*		m_pCompletedText;

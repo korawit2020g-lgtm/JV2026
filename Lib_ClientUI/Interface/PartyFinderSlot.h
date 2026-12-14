@@ -34,20 +34,28 @@ public:
 
 	CUIControl*		m_pSchoolImage[GLSCHOOL_NUM];
 	CUIControl*		m_pClassImage[GLCI_NUM_8CLASS];
+	CUIControl*		m_pGuildMark;
+	CUIControl*		m_pGuildRowBg;
+	CUIControl*		m_pGuildRowLine;
+	CBasicLineBox*	m_pBaseLineBox;
 
 	CBasicLineBox*	m_pSelectImage;
 
 	CBasicTextButton*	m_pButtonJoin;
 
 	DWORD			m_dwPartyID;
+	DWORD			m_dwMarkVer;
 	bool m_bGuildMode;
 	bool m_bGuildOnline;
+	bool m_bGuildLayout;
 
 public:
 	virtual	void TranslateUIMessage ( UIGUID ControlID, DWORD dwMsg );
 	virtual	void Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll, float fElapsedTime, BOOL bFirstControl );
+	virtual HRESULT Render ( LPDIRECT3DDEVICEQ pd3dDevice );
 
 public:
+	void	ConfigureGuildLayout( bool bAlternate );
 	void	DataSet( const SPARTY_FINDER_RESULT* pParty );
 	void DataSetGuild( const SGuildFinderRow* guild );
 	void	DataReset();

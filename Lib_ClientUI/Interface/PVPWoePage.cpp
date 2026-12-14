@@ -56,23 +56,29 @@ void CPVPWoePage::CreateSubControl ()
 	CreateUILineBoxWhiteNoBody( "COMPETITION_WOE_PAGE_INFO_LINEBOX_BOTTOM" );
 
 	CreateUIControl( "COMPETITION_WOE_PAGE_INFO_MAP" );
-	CreateUIControl( "COMPETITION_WOE_PAGE_INFO_GUILD1" );
-	CreateUIControl( "COMPETITION_WOE_PAGE_INFO_GUILD2" );
 
 	m_pTextMapName = CreateUITextBox( "COMPETITION_WOE_PAGE_INFO_TITLE", pFont9, TEXT_ALIGN_LEFT| TEXT_ALIGN_CENTER_Y );
 	m_pTextMapName->AddText("War of Emperium", NS_UITEXTCOLOR::ORANGE);
 
 	m_pTextInfoMechanics = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_MECHANICS", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextInfoMechanics->SetLocalPos( UIRECT( 16.0f, 32.0f, 337.0f, 16.0f ) );
 
 	m_pTextInfoTitle = CreateUITextBox( "COMPETITION_WOE_PAGE_INFO_DESC_TITLE", pFont9, TEXT_ALIGN_LEFT );
+	m_pTextInfoTitle->SetLocalPos( UIRECT( 16.0f, 49.0f, 337.0f, 16.0f ) );
 	m_pTextInfoTitle1 = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_TITLE1", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextInfoTitle1->SetLocalPos( UIRECT( 16.0f, 66.0f, 337.0f, 16.0f ) );
 
 	m_pTextInfoMatches = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_MATCHES", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextInfoMatches->SetLocalPos( UIRECT( 16.0f, 83.0f, 337.0f, 16.0f ) );
 	m_pTextInfoPets = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_PETS", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextInfoPets->SetLocalPos( UIRECT( 16.0f, 100.0f, 337.0f, 16.0f ) );
 
 	m_pTextReward = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_REWARD", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextReward->SetLocalPos( UIRECT( 16.0f, 124.0f, 337.0f, 16.0f ) );
 	m_pTextRewardItem = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_REWARD_ITEM", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextRewardItem->SetLocalPos( UIRECT( 16.0f, 141.0f, 337.0f, 16.0f ) );
 	m_pTextRewardContrib = CreateUITextBox("COMPETITION_WOE_PAGE_INFO_DESC_REWARD_CONTRIB", pFont9, TEXT_ALIGN_LEFT);
+	m_pTextRewardContrib->SetLocalPos( UIRECT( 16.0f, 158.0f, 337.0f, 16.0f ) );
 	
 	m_pInfoBattle = new CPVPWoePageBattle;
 	m_pInfoBattle->CreateSub( this, "COMPETITION_WOE_PAGE_BATTLE", UI_FLAG_DEFAULT, WOE_PAGE_INFO_BATTLE );
@@ -142,46 +148,52 @@ void CPVPWoePage::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScroll,
 
 void CPVPWoePage::UpdateInfo()
 {
+	CString strCombine;
+
 	if (m_pTextInfoMechanics)
 	{
 		m_pTextInfoMechanics->ClearText();
-		m_pTextInfoMechanics->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_TEXT", 0), NS_UITEXTCOLOR::GREENYELLOW);
+		m_pTextInfoMechanics->AddText("\x3C\xE0\xBB\xE9\xD2\xCB\xC1\xD2\xC2\x3E", NS_UITEXTCOLOR::GREENYELLOW);
 	}
 	if ( m_pTextInfoTitle )
 	{
 		m_pTextInfoTitle->ClearText();
-		m_pTextInfoTitle->AddText( ID2GAMEWORD( "COMPETITION_WOE_BATTLE_INFO_TEXT", 1 ), NS_UITEXTCOLOR::WHITE );
+		m_pTextInfoTitle->AddText("\x2A\x20\xB7\xD3\xC5\xD2\xC2\xE1\xC5\xD0\xC2\xD6\xB4\xA4\xC3\xCD\xA7\xA4\xC3\xD4\xCA\xB5\xD1\xC5\x20\x45\x6D\x70\x65\x72\x69\x75\x6D\x20\xE3\xCB\xE9\xCA\xD3\xE0\xC3\xE7\xA8", NS_UITEXTCOLOR::WHITE);
 	}
 	if (m_pTextInfoTitle1)
 	{
 		m_pTextInfoTitle1->ClearText();
-		m_pTextInfoTitle1->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_TEXT", 2), NS_UITEXTCOLOR::WHITE);
+		m_pTextInfoTitle1->AddText("\x2A\x20\xA1\xD2\xC3\xE1\xA2\xE8\xA7\xA2\xD1\xB9\x20\x3A\x20\xA1\xD4\xC5\xB4\xEC\x20\x76\x73\x20\xA1\xD4\xC5\xB4\xEC\x20\x28\xB5\xE9\xCD\xA7\xC1\xD5\xA1\xD4\xC5\xB4\xEC\xE0\xBE\xD7\xE8\xCD\xC5\xA7\xB7\xD0\xE0\xBA\xD5\xC2\xB9\x29", NS_UITEXTCOLOR::WHITE);
 	}
 	if (m_pTextInfoMatches)
 	{
 		m_pTextInfoMatches->ClearText();
-		m_pTextInfoMatches->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_TEXT", 3), NS_UITEXTCOLOR::WHITE);
+		WORD wPlayerLimit = GLPVPWoeClient::GetInstance().m_wPlayerLimit;
+		strCombine.Format("\x2A\x20\xBC\xD9\xE9\xE0\xC5\xE8\xB9\x20\x3A\x20\xCA\xD9\xA7\xCA\xD8\xB4\x20\x25\x75\x20\xA4\xB9\xB5\xE8\xCD\xA1\xD4\xC5\xB4\xEC", wPlayerLimit);
+		m_pTextInfoMatches->AddText(strCombine.GetString(), NS_UITEXTCOLOR::WHITE);
 	}
 	if (m_pTextInfoPets)
 	{
 		m_pTextInfoPets->ClearText();
-		m_pTextInfoPets->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_TEXT", 4), NS_UITEXTCOLOR::WHITE);
+		WORD wLevelReq = GLPVPWoeClient::GetInstance().m_wLevelReq;
+		strCombine.Format("\x2A\x20\xE0\xC5\xE0\xC7\xC5\x20\x3A\x20\xE0\xC5\xE0\xC7\xC5\x20\x25\x75\x20\xA2\xD6\xE9\xB9\xE4\xBB", wLevelReq);
+		m_pTextInfoPets->AddText(strCombine.GetString(), NS_UITEXTCOLOR::WHITE);
 	}
 	
 	if ( m_pTextReward )
 	{
 		m_pTextReward->ClearText();
-		m_pTextReward->AddText( ID2GAMEWORD( "COMPETITION_WOE_BATTLE_INFO_REWARD", 0), NS_UITEXTCOLOR::GREENYELLOW);
+		m_pTextReward->AddText("\x3C\xC3\xD2\xA7\xC7\xD1\xC5\x3E", NS_UITEXTCOLOR::GREENYELLOW);
 	}
 	if (m_pTextRewardItem)
 	{
 		m_pTextRewardItem->ClearText();
-		m_pTextRewardItem->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_REWARD", 1), NS_UITEXTCOLOR::WHITE);
+		m_pTextRewardItem->AddText("\x2D\x20\xBC\xD9\xE9\xAA\xB9\xD0\x20\x3A\x20\xC3\xD2\xA7\xC7\xD1\xC5\xE4\xCD\xE0\xB7\xE7\xC1\x2C\x20\xE1\xB5\xE9\xC1\xBA\xC3\xD4\xA8\xD2\xA4\x20\xE1\xC5\xD0\xCA\xD4\xB7\xB8\xD4\xEC\xA4\xC3\xCD\xA7\xBB\xC3\xD2\xCA\xD2\xB7", NS_UITEXTCOLOR::GREENYELLOW);
 	}
 	if (m_pTextRewardContrib)
 	{
 		m_pTextRewardContrib->ClearText();
-		m_pTextRewardContrib->AddText(ID2GAMEWORD("COMPETITION_WOE_BATTLE_INFO_REWARD", 2), NS_UITEXTCOLOR::WHITE);
+		m_pTextRewardContrib->AddText("\x2D\x20\xBC\xD9\xE9\xE0\xA2\xE9\xD2\xC3\xE8\xC7\xC1\x20\x3A\x20\xE1\xB5\xE9\xC1\xBA\xC3\xD4\xA8\xD2\xA4", NS_UITEXTCOLOR::WHITE);
 	}
 }
 void CPVPWoePage::SetCompetitionJoin( bool bEnable )

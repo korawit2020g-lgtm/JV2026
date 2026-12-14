@@ -1041,7 +1041,7 @@ public:
 	void	DoActivityReachPoint();
 	/* Codex, Archie 02/16/24 */
 	void	CodexComplete( SCODEX_CHAR_DATA& sactivity_char_data );
-	void	DoCodexRegisterItem( SNATIVEID sidItem, DWORD dwActivityID, WORD wTurnNum, WORD wGrade );
+	bool	DoCodexRegisterItem( SNATIVEID sidItem, DWORD dwActivityID, WORD wTurnNum, WORD wGrade );
 
 public:
 	/*12-9-14, Battle Pass - CNDev*/
