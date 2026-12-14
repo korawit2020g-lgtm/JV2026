@@ -11,6 +11,7 @@
 #include "./UITextControl.h"
 
 #include "./UIEditBoxMan.h"
+#include "./UIEditBox.h"
 #include "../../Lib_Engine/GUInterface/UIKeyCheck.h"
 
 #include "../../Lib_Client/DxGlobalStage.h"
@@ -99,31 +100,32 @@ void CRegisterPage::CreateSubControl ()
 	pBasicLineBox->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_MAIL" );
 	RegisterControl ( pBasicLineBox );
 
-	pBasicLineBox = new CBasicLineBox;
-	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	pBasicLineBox->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_FULLNAME" );
-	RegisterControl ( pBasicLineBox );
+	auto shiftUp = [](CUIControl* pCtrl, float dy, bool alignChildren)
+	{
+		if (!pCtrl) return;
+		const UIRECT rcOld = pCtrl->GetLocalPos();
+		const UIRECT rcNew(rcOld.left, rcOld.top - dy, rcOld.sizeX, rcOld.sizeY);
+		if (alignChildren) pCtrl->AlignSubControl(rcOld, rcNew);
+		pCtrl->SetLocalPos(rcNew);
+	};
 
 	pBasicLineBox = new CBasicLineBox;
 	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 	pBasicLineBox->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_SA" );
+	shiftUp( pBasicLineBox, 20.0f, true );
 	RegisterControl ( pBasicLineBox );
 
 	pBasicLineBox = new CBasicLineBox;
 	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 	pBasicLineBox->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_SA2" );
+	shiftUp( pBasicLineBox, 20.0f, true );
 	RegisterControl ( pBasicLineBox );
 
 	pBasicLineBox = new CBasicLineBox;
 	pBasicLineBox->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 	pBasicLineBox->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_CAPTCHA" );
+	shiftUp( pBasicLineBox, 20.0f, true );
 	RegisterControl ( pBasicLineBox );
-
-	m_pLineBoxReferral = new CBasicLineBox;
-	m_pLineBoxReferral->CreateSub ( this, "BASIC_LINE_BOX_QUEST_LIST", UI_FLAG_XSIZE | UI_FLAG_YSIZE );
-	m_pLineBoxReferral->CreateBaseBoxQuestList ( "RAN_REGISTER_PAGE_LINE_REFERRAL" );
-	RegisterControl ( m_pLineBoxReferral );
-	m_pLineBoxReferral->SetVisibleSingle( RPARAM::emRegisterReferral != EMREFERRAL_REGISTER_TYPE_NONE );
 
 	CBasicTextBox* pStaticText = new CBasicTextBox;
 	pStaticText->CreateSub ( this, "RAN_REGISTER_PAGE_STATIC_USER" );
@@ -168,17 +170,11 @@ void CRegisterPage::CreateSubControl ()
 	RegisterControl ( pStaticText );
 
 	pStaticText = new CBasicTextBox;
-	pStaticText->CreateSub ( this, "RAN_REGISTER_PAGE_STATIC_FULLNAME" );
-	pStaticText->SetFont ( pFont9 );
-	pStaticText->SetTextAlign ( TEXT_ALIGN_LEFT );	
-	pStaticText->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 15 ), NS_UITEXTCOLOR::WHITE );
-	RegisterControl ( pStaticText );
-
-	pStaticText = new CBasicTextBox;
 	pStaticText->CreateSub ( this, "RAN_REGISTER_PAGE_STATIC_SA" );
 	pStaticText->SetFont ( pFont9 );
 	pStaticText->SetTextAlign ( TEXT_ALIGN_LEFT );	
 	pStaticText->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 7 ), NS_UITEXTCOLOR::WHITE );
+	shiftUp( pStaticText, 20.0f, false );
 	RegisterControl ( pStaticText );
 
 	pStaticText = new CBasicTextBox;
@@ -186,6 +182,7 @@ void CRegisterPage::CreateSubControl ()
 	pStaticText->SetFont ( pFont9 );
 	pStaticText->SetTextAlign ( TEXT_ALIGN_LEFT );	
 	pStaticText->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 8 ), NS_UITEXTCOLOR::WHITE );
+	shiftUp( pStaticText, 20.0f, false );
 	RegisterControl ( pStaticText );
 
 	pStaticText = new CBasicTextBox;
@@ -193,26 +190,15 @@ void CRegisterPage::CreateSubControl ()
 	pStaticText->SetFont ( pFont9 );
 	pStaticText->SetTextAlign ( TEXT_ALIGN_LEFT );	
 	pStaticText->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 9 ), NS_UITEXTCOLOR::WHITE );
+	shiftUp( pStaticText, 20.0f, false );
 	RegisterControl ( pStaticText );
-
-	m_pStaticRefferal = new CBasicTextBox;
-	m_pStaticRefferal->CreateSub ( this, "RAN_REGISTER_PAGE_STATIC_REFERRAL" );
-	m_pStaticRefferal->SetFont ( pFont9 );
-	m_pStaticRefferal->SetTextAlign ( TEXT_ALIGN_LEFT );	
-
-	if ( RPARAM::emRegisterReferral == EMREFERRAL_REGISTER_TYPE_OPTIONAL )
-		m_pStaticRefferal->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 17 ), NS_UITEXTCOLOR::WHITE );
-	else
-		m_pStaticRefferal->AddText( ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 16 ), NS_UITEXTCOLOR::WHITE );
-
-	RegisterControl ( m_pStaticRefferal );
-	m_pStaticRefferal->SetVisibleSingle( RPARAM::emRegisterReferral != EMREFERRAL_REGISTER_TYPE_NONE );
 
 	pStaticText = new CBasicTextBox;
 	pStaticText->CreateSub ( this, "RAN_REGISTER_PAGE_STATIC_INFO" );
 	pStaticText->SetFont ( pFont9 );
 	pStaticText->SetTextAlign ( TEXT_ALIGN_LEFT );	
 	pStaticText->AddText( ID2GAMEINTEXT ( "RAN_REGISTER_INFO_NOT_CASE_SENSITIVE" ), NS_UITEXTCOLOR::WHITE );
+	shiftUp( pStaticText, 40.0f, false );
 	RegisterControl ( pStaticText );
 
 
@@ -224,18 +210,18 @@ void CRegisterPage::CreateSubControl ()
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_PIN, "RAN_REGISTER_PAGE_TEXT_PIN", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_pass2_max );
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_PIN2, "RAN_REGISTER_PAGE_TEXT_PIN2", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_pass2_max );
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_MAIL, "RAN_REGISTER_PAGE_TEXT_MAIL", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_mail_max );
-	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_FULLNAME, "RAN_REGISTER_PAGE_TEXT_FULLNAME", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_fullname_max );
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_SA, "RAN_REGISTER_PAGE_TEXT_SA", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_sa_max );
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_SA2, "RAN_REGISTER_PAGE_TEXT_SA2", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_sa_max );
 	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_CAPTCHA, "RAN_REGISTER_PAGE_TEXT_CAPTCHA", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_captcha_max );
-	m_pEditBoxMan->CreateEditBox ( LOBBY_REGISTER_EDIT_REFERRAL, "RAN_REGISTER_PAGE_TEXT_REFERRAL", "RAN_REGISTER_PAGE_CARRAT", TRUE, UINT_MAX, pFont9, RPARAM::register_user_max );
+	shiftUp( m_pEditBoxMan->GetEditBox( LOBBY_REGISTER_EDIT_SA ), 20.0f, true );
+	shiftUp( m_pEditBoxMan->GetEditBox( LOBBY_REGISTER_EDIT_SA2 ), 20.0f, true );
+	shiftUp( m_pEditBoxMan->GetEditBox( LOBBY_REGISTER_EDIT_CAPTCHA ), 20.0f, true );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_PASS, TRUE );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_PASS2, TRUE );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_PIN, TRUE );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_PIN2, TRUE );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_SA, TRUE );
 	m_pEditBoxMan->SetHide ( LOBBY_REGISTER_EDIT_SA2, TRUE );
-	m_pEditBoxMan->SetVisibleEdit( LOBBY_REGISTER_EDIT_REFERRAL, RPARAM::emRegisterReferral != EMREFERRAL_REGISTER_TYPE_NONE );
 	RegisterControl( m_pEditBoxMan );
 
 	m_pButtonPass = new CBasicTextButton;
@@ -261,11 +247,13 @@ void CRegisterPage::CreateSubControl ()
 	m_pButtonSA = new CBasicTextButton;
 	m_pButtonSA->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, LOBBY_REGISTER_BUTTON_SA );
 	m_pButtonSA->CreateBaseButton ( "RAN_REGISTER_PAGE_SHOW_SA", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, (char*)ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 10 ) );
+	shiftUp( m_pButtonSA, 20.0f, true );
 	RegisterControl ( m_pButtonSA );
 
 	m_pButtonSA2 = new CBasicTextButton;
 	m_pButtonSA2->CreateSub ( this, "BASIC_TEXT_BUTTON18", UI_FLAG_XSIZE, LOBBY_REGISTER_BUTTON_SA2 );
 	m_pButtonSA2->CreateBaseButton ( "RAN_REGISTER_PAGE_SHOW_SA2", CBasicTextButton::SIZE18, CBasicButton::CLICK_FLIP, (char*)ID2GAMEWORD ( "RAN_REGISTER_WINDOW", 10 ) );
+	shiftUp( m_pButtonSA2, 20.0f, true );
 	RegisterControl ( m_pButtonSA2 );
 
 	CBasicTextButton* pTextButton = new CBasicTextButton;
@@ -289,6 +277,7 @@ void CRegisterPage::CreateSubControl ()
 	m_pTextCaptcha->SetFont ( pFont9 );
 	m_pTextCaptcha->SetTextAlign ( TEXT_ALIGN_LEFT );	
 	m_pTextCaptcha->AddText( "", NS_UITEXTCOLOR::WHITE );
+	shiftUp( m_pTextCaptcha, 20.0f, false );
 	RegisterControl ( m_pTextCaptcha );
 
 	m_pTextStatus = new CBasicTextBox;
@@ -481,11 +470,9 @@ void CRegisterPage::ResetAll ()
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_PIN );
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_PIN2 );
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_MAIL );
-	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_FULLNAME );
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_SA );
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_SA2 );
 	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_CAPTCHA );
-	m_pEditBoxMan->ClearEdit ( LOBBY_REGISTER_EDIT_REFERRAL );
 
 	m_pEditBoxMan->Init();
 	m_pEditBoxMan->BeginEdit();
@@ -511,7 +498,6 @@ void CRegisterPage::DoRegister()
 	std::string strpin = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_PIN );
 	std::string strpin2 = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_PIN2 );
 	std::string strmail = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_MAIL );
-	std::string strfullname = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_FULLNAME );
 	std::string strsa = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_SA );
 	std::string strsa2 = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_SA2 );
 	std::string strcaptcha = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_CAPTCHA );
@@ -576,19 +562,6 @@ void CRegisterPage::DoRegister()
 	if ( strmail.size() < RPARAM::register_mail_min || strmail.size() > RPARAM::register_mail_max )
 	{
 		CString text = _HLIB::cstringformat( ID2GAMEINTEXT( "RAN_REGISTER_FB_MAIL_SIZE" ), RPARAM::register_mail_min, RPARAM::register_mail_max );
-		m_pTextStatus->SetText( text.GetString(), NS_UITEXTCOLOR::RED );
-		return;
-	}
-
-	if ( strfullname.empty() )
-	{
-		m_pTextStatus->SetText( ID2GAMEINTEXT( "RAN_REGISTER_FB_FULLNAME_EMPTY" ), NS_UITEXTCOLOR::RED );
-		return;
-	}
-
-	if ( strfullname.size() < RPARAM::register_fullname_min || strfullname.size() > RPARAM::register_fullname_max )
-	{
-		CString text = _HLIB::cstringformat( ID2GAMEINTEXT( "RAN_REGISTER_FB_FULLNAME_SIZE" ), RPARAM::register_fullname_min, RPARAM::register_fullname_max );
 		m_pTextStatus->SetText( text.GetString(), NS_UITEXTCOLOR::RED );
 		return;
 	}
@@ -674,38 +647,6 @@ void CRegisterPage::DoRegister()
 		return ;
 	}
 
-	if ( !CheckString_Special3 ( strfullname.c_str() ) )
-	{
-		m_pTextStatus->SetText( ID2GAMEINTEXT( "RAN_REGISTER_FB_FULLNAME_STRING" ), NS_UITEXTCOLOR::RED );
-		return ;
-	}
-
-	if ( RPARAM::emRegisterReferral != EMREFERRAL_REGISTER_TYPE_NONE )
-	{
-		std::string strReferral = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_REFERRAL );
-
-		//referral is required
-		//check if empty
-		if ( RPARAM::emRegisterReferral == EMREFERRAL_REGISTER_TYPE_REQUIRED )
-		{
-			if ( strReferral.empty() )
-			{
-				m_pTextStatus->SetText( ID2GAMEINTEXT( "RAN_REGISTER_FB_REFERRAL_EMPTY" ), NS_UITEXTCOLOR::RED );
-				return;
-			}
-		}
-
-		//if not empty then check for string validity
-		if ( strReferral.empty() == false )
-		{
-			if ( strReferral.find_first_not_of( "0123456789" ) != std::string::npos )
-			{
-				m_pTextStatus->SetText( ID2GAMEINTEXT( "RAN_REGISTER_FB_REFERRAL_STRING" ), NS_UITEXTCOLOR::RED );
-				return;
-			}
-		}
-	}
-
 	CNetClient* pNetClient = DxGlobalStage::GetInstance().GetNetClient ();	
 	if ( pNetClient && pNetClient->IsOnline() )
 	{
@@ -713,23 +654,15 @@ void CRegisterPage::DoRegister()
 		std::string strreg_pass = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_PASS );
 		std::string strreg_pass2 = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_PIN );
 		std::string strreg_mail = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_MAIL );
-		std::string strreg_fullname = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_FULLNAME );
+		std::string strreg_fullname;
 		std::string strreg_sa = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_SA );
 
 		DWORD dwReferralUserNum = 0;
-		if ( RPARAM::emRegisterReferral != EMREFERRAL_REGISTER_TYPE_NONE )
-		{
-			std::string strRegReferral = m_pEditBoxMan->GetEditString( LOBBY_REGISTER_EDIT_REFERRAL );
-
-			if ( strRegReferral.empty() == false )
-				dwReferralUserNum = boost::lexical_cast<DWORD>(strRegReferral);
-		}
 
 		std::transform ( strreg_user.begin(), strreg_user.end(), strreg_user.begin(), tolower );
 		std::transform ( strreg_pass.begin(), strreg_pass.end(), strreg_pass.begin(), tolower );
 		std::transform ( strreg_pass2.begin(), strreg_pass2.end(), strreg_pass2.begin(), tolower );
 		std::transform ( strreg_mail.begin(), strreg_mail.end(), strreg_mail.begin(), tolower );
-		std::transform ( strreg_fullname.begin(), strreg_fullname.end(), strreg_fullname.begin(), tolower );
 
 		int nServerGroup, nServerChannel;
 		COuterInterface::GetInstance().GetConnectServerInfo( nServerGroup, nServerChannel );

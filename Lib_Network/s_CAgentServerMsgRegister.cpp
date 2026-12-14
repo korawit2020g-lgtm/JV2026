@@ -150,15 +150,7 @@ void CAgentServer::RegisterAction( MSG_LIST* pMsg )
 	StringCchCopy( szFullName, USR_INFOFULLNAME_LENGTH, pNmr->szFullName );
 
 	DWORD dwReferralUserNum = pNmr->dwReferralUserNum;
-	if ( RPARAM::emRegisterReferral == EMREFERRAL_REGISTER_TYPE_REQUIRED )
-	{
-		if ( dwReferralUserNum == 0 )
-		{
-			nmfb.emFB = EMREGISTER_FB_ERROR_INVALID_REFERRAL;
-			SendClient(dwClient, &nmfb);
-			return;
-		}
-	}
+	// Full Name and Referral are optional/exempt during account registration.
 
 	if ( strlen( szUserid ) < USR_INFO_MIN )
 	{
@@ -195,14 +187,6 @@ void CAgentServer::RegisterAction( MSG_LIST* pMsg )
 	if ( strlen( szMail ) < USR_INFO_MIN )
 	{
 		nmfb.emFB = EMREGISTER_FB_ERROR_LESS_MAIL;
-		nmfb.nERRORVAR = USR_INFO_MIN;
-		SendClient(dwClient, &nmfb);
-		return;
-	}
-
-	if ( strlen( szFullName ) < USR_INFO_MIN )
-	{
-		nmfb.emFB = EMREGISTER_FB_ERROR_LESS_FULLNAME;
 		nmfb.nERRORVAR = USR_INFO_MIN;
 		SendClient(dwClient, &nmfb);
 		return;
@@ -320,6 +304,7 @@ void CAgentServer::RegisterAction( MSG_LIST* pMsg )
 		}
 	}
 
+	if ( szFullName[0] != '\0' )
 	{
 		CString str = szFullName;
 		str.Trim();
@@ -370,7 +355,7 @@ void CAgentServer::RegisterAction( MSG_LIST* pMsg )
 		bRegisterEmailCheck,	//PCID
 
 		dwReferralUserNum, 
-		RPARAM::emRegisterReferral
+		dwReferralUserNum ? RPARAM::emRegisterReferral : EMREFERRAL_REGISTER_TYPE_NONE
 		);
 	COdbcManager::GetInstance()->AddUserJob((CDbAction*) pAction);
 
