@@ -7395,13 +7395,14 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
             for (CLUBS_ITER it = clubs.begin(); it != clubs.end(); ++it)
             {
                 const GLCLUB& club = it->second;
-                if (club.m_dwID >= 0xD0000000U || club.m_dwRank >= MAX_CLUBRANK || club.m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK) continue;
+                if (club.m_dwRank >= MAX_CLUBRANK || club.m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK || club.m_mapMembers.empty()) continue;
+                const bool isSyntheticBotClub = (club.m_dwID >= 0xD0000000U);
                 GLMSG::SNET_GUILDFINDER_ROW msg;
                 msg.row.clubId = club.m_dwID;
                 msg.row.memberCount = static_cast<DWORD>(club.m_mapMembers.size());
                 msg.row.memberLimit = GLCONST_CHAR::sCLUBRANK[club.m_dwRank].m_dwMember;
                 PGLCHARAG leader = GetCharID(club.m_dwMasterID);
-                msg.row.leaderOnline = leader && leader->m_dwGuild == club.m_dwID;
+                msg.row.leaderOnline = isSyntheticBotClub ? TRUE : (leader && leader->m_dwGuild == club.m_dwID);
                 msg.row.markVersion = club.m_dwMarkVER;
                 msg.row.clubRank = club.m_dwRank;
                 StringCchCopy(msg.row.clubName, CHAR_SZNAME, club.m_szName);
@@ -7419,8 +7420,18 @@ HRESULT GLAgentServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWOR
             GLCLUB* club = GetClubMan().GetClub(req->clubId);
             PGLCHARAG leader = club ? GetCharID(club->m_dwMasterID) : NULL;
             if (applicant->m_dwGuild != CLUB_NULL) result.status = GLMSG::GFS_ALREADY_MEMBER;
-            else if (!club || club->m_dwID >= 0xD0000000U || club->m_dwRank >= MAX_CLUBRANK || club->m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK) result.status = GLMSG::GFS_INVALID;
+            else if (!club || club->m_dwRank >= MAX_CLUBRANK || club->m_dwRank >= GLCONST_CHAR::dwMAX_CLUBRANK) result.status = GLMSG::GFS_INVALID;
             else if (club->m_mapMembers.size() >= GLCONST_CHAR::sCLUBRANK[club->m_dwRank].m_dwMember) result.status = GLMSG::GFS_FULL;
+            else if (club->m_dwID >= 0xD0000000U)
+            {
+                if (applicant->m_fPartyFinderJoinDelayTimer < RPARAM::fPartyFinderJoinDelay) result.status = GLMSG::GFS_COOLDOWN;
+                else
+                {
+                    applicant->m_fPartyFinderJoinDelayTimer = 0.0f;
+                    result.status = GLMSG::GFS_SENT;
+                    StringCchCopy(result.name, CHAR_SZNAME, club->m_szMasterName);
+                }
+            }
             else if (!leader || leader->m_dwGuild != club->m_dwID) result.status = GLMSG::GFS_OFFLINE;
             else if (!GLCONST_CHAR::bCLUB_2OTHERSCHOOL && leader->m_wSchool != applicant->m_wSchool) result.status = GLMSG::GFS_SCHOOL;
             else if (applicant->m_fPartyFinderJoinDelayTimer < RPARAM::fPartyFinderJoinDelay) result.status = GLMSG::GFS_COOLDOWN;
