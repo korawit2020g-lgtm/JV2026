@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../Lib_Engine/G-Logic/GLogic.h"
 
 #include "../../Lib_Engine/Core/NSRParam.h"
 #include "../../Lib_Engine/Core/NSRProfile.h"
@@ -42,18 +43,18 @@
 
 static BOOL ISFILE_CPS_EXIST ( CString strFile )
 {
+	if ( strFile.IsEmpty() ) return FALSE;
+
 	CString strFullName;
 	strFullName = DxSkinPieceContainer::GetInstance().GetPath() + strFile;
 
-	BOOL bEXIST = FALSE;
- 	FILE *file = fopen ( strFullName.GetString(), "r" );
-	if ( file )
-	{
-		bEXIST = TRUE;
-		fclose(file);
-	}
-
-	return bEXIST;
+	std::auto_ptr<basestream> pBStream(
+		GLOGIC::openfile_basestream(
+			GLOGIC::bENGLIB_ZIPFILE,
+			GLOGIC::strSKINOBJ_ZIPFILE.c_str(),
+			strFullName.GetString(),
+			strFile.GetString() ) );
+	return pBStream.get() ? TRUE : FALSE;
 }
 
 GLCharClient::GLCharClient(void) 
