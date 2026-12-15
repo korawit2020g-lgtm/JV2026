@@ -80,6 +80,7 @@ GLAutoQuestS::GLAutoQuestS(GLChar* pChar)
     , m_navPos(0, 0, 0)
     , m_logicTimer(0.0f)
     , m_syncTimer(0.0f)
+    , m_navPushCooldown(0.0f)
     , m_gateCooldown(0.0f)
     , m_noMobTimer(0.0f)
     , m_walkStuckTimer(0.0f)
@@ -109,6 +110,7 @@ void GLAutoQuestS::Reset()
     ClearNavDirective();
     m_logicTimer = 0.0f;
     m_syncTimer = 0.0f;
+    m_navPushCooldown = 0.0f;
     m_gateCooldown = 0.0f;
     m_noMobTimer = 0.0f;
     m_walkStuckTimer = 0.0f;
@@ -133,6 +135,7 @@ void GLAutoQuestS::OnClientLandIn()
     m_gateCooldown = 0.15f;
     m_logicTimer = 0.35f;
     m_syncTimer = 0.0f;
+    m_navPushCooldown = 0.0f;
     m_walkStuckTimer = 0.0f;
     m_lastMoveGoal = m_pChar->GetPosition();
     m_lastWalkPos = m_pChar->GetPosition();
@@ -148,16 +151,28 @@ void GLAutoQuestS::UpdateNavDirective(BYTE mode, SNATIVEID mapID, const D3DXVECT
         for (size_t i = 0; i < mobIDs->size() && i < GLAUTOQUEST_MAX_NAV_MOBS; ++i)
             nextMobs.push_back((*mobIDs)[i]);
     }
-    const bool changed = (m_navMode != mode) || (m_navMap != mapID) ||
-                         (DistSq2D(m_navPos, pos) > 225.0f) || (m_navMobIDs != nextMobs);
-    m_navMode = mode;
-    m_navMap = mapID;
-    m_navPos = pos;
-    m_navMobIDs.swap(nextMobs);
-    if (changed)
+    const bool structuralChange = (m_navMode != mode) || (m_navMap != mapID) || (m_navMobIDs != nextMobs);
+    const float posDeltaSq = DistSq2D(m_navPos, pos);
+    const bool bigJump = (posDeltaSq > 10000.0f); // > 100 units (e.g. target died -> new nearest mob across map)
+    const bool movedEnough = (mode == GLAQ_NAV_HUNT)
+        ? (posDeltaSq > 1600.0f && m_navPushCooldown <= 0.0f) // > 40 units with 0.25s throttle
+        : (posDeltaSq > 225.0f);
+
+    if (structuralChange || bigJump || movedEnough)
     {
+        m_navMode = mode;
+        m_navMap = mapID;
+        m_navPos = pos;
+        m_navMobIDs.swap(nextMobs);
         SendState();
         m_syncTimer = 0.0f;
+        m_navPushCooldown = 0.25f;
+    }
+    else
+    {
+        m_navMode = mode;
+        m_navMap = mapID;
+        m_navMobIDs.swap(nextMobs);
     }
 }
 
@@ -497,6 +512,7 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
         ClearNavDirective();
         m_logicTimer = 0.35f;
         m_syncTimer = 0.0f;
+        m_navPushCooldown = 0.0f;
         m_gateCooldown = 0.0f;
         m_noMobTimer = 0.0f;
         m_walkStuckTimer = 0.0f;
@@ -764,6 +780,54 @@ GLAutoQuestS::NavResult GLAutoQuestS::NavigateToMapAndPos(SNATIVEID targetMap, c
     return NAV_WALKING;
 }
 
+bool GLAutoQuestS::FindNearestLiveTargetMob(const std::vector<DWORD>& mobIDs, D3DXVECTOR3& outPos, DWORD& outGlobID) const
+{
+    outGlobID = UINT_MAX;
+    if (!m_pChar || !m_pChar->m_pLandMan || mobIDs.empty()) return false;
+
+    const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+    float bestDist2 = FLT_MAX;
+    bool found = false;
+
+    auto scanList = [&](GLCROWLIST* pList)
+    {
+        if (!pList) return;
+        for (GLCROWNODE* pNode = pList->m_pHead; pNode != NULL; pNode = pNode->pNext)
+        {
+            PGLCROW pCrow = pNode->Data;
+            if (!pCrow) continue;
+            if (pCrow->GetCrow() != CROW_MOB) continue;
+            if (!pCrow->IsValidBody() || pCrow->IsDie() || pCrow->GetNowHP() == 0) continue;
+            if (pCrow->IsAction(GLAT_DIE) || pCrow->IsAction(GLAT_FALLING)) continue;
+
+            const DWORD nid = pCrow->m_sNativeID.dwID;
+            bool match = false;
+            for (size_t i = 0; i < mobIDs.size(); ++i)
+            {
+                if (mobIDs[i] == nid) { match = true; break; }
+            }
+            if (!match) continue;
+
+            const D3DXVECTOR3 pos = pCrow->GetPosition();
+            if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z)) continue;
+
+            const float d2 = DistSq2D(curPos, pos);
+            if (d2 < bestDist2)
+            {
+                bestDist2 = d2;
+                outPos = pos;
+                outGlobID = pCrow->GetCtrlID();
+                found = true;
+            }
+        }
+    };
+
+    // Scan ALL live monsters and bosses across the ENTIRE current map (zero range limit)
+    scanList(m_pChar->m_pLandMan->GetGlobCrowList());
+    scanList(m_pChar->m_pLandMan->GetGlobBossCrowList());
+    return found;
+}
+
 bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElapsedTime,
     const char* questTitle, DWORD killCur, DWORD killNeed, bool isItemCollect, bool& outLockedByReq)
 {
@@ -773,6 +837,40 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
     const SNATIVEID curMap = m_pChar->m_sMapID;
     const D3DXVECTOR3 curPos = m_pChar->GetPosition();
 
+    // 1. Scan ENTIRE current map for the nearest LIVE matching monster/boss first!
+    //    This handles both normal mobs and dynamically spawned bosses at any distance on the map.
+    D3DXVECTOR3 livePos(0, 0, 0);
+    DWORD liveGlobID = UINT_MAX;
+    if (FindNearestLiveTargetMob(mobIDs, livePos, liveGlobID))
+    {
+        m_noMobTimer = 0.0f;
+        if (isItemCollect)
+            SetStatus(kAQCollect, questTitle ? questTitle : "");
+        else
+            SetStatus(kAQHunting, killCur, killNeed, questTitle ? questTitle : "");
+
+        // Online player: push exact nearest live mob/boss coordinates to Client immediately!
+        if (!IsDetachedClient(m_pChar))
+        {
+            UpdateNavDirective(GLAQ_NAV_HUNT, curMap, livePos, &mobIDs);
+            return true;
+        }
+
+        // Offline-detached player: engage directly with full-map filtered combat driver
+        GLAutoPilotConfig cfg;
+        if (m_pChar->m_pAutoPilot) cfg = m_pChar->m_pAutoPilot->m_config;
+        cfg.huntRadius = 9999.0f;
+
+        m_anchorPos = curPos;
+        const bool engaged = GLBotCombatDriver::TickWithTargetFilter(m_pChar, cfg, m_anchorPos, fElapsedTime, mobIDs);
+        if (!engaged && DistSq2D(curPos, livePos) > 900.0f)
+        {
+            WalkToward(livePos, fElapsedTime);
+        }
+        return true;
+    }
+
+    // 2. No live matching mob/boss on current map right now: locate static spawn (this map or another map)
     SNATIVEID spawnMap(false);
     D3DXVECTOR3 spawnPos(0, 0, 0);
     bool foundAnySpawn = false;
@@ -814,15 +912,15 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
     else
         SetStatus(kAQHunting, killCur, killNeed, questTitle ? questTitle : "");
 
-    // Online player: direct Client to walk to spawnPos & fight matching mobIDs visibly!
+    // All matching mobs on curMap are currently dead/respawning: patrol spawn spots briskly (2.0s)
+    // while Step 1 above continuously watches the entire map for the very first respawn.
     if (!IsDetachedClient(m_pChar))
     {
         UpdateNavDirective(GLAQ_NAV_HUNT, curMap, spawnPos, &mobIDs);
-        // Rotate spawn point if standing near empty spawn spot for 8s without attacking
         if (DistSq2D(curPos, spawnPos) <= 2500.0f && !m_pChar->IsAction(GLAT_ATTACK) && !m_pChar->IsAction(GLAT_SKILL))
         {
             m_noMobTimer += fElapsedTime;
-            if (m_noMobTimer >= 8.0f)
+            if (m_noMobTimer >= 2.0f)
             {
                 m_noMobTimer = 0.0f;
                 m_spawnCycle++;
@@ -835,19 +933,6 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
         return true;
     }
 
-    // Offline-detached player: run server-side filtered combat & spawn walking
-    GLAutoPilotConfig cfg;
-    if (m_pChar->m_pAutoPilot) cfg = m_pChar->m_pAutoPilot->m_config;
-    if (cfg.huntRadius < 500.0f) cfg.huntRadius = 650.0f;
-
-    m_anchorPos = curPos;
-    const bool engaged = GLBotCombatDriver::TickWithTargetFilter(m_pChar, cfg, m_anchorPos, fElapsedTime, mobIDs);
-    if (engaged)
-    {
-        m_noMobTimer = 0.0f;
-        return true;
-    }
-
     SetStatus(kAQWalkMob, questTitle ? questTitle : "");
     if (DistSq2D(curPos, spawnPos) > 1600.0f)
     {
@@ -857,7 +942,7 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
     else
     {
         m_noMobTimer += fElapsedTime;
-        if (m_noMobTimer >= 4.0f)
+        if (m_noMobTimer >= 2.0f)
         {
             m_noMobTimer = 0.0f;
             m_spawnCycle++;
@@ -933,8 +1018,11 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         return;
     }
 
+    if (m_navPushCooldown > 0.0f)
+        m_navPushCooldown = (std::max)(0.0f, m_navPushCooldown - fElapsedTime);
+
     m_syncTimer += fElapsedTime;
-    if (m_syncTimer >= 1.2f)
+    if (m_syncTimer >= 0.75f)
     {
         m_syncTimer = 0.0f;
         SendState();

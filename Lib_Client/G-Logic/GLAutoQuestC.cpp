@@ -99,15 +99,23 @@ void GLAutoQuestC::UpdateHuntSkill()
     if (!m_pChar) return;
     DxSkinChar* skin = m_pChar->GetSkinChar();
 
-    auto isUsable = [&](SNATIVEID id) -> bool {
+    auto isEnemySkill = [&](SNATIVEID id) -> bool {
         if (!id.IsValidNativeID()) return false;
         PGLSKILL sk = GLSkillMan::GetInstance().GetData(id);
         if (!sk || sk->m_sBASIC.emROLE == SKILL::EMROLE_PASSIVE || sk->m_sBASIC.emIMPACT_SIDE != SIDE_ENEMY)
             return false;
         if (skin && skin->GETANI(sk->m_sEXT_DATA.emANIMTYPE, sk->m_sEXT_DATA.emANISTYPE) == NULL)
             return false;
-        return m_pChar->CHECHSKILL(id, 1, m_pChar->IsDefenseSkill(), m_pChar->GetCurRHand(), m_pChar->GetCurLHand()) == EMSKILL_OK;
+        return true;
     };
+
+    auto isUsable = [&](SNATIVEID id) -> bool {
+        if (!isEnemySkill(id)) return false;
+        const EMSKILLCHECK chk = m_pChar->CHECHSKILL(id, 1, m_pChar->IsDefenseSkill(), m_pChar->GetCurRHand(), m_pChar->GetCurLHand());
+        return chk == EMSKILL_OK || chk == EMSKILL_NOTSP;
+    };
+
+    bool hasSlottedEnemySkill = false;
 
     // 1. Prefer skills configured in AutoPilot quickbar
     if (m_pChar->m_pAutoPilot)
@@ -115,10 +123,14 @@ void GLAutoQuestC::UpdateHuntSkill()
         for (int i = 0; i < GLAUTOBOT_SKILL_SLOTS; ++i)
         {
             const SNATIVEID id = m_pChar->m_pAutoPilot->m_config.attackSkills[i];
-            if (id == m_pChar->m_sSKILLQUICK[i] && isUsable(id))
+            if (id == m_pChar->m_sSKILLQUICK[i] && isEnemySkill(id))
             {
-                m_selectedSkill = id;
-                return;
+                hasSlottedEnemySkill = true;
+                if (isUsable(id))
+                {
+                    m_selectedSkill = id;
+                    return;
+                }
             }
         }
     }
@@ -127,10 +139,28 @@ void GLAutoQuestC::UpdateHuntSkill()
     for (int i = 0; i < GLAUTOBOT_SKILL_SLOTS; ++i)
     {
         const SNATIVEID id = m_pChar->m_sSKILLQUICK[i];
-        if (isUsable(id))
+        if (isEnemySkill(id))
         {
-            m_selectedSkill = id;
-            return;
+            hasSlottedEnemySkill = true;
+            if (isUsable(id))
+            {
+                m_selectedSkill = id;
+                return;
+            }
+        }
+    }
+
+    // 3. If player has no enemy skills placed on F1-F4 at all, try any usable learned enemy skill
+    if (!hasSlottedEnemySkill)
+    {
+        const auto& skills = m_pChar->GetCharData().m_ExpSkills;
+        for (auto it = skills.begin(); it != skills.end(); ++it)
+        {
+            if (isUsable(it->second.sNativeID))
+            {
+                m_selectedSkill = it->second.sNativeID;
+                return;
+            }
         }
     }
 }
@@ -144,6 +174,67 @@ void GLAutoQuestC::FrameMove(float fElapsedTime)
     if (m_navMode == GLAQ_NAV_HUNT)
     {
         UpdateHuntSkill();
+        if (m_pChar->m_pAutoPilot)
+        {
+            // CRITICAL: Run stuck detection, obstacle detour, and blocked-target pruning even when
+            // regular AutoPilot is OFF (otherwise character can freeze forever behind a pillar/corner!)
+            m_pChar->m_pAutoPilot->TickTargetTracking(fElapsedTime, true);
+
+            // When no local matching mob is currently locked in client view, continuously sprint toward
+            // the Server's full-map nearest live mob/boss coordinate (m_navPos) with fast path refresh & detour!
+            if (!m_pChar->m_pAutoPilot->m_bValidTarget &&
+                !m_pChar->IsACTION(GLAT_SKILL) && !m_pChar->IsACTION(GLAT_ATTACK))
+            {
+                const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+                if (DistSq2D(curPos, m_navPos) > 625.0f) // > 25 units
+                {
+                    m_walkTimer += fElapsedTime;
+                    m_stuckTimer += fElapsedTime;
+
+                    const bool goalChanged = DistSq2D(m_lastSentWalkGoal, m_navPos) > 1600.0f; // > 40 units
+                    const bool stopped = !m_pChar->IsACTION(GLAT_MOVE);
+
+                    if (m_stuckTimer >= 1.1f)
+                    {
+                        if (DistSq2D(curPos, m_lastCheckPos) < 25.0f)
+                        {
+                            D3DXVECTOR3 dir = m_navPos - curPos;
+                            dir.y = 0.0f;
+                            if (D3DXVec3LengthSq(&dir) > 1.0f)
+                            {
+                                D3DXVec3Normalize(&dir, &dir);
+                                D3DXVECTOR3 perp(-dir.z * static_cast<float>(m_detourSide), 0.0f, dir.x * static_cast<float>(m_detourSide));
+                                m_detourSide = -m_detourSide;
+                                D3DXVECTOR3 detour = curPos + perp * 45.0f + dir * 15.0f;
+                                detour.y = curPos.y;
+                                m_pChar->LargeMapMoveTo(&detour);
+                                m_walkTimer = 0.0f;
+                            }
+                        }
+                        m_lastCheckPos = curPos;
+                        m_stuckTimer = 0.0f;
+                    }
+
+                    if (goalChanged || stopped || m_walkTimer >= 0.65f)
+                    {
+                        D3DXVECTOR3 target = m_navPos;
+                        m_pChar->LargeMapMoveTo(&target);
+                        m_lastSentWalkGoal = m_navPos;
+                        m_walkTimer = 0.0f;
+                    }
+                }
+                else
+                {
+                    m_stuckTimer = 0.0f;
+                }
+            }
+            else
+            {
+                m_walkTimer = 0.0f;
+                m_stuckTimer = 0.0f;
+                m_lastCheckPos = m_pChar->GetPosition();
+            }
+        }
         return;
     }
 

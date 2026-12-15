@@ -20,6 +20,7 @@ public:
  void ClearBlockedTargets();
  bool ConsumeDetour(D3DXVECTOR3& outPos);
  void NotifyObstacleBlocked();
+ void TickTargetTracking(float elapsed, bool bQuestHunt);
  void MsgProcess(NET_MSG_GENERIC*);void MsgAutoPilotSetFb(NET_MSG_GENERIC*);void MsgAutoPilotResetFb(NET_MSG_GENERIC*);
 private:
  void PruneBlockedTargets();

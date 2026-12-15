@@ -107,15 +107,16 @@ namespace
     {
         if (outFoundTarget) *outFoundTarget = false;
         const bool filtered = (allowedMobIDs && !allowedMobIDs->empty());
-        const float effectiveRadius = filtered ? (std::max)(config.huntRadius, 650.0f) : config.huntRadius;
+        const float effectiveRadius = filtered ? 100000.0f : config.huntRadius;
         if (!actor || !actor->m_pLandMan || !actor->IsValidBody() || actor->IsDie() ||
             actor->m_sPMarket.IsOpen() || !std::isfinite(elapsed) || elapsed<=0 ||
-            !std::isfinite(effectiveRadius) || effectiveRadius<=0 || effectiveRadius>10000.0f) return false;
+            (!filtered && (!std::isfinite(effectiveRadius) || effectiveRadius<=0 || effectiveRadius>10000.0f))) return false;
         DriverState& state=g_states[actor->m_dwGaeaID];
         if (state.character!=actor->m_dwCharID)
         { state=DriverState(); state.character=actor->m_dwCharID; state.lastGoal=actor->GetPosition(); }
         state.accumulated+=elapsed;
-        if (state.accumulated<0.35f)
+        const float tickInterval = filtered ? 0.15f : 0.35f;
+        if (state.accumulated<tickInterval)
         {
             if (outFoundTarget && state.trackedTarget != 0) *outFoundTarget = true;
             return true;
@@ -144,7 +145,7 @@ namespace
         const ULONGLONG nowMs = GLAutoBotClock::Milliseconds();
         const float radius2=effectiveRadius*effectiveRadius;
         GLACTOR* target=NULL;
-        float best=radius2;
+        float best=filtered ? FLT_MAX : radius2;
         if (pvp && !filtered)
         {
             ARRAY_CHAR* candidates=actor->m_pLandMan->DetectPC(actor->GetPosition(),static_cast<int>(effectiveRadius),128);
@@ -152,13 +153,48 @@ namespace
                 if (TargetAllowed(actor,i->pChar,anchor,radius2,true) && !IsBlocked(state,i->pChar->GetCtrlID(),nowMs))
                 { const float d=Distance2(actor->GetPosition(),i->pChar->GetPosition()); if (d<best) {best=d;target=i->pChar;} }
         }
-        if (filtered || !pvp || (!target && !GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID)))
+        if (filtered)
         {
-            const D3DXVECTOR3& scanOrigin = filtered ? actor->GetPosition() : anchor;
+            // Full-map scan across ALL live mobs & bosses on the map (no radius cap, no 192-mob cap!)
+            GLACTOR* fallbackBlocked = NULL;
+            float bestBlocked = FLT_MAX;
+            auto scanFullMap = [&](GLCROWLIST* pList)
+            {
+                if (!pList) return;
+                for (GLCROWNODE* pNode = pList->m_pHead; pNode != NULL; pNode = pNode->pNext)
+                {
+                    PGLCROW pCrow = pNode->Data;
+                    if (!pCrow || pCrow->GetCrow() != CROW_MOB) continue;
+                    if (!pCrow->IsValidBody() || pCrow->IsDie() || pCrow->GetNowHP() == 0) continue;
+                    if (pCrow->IsAction(GLAT_DIE) || pCrow->IsAction(GLAT_FALLING)) continue;
+                    if (!MatchesMobFilter(pCrow, allowedMobIDs)) continue;
+                    if (!actor->IsReActionable(pCrow, true)) continue;
+
+                    const float d = Distance2(actor->GetPosition(), pCrow->GetPosition());
+                    if (!IsBlocked(state, pCrow->GetCtrlID(), nowMs))
+                    {
+                        if (d < best) { best = d; target = pCrow; }
+                    }
+                    else if (d < bestBlocked)
+                    {
+                        bestBlocked = d;
+                        fallbackBlocked = pCrow;
+                    }
+                }
+            };
+            scanFullMap(actor->m_pLandMan->GetGlobCrowList());
+            scanFullMap(actor->m_pLandMan->GetGlobBossCrowList());
+            if (!target && fallbackBlocked)
+            {
+                target = fallbackBlocked;
+                best = bestBlocked;
+            }
+        }
+        else if (!pvp || (!target && !GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID)))
+        {
             ARRAY_CROW* candidates=actor->m_pLandMan->DetectCROW(actor->GetPosition(),static_cast<int>(effectiveRadius),192);
             if (candidates) for (ARRAY_CROW::const_iterator i=candidates->begin();i!=candidates->end();++i)
-                if (MatchesMobFilter(i->pCrow, allowedMobIDs) &&
-                    TargetAllowed(actor,i->pCrow,scanOrigin,radius2,false) &&
+                if (TargetAllowed(actor,i->pCrow,anchor,radius2,false) &&
                     !IsBlocked(state,i->pCrow->GetCtrlID(),nowMs))
                 { const float d=Distance2(actor->GetPosition(),i->pCrow->GetPosition()); if (d<best) {best=d;target=i->pCrow;} }
         }
@@ -203,7 +239,9 @@ namespace
             else if (Distance2(curPos, state.lastPos) < 16.0f)
             {
                 state.stuckTicks++;
-                if (state.stuckTicks == 3)
+                const int detourThreshold = filtered ? 2 : 3;
+                const int blockThreshold = filtered ? 5 : 6;
+                if (state.stuckTicks == detourThreshold)
                 {
                     D3DXVECTOR3 dir = target->GetPosition() - curPos;
                     dir.y = 0.0f;
@@ -217,9 +255,9 @@ namespace
                         return Move(actor, state, detour, true);
                     }
                 }
-                else if (state.stuckTicks >= 6)
+                else if (state.stuckTicks >= blockThreshold)
                 {
-                    state.blockedUntil[target->GetCtrlID()] = nowMs + 6000;
+                    state.blockedUntil[target->GetCtrlID()] = nowMs + (filtered ? 4000 : 6000);
                     state.trackedTarget = 0;
                     state.stuckTicks = 0;
                     return true;

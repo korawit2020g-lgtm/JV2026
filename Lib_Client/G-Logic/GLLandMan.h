@@ -380,6 +380,7 @@ public:
 	BOOL IsWeatherActive () const					{ return m_sWeatherProp.m_dwFlag&ISACTIVE; }
 	/* Boss Spawn Viewer, Review000 */
 	GLCROWLIST* GetGlobBossCrowList ()				{ return &m_GlobBOSSCROWList; }
+	GLCROWLIST* GetGlobCrowList ()					{ return &m_GlobCROWList; }
 
 	bool IsInstantMapStuck()						{ return m_bInstantMapStuck; }
 public:

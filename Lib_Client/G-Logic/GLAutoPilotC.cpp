@@ -94,6 +94,94 @@ void GLAutoPilotC::NextItemSlot(bool pet,GLAutoPilotConfig& config) {
  size_t selected=0;for(size_t i=1;i<choices.size();++i)if(choices[i]->wPosX==x&&choices[i]->wPosY==y&&choices[i]->sItemCustom.sNativeID==id&&choices[i]->sItemCustom.lnGenNum==instance){selected=i;break;}
  SINVENITEM* next=choices[(selected+1)%choices.size()];if(next){x=next->wPosX;y=next->wPosY;id=next->sItemCustom.sNativeID;instance=next->sItemCustom.lnGenNum;}else{x=y=0xffff;id.ResetNativeID();instance=0;}
 }
+void GLAutoPilotC::TickTargetTracking(float elapsed, bool bQuestHunt) {
+ if (!m_pChar) return;
+ PruneBlockedTargets();
+ if (!m_bValidTarget) return;
+
+ GLCOPY* target = GLGaeaClient::GetInstance().GetCopyActor(m_sTargetID);
+ D3DXVECTOR3 distance = target ? (target->GetPosition() - m_vPos) : D3DXVECTOR3(0, 0, 0);
+ const bool outOfRange = !bQuestHunt && (D3DXVec3LengthSq(&distance) > m_fRange * m_fRange);
+ if (!target || (target->GetCrow() != CROW_MOB && target->GetCrow() != CROW_SUMMON) ||
+     target->IsACTION(GLAT_DIE) || target->IsACTION(GLAT_FALLING) || outOfRange) {
+  m_sTargetID.RESET();
+  m_bValidTarget = FALSE;
+  m_dwTrackedTargetID = EMTARGET_NULL;
+  m_fStuckDuration = 0.0f;
+  m_fStuckCheckTimer = 0.0f;
+  m_bDetourIssued = false;
+  m_bDetourPending = false;
+  return;
+ }
+
+ m_sTargetID.vPos = target->GetPosition(); // Aim and approach the moving target's current position.
+ const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+ D3DXVECTOR3 toTarget = m_sTargetID.vPos - curPos;
+ toTarget.y = 0.0f;
+ const float curDist = D3DXVec3Length(&toTarget);
+
+ if (m_dwTrackedTargetID != m_sTargetID.dwID) {
+  m_dwTrackedTargetID = m_sTargetID.dwID;
+  m_vLastCheckPos = curPos;
+  m_fLastTargetDist = curDist;
+  m_fStuckCheckTimer = 0.0f;
+  m_fStuckDuration = 0.0f;
+  m_bDetourIssued = false;
+  m_bDetourPending = false;
+ } else if (m_pChar->IsACTION(GLAT_ATTACK) || m_pChar->IsACTION(GLAT_SKILL)) {
+  m_vLastCheckPos = curPos;
+  m_fLastTargetDist = curDist;
+  m_fStuckCheckTimer = 0.0f;
+  m_fStuckDuration = 0.0f;
+  m_bDetourIssued = false;
+ } else {
+  const float checkInterval = bQuestHunt ? 0.30f : 0.45f;
+  const float detourAt = bQuestHunt ? 0.90f : 1.60f;
+  const float blockAt = bQuestHunt ? 2.00f : 3.20f;
+  const DWORD blockMs = bQuestHunt ? 4000 : 6000;
+
+  m_fStuckCheckTimer += elapsed;
+  if (m_fStuckCheckTimer >= checkInterval) {
+   D3DXVECTOR3 moved = curPos - m_vLastCheckPos;
+   moved.y = 0.0f;
+   const float movedDist = D3DXVec3Length(&moved);
+   const bool madeProgress = (movedDist >= 6.0f) || (curDist < m_fLastTargetDist - 3.0f);
+   if (madeProgress) {
+    m_fStuckDuration = 0.0f;
+    m_bDetourIssued = false;
+   } else {
+    m_fStuckDuration += m_fStuckCheckTimer;
+   }
+   m_vLastCheckPos = curPos;
+   m_fLastTargetDist = curDist;
+   m_fStuckCheckTimer = 0.0f;
+
+   if (m_fStuckDuration >= detourAt && !m_bDetourIssued) {
+    // Try stepping around the obstacle laterally (90 deg left/right alternating)
+    D3DXVECTOR3 dir = toTarget;
+    if (D3DXVec3LengthSq(&dir) > 1.0f) {
+     D3DXVec3Normalize(&dir, &dir);
+     D3DXVECTOR3 perp(-dir.z * (float)m_nDetourSide, 0.0f, dir.x * (float)m_nDetourSide);
+     m_nDetourSide = -m_nDetourSide;
+     m_vDetourPos = curPos + perp * 42.0f + dir * 14.0f;
+     m_vDetourPos.y = curPos.y;
+     m_bDetourPending = true;
+     m_bDetourIssued = true;
+    }
+   } else if (m_fStuckDuration >= blockAt) {
+    // Target is unreachable behind wall/pillar; temporarily blacklist and switch monster
+    BlockTarget(m_sTargetID.dwID, blockMs);
+    m_sTargetID.RESET();
+    m_bValidTarget = FALSE;
+    m_dwTrackedTargetID = EMTARGET_NULL;
+    m_fStuckDuration = 0.0f;
+    m_bDetourIssued = false;
+    m_bDetourPending = false;
+   }
+  }
+ }
+}
+
 void GLAutoPilotC::FrameMove(float elapsed) {
  if(!m_pChar||!m_bActive)return;
  GLLandManClient* land=GLGaeaClient::GetInstance().GetActiveMap();
@@ -110,75 +198,7 @@ void GLAutoPilotC::FrameMove(float elapsed) {
    if(skill&&id==m_pChar->m_sSKILLQUICK[i]&&skill->m_sBASIC.emROLE!=SKILL::EMROLE_PASSIVE&&!EffectActive(m_pChar,id)&&m_pChar->CHECHSKILL(id,1,false,m_pChar->GetCurRHand(),m_pChar->GetCurLHand())==EMSKILL_OK&&m_pChar->AutoBotSupportSkill(id)){m_sSkillRun.ResetNativeID();return;}
   }
  }
- PruneBlockedTargets();
- if(m_bValidTarget){GLCOPY* target=GLGaeaClient::GetInstance().GetCopyActor(m_sTargetID);D3DXVECTOR3 distance=target?target->GetPosition()-m_vPos:D3DXVECTOR3(0,0,0);
-  if(!target||(target->GetCrow()!=CROW_MOB&&target->GetCrow()!=CROW_SUMMON)||target->IsACTION(GLAT_DIE)||target->IsACTION(GLAT_FALLING)||D3DXVec3LengthSq(&distance)>m_fRange*m_fRange){
-   m_sTargetID.RESET();m_bValidTarget=FALSE;m_dwTrackedTargetID=EMTARGET_NULL;m_fStuckDuration=0;m_fStuckCheckTimer=0;m_bDetourIssued=false;
-  }
-  else {
-   m_sTargetID.vPos=target->GetPosition(); // Aim and approach the moving target's current position.
-   const D3DXVECTOR3 curPos = m_pChar->GetPosition();
-   D3DXVECTOR3 toTarget = m_sTargetID.vPos - curPos;
-   toTarget.y = 0.0f;
-   const float curDist = D3DXVec3Length(&toTarget);
-
-   if (m_dwTrackedTargetID != m_sTargetID.dwID) {
-    m_dwTrackedTargetID = m_sTargetID.dwID;
-    m_vLastCheckPos = curPos;
-    m_fLastTargetDist = curDist;
-    m_fStuckCheckTimer = 0.0f;
-    m_fStuckDuration = 0.0f;
-    m_bDetourIssued = false;
-    m_bDetourPending = false;
-   } else if (m_pChar->IsACTION(GLAT_ATTACK) || m_pChar->IsACTION(GLAT_SKILL)) {
-    m_vLastCheckPos = curPos;
-    m_fLastTargetDist = curDist;
-    m_fStuckCheckTimer = 0.0f;
-    m_fStuckDuration = 0.0f;
-    m_bDetourIssued = false;
-   } else {
-    m_fStuckCheckTimer += elapsed;
-    if (m_fStuckCheckTimer >= 0.45f) {
-     D3DXVECTOR3 moved = curPos - m_vLastCheckPos;
-     moved.y = 0.0f;
-     const float movedDist = D3DXVec3Length(&moved);
-     const bool madeProgress = (movedDist >= 8.0f) || (curDist < m_fLastTargetDist - 3.0f);
-     if (madeProgress) {
-      m_fStuckDuration = 0.0f;
-      m_bDetourIssued = false;
-     } else {
-      m_fStuckDuration += m_fStuckCheckTimer;
-     }
-     m_vLastCheckPos = curPos;
-     m_fLastTargetDist = curDist;
-     m_fStuckCheckTimer = 0.0f;
-
-     if (m_fStuckDuration >= 1.6f && !m_bDetourIssued) {
-      // Try stepping around the obstacle laterally (90 deg left/right alternating)
-      D3DXVECTOR3 dir = toTarget;
-      if (D3DXVec3LengthSq(&dir) > 1.0f) {
-       D3DXVec3Normalize(&dir, &dir);
-       D3DXVECTOR3 perp(-dir.z * (float)m_nDetourSide, 0.0f, dir.x * (float)m_nDetourSide);
-       m_nDetourSide = -m_nDetourSide;
-       m_vDetourPos = curPos + perp * 38.0f + dir * 12.0f;
-       m_vDetourPos.y = curPos.y;
-       m_bDetourPending = true;
-       m_bDetourIssued = true;
-      }
-     } else if (m_fStuckDuration >= 3.2f) {
-      // Target is unreachable behind wall/pillar; temporarily blacklist and switch monster
-      BlockTarget(m_sTargetID.dwID, 6000);
-      m_sTargetID.RESET();
-      m_bValidTarget = FALSE;
-      m_dwTrackedTargetID = EMTARGET_NULL;
-      m_fStuckDuration = 0.0f;
-      m_bDetourIssued = false;
-      m_bDetourPending = false;
-     }
-    }
-   }
-  }
- }
+ TickTargetTracking(elapsed, false);
  m_sSkillRun.ResetNativeID();
  DxSkinChar* skin = m_pChar->GetSkinChar();
  for(int i=0;i<GLAUTOBOT_SKILL_SLOTS;++i){

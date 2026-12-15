@@ -50,6 +50,7 @@ private:
         float arriveRadius, const char* questTitle, const char* onMapStatusFmt, float fElapsedTime);
     bool StepThroughGate(const GLAutoQuestIndex::GateEdge& edge, const char* questTitle);
     bool WalkToward(const D3DXVECTOR3& targetPos, float fElapsedTime);
+    bool FindNearestLiveTargetMob(const std::vector<DWORD>& mobIDs, D3DXVECTOR3& outPos, DWORD& outGlobID) const;
     bool HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElapsedTime, const char* questTitle,
         DWORD killCur, DWORD killNeed, bool isItemCollect, bool& outLockedByReq);
     void UpdateNavDirective(BYTE mode, SNATIVEID mapID, const D3DXVECTOR3& pos, const std::vector<DWORD>* mobIDs);
@@ -75,6 +76,7 @@ private:
 
     float m_logicTimer;
     float m_syncTimer;
+    float m_navPushCooldown;
     float m_gateCooldown;
     float m_noMobTimer;
     float m_walkStuckTimer;
