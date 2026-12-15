@@ -6,6 +6,7 @@
 #include "./GLSkill.h"
 #include "./GLServerBots.h"
 #include "./stl_Func.h"
+#include <algorithm>
 #include <cmath>
 #include <map>
 
@@ -89,118 +90,161 @@ namespace
             return GLServerBots::IsSyntheticCharacterID(target->GetCharID()) && actor->IS_PLAYHOSTILE(target->GetCharID());
         return actor->IsReActionable(target,true);
     }
+
+    bool MatchesMobFilter(GLCrow* crow, const std::vector<DWORD>* allowedMobIDs)
+    {
+        if (!allowedMobIDs || allowedMobIDs->empty()) return true;
+        if (!crow) return false;
+        const DWORD nid = crow->m_sNativeID.dwID;
+        for (size_t i = 0; i < allowedMobIDs->size(); ++i)
+            if ((*allowedMobIDs)[i] == nid) return true;
+        return false;
+    }
+
+    bool TickInternal(GLChar* actor, const GLAutoPilotConfig& config,
+        D3DXVECTOR3& anchor, bool pvp, float elapsed,
+        const std::vector<DWORD>* allowedMobIDs, bool* outFoundTarget)
+    {
+        if (outFoundTarget) *outFoundTarget = false;
+        const bool filtered = (allowedMobIDs && !allowedMobIDs->empty());
+        const float effectiveRadius = filtered ? (std::max)(config.huntRadius, 650.0f) : config.huntRadius;
+        if (!actor || !actor->m_pLandMan || !actor->IsValidBody() || actor->IsDie() ||
+            actor->m_sPMarket.IsOpen() || !std::isfinite(elapsed) || elapsed<=0 ||
+            !std::isfinite(effectiveRadius) || effectiveRadius<=0 || effectiveRadius>10000.0f) return false;
+        DriverState& state=g_states[actor->m_dwGaeaID];
+        if (state.character!=actor->m_dwCharID)
+        { state=DriverState(); state.character=actor->m_dwCharID; state.lastGoal=actor->GetPosition(); }
+        state.accumulated+=elapsed;
+        if (state.accumulated<0.35f)
+        {
+            if (outFoundTarget && state.trackedTarget != 0) *outFoundTarget = true;
+            return true;
+        }
+        state.accumulated=0;
+        if (actor->IsAction(GLAT_SKILL) || actor->IsAction(GLAT_FALLING))
+        {
+            if (outFoundTarget) *outFoundTarget = true;
+            return true;
+        }
+        if (!std::isfinite(anchor.x) || !std::isfinite(anchor.y) || !std::isfinite(anchor.z)) anchor=actor->GetPosition();
+        if (!filtered && config.followLeader && actor->m_dwPartyID!=PARTY_NULL)
+        {
+            GLPARTY_FIELD* party=GLGaeaServer::GetInstance().GetParty(actor->m_dwPartyID);
+            GLChar* leader=party?GLGaeaServer::GetInstance().GetChar(party->m_dwMASTER):NULL;
+            if (leader && leader!=actor && leader->m_sMapID==actor->m_sMapID && !leader->IsDie())
+            {
+                anchor=leader->GetPosition();
+                if (Distance2(actor->GetPosition(),anchor)>625.0f) return Move(actor,state,anchor);
+            }
+        }
+        if (config.autoReskill) for (unsigned i=0;i<GLAUTOBOT_SKILL_SLOTS;++i)
+            if (Ready(actor,config.supportSkills[i],true) && Cast(actor,config.supportSkills[i],actor))
+            { if (outFoundTarget) *outFoundTarget = true; return true; }
+
+        const ULONGLONG nowMs = GLAutoBotClock::Milliseconds();
+        const float radius2=effectiveRadius*effectiveRadius;
+        GLACTOR* target=NULL;
+        float best=radius2;
+        if (pvp && !filtered)
+        {
+            ARRAY_CHAR* candidates=actor->m_pLandMan->DetectPC(actor->GetPosition(),static_cast<int>(effectiveRadius),128);
+            if (candidates) for (ARRAY_CHAR::const_iterator i=candidates->begin();i!=candidates->end();++i)
+                if (TargetAllowed(actor,i->pChar,anchor,radius2,true) && !IsBlocked(state,i->pChar->GetCtrlID(),nowMs))
+                { const float d=Distance2(actor->GetPosition(),i->pChar->GetPosition()); if (d<best) {best=d;target=i->pChar;} }
+        }
+        if (filtered || !pvp || (!target && !GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID)))
+        {
+            const D3DXVECTOR3& scanOrigin = filtered ? actor->GetPosition() : anchor;
+            ARRAY_CROW* candidates=actor->m_pLandMan->DetectCROW(actor->GetPosition(),static_cast<int>(effectiveRadius),192);
+            if (candidates) for (ARRAY_CROW::const_iterator i=candidates->begin();i!=candidates->end();++i)
+                if (MatchesMobFilter(i->pCrow, allowedMobIDs) &&
+                    TargetAllowed(actor,i->pCrow,scanOrigin,radius2,false) &&
+                    !IsBlocked(state,i->pCrow->GetCtrlID(),nowMs))
+                { const float d=Distance2(actor->GetPosition(),i->pCrow->GetPosition()); if (d<best) {best=d;target=i->pCrow;} }
+        }
+        if (!target)
+        {
+            state.trackedTarget=0; state.stuckTicks=0;
+            if (!filtered && Distance2(actor->GetPosition(),anchor)>25.0f) return Move(actor,state,anchor);
+            return !filtered;
+        }
+        if (outFoundTarget) *outFoundTarget = true;
+
+        SNATIVEID chosen=NATIVEID_NULL();
+        for (unsigned i=0;i<GLAUTOBOT_SKILL_SLOTS;++i)
+            if (Ready(actor,config.attackSkills[i],false)) { chosen=config.attackSkills[i]; break; }
+        if (!chosen.IsValidNativeID() && (filtered || GLServerBots::IsSyntheticCharacterID(actor->m_dwCharID)))
+            for (SCHARDATA2::SKILL_MAP_CITER i=actor->m_ExpSkills.begin();i!=actor->m_ExpSkills.end();++i)
+                if (Ready(actor,i->second.sNativeID,false)) { chosen=i->second.sNativeID; break; }
+
+        float range=static_cast<float>(actor->GETATTACKRANGE()+actor->GetBodyRadius()+target->GetBodyRadius()+2);
+        if (chosen.IsValidNativeID())
+        {
+            PGLSKILL skill=GLSkillMan::GetInstance().GetData(chosen);
+            range=static_cast<float>(actor->GETSKILLRANGE_TAR(*skill)+actor->GetBodyRadius()+target->GetBodyRadius());
+        }
+        if (best>range*range)
+        {
+            const D3DXVECTOR3 curPos = actor->GetPosition();
+            if (state.trackedTarget != target->GetCtrlID())
+            {
+                state.trackedTarget = target->GetCtrlID();
+                state.lastPos = curPos;
+                state.stuckTicks = 0;
+            }
+            else if (Distance2(curPos, state.lastPos) < 16.0f)
+            {
+                state.stuckTicks++;
+                if (state.stuckTicks == 3)
+                {
+                    D3DXVECTOR3 dir = target->GetPosition() - curPos;
+                    dir.y = 0.0f;
+                    if (D3DXVec3LengthSq(&dir) > 1.0f)
+                    {
+                        D3DXVec3Normalize(&dir, &dir);
+                        D3DXVECTOR3 perp(-dir.z * (float)state.detourSide, 0.0f, dir.x * (float)state.detourSide);
+                        state.detourSide = -state.detourSide;
+                        D3DXVECTOR3 detour = curPos + perp * 38.0f + dir * 12.0f;
+                        detour.y = curPos.y;
+                        return Move(actor, state, detour, true);
+                    }
+                }
+                else if (state.stuckTicks >= 6)
+                {
+                    state.blockedUntil[target->GetCtrlID()] = nowMs + 6000;
+                    state.trackedTarget = 0;
+                    state.stuckTicks = 0;
+                    return true;
+                }
+            }
+            else
+            {
+                state.lastPos = curPos;
+                state.stuckTicks = 0;
+            }
+            return Move(actor,state,target->GetPosition());
+        }
+        state.stuckTicks = 0; state.lastPos = actor->GetPosition();
+        if (chosen.IsValidNativeID() && Cast(actor,chosen,target)) return true;
+        if (actor->IsAction(GLAT_ATTACK) && actor->GetTargetID().emCrow==target->GetCrow() &&
+            actor->GetTargetID().dwID==target->GetCtrlID()) return true;
+        GLMSG::SNETPC_ATTACK attack; attack.emTarCrow=target->GetCrow(); attack.dwTarID=target->GetCtrlID();
+        return SUCCEEDED(actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&attack)));
+    }
 }
 
 void GLBotCombatDriver::Forget(DWORD gaea) { g_states.erase(gaea); }
+
 bool GLBotCombatDriver::Tick(GLChar* actor, const GLAutoPilotConfig& config,
     D3DXVECTOR3& anchor, bool pvp, float elapsed)
 {
-    if (!actor || !actor->m_pLandMan || !actor->IsValidBody() || actor->IsDie() ||
-        actor->m_sPMarket.IsOpen() || !std::isfinite(elapsed) || elapsed<=0 ||
-        !std::isfinite(config.huntRadius) || config.huntRadius<=0 || config.huntRadius>10000.0f) return false;
-    DriverState& state=g_states[actor->m_dwGaeaID];
-    if (state.character!=actor->m_dwCharID)
-    { state=DriverState(); state.character=actor->m_dwCharID; state.lastGoal=actor->GetPosition(); }
-    state.accumulated+=elapsed;
-    if (state.accumulated<0.35f) return true;
-    state.accumulated=0;
-    if (actor->IsAction(GLAT_SKILL) || actor->IsAction(GLAT_FALLING)) return true;
-    if (!std::isfinite(anchor.x) || !std::isfinite(anchor.y) || !std::isfinite(anchor.z)) anchor=actor->GetPosition();
-    if (config.followLeader && actor->m_dwPartyID!=PARTY_NULL)
-    {
-        GLPARTY_FIELD* party=GLGaeaServer::GetInstance().GetParty(actor->m_dwPartyID);
-        GLChar* leader=party?GLGaeaServer::GetInstance().GetChar(party->m_dwMASTER):NULL;
-        if (leader && leader!=actor && leader->m_sMapID==actor->m_sMapID && !leader->IsDie())
-        {
-            anchor=leader->GetPosition();
-            if (Distance2(actor->GetPosition(),anchor)>625.0f) return Move(actor,state,anchor);
-        }
-    }
-    if (config.autoReskill) for (unsigned i=0;i<GLAUTOBOT_SKILL_SLOTS;++i)
-        if (Ready(actor,config.supportSkills[i],true) && Cast(actor,config.supportSkills[i],actor)) return true;
+    return TickInternal(actor, config, anchor, pvp, elapsed, NULL, NULL);
+}
 
-    const ULONGLONG nowMs = GLAutoBotClock::Milliseconds();
-    const float radius2=config.huntRadius*config.huntRadius;
-    GLACTOR* target=NULL;
-    float best=radius2;
-    if (pvp)
-    {
-        ARRAY_CHAR* candidates=actor->m_pLandMan->DetectPC(actor->GetPosition(),static_cast<int>(config.huntRadius),128);
-        if (candidates) for (ARRAY_CHAR::const_iterator i=candidates->begin();i!=candidates->end();++i)
-            if (TargetAllowed(actor,i->pChar,anchor,radius2,true) && !IsBlocked(state,i->pChar->GetCtrlID(),nowMs))
-            { const float d=Distance2(actor->GetPosition(),i->pChar->GetPosition()); if (d<best) {best=d;target=i->pChar;} }
-    }
-    if (!pvp || (!target && !GLServerBots::GetInstance().IsDuelBot(actor->m_dwGaeaID)))
-    {
-        ARRAY_CROW* candidates=actor->m_pLandMan->DetectCROW(actor->GetPosition(),static_cast<int>(config.huntRadius),128);
-        if (candidates) for (ARRAY_CROW::const_iterator i=candidates->begin();i!=candidates->end();++i)
-            if (TargetAllowed(actor,i->pCrow,anchor,radius2,false) && !IsBlocked(state,i->pCrow->GetCtrlID(),nowMs))
-            { const float d=Distance2(actor->GetPosition(),i->pCrow->GetPosition()); if (d<best) {best=d;target=i->pCrow;} }
-    }
-    if (!target)
-    {
-        state.trackedTarget=0; state.stuckTicks=0;
-        if (Distance2(actor->GetPosition(),anchor)>25.0f) return Move(actor,state,anchor);
-        return true;
-    }
-    SNATIVEID chosen=NATIVEID_NULL();
-    for (unsigned i=0;i<GLAUTOBOT_SKILL_SLOTS;++i)
-        if (Ready(actor,config.attackSkills[i],false)) { chosen=config.attackSkills[i]; break; }
-    if (!chosen.IsValidNativeID() && GLServerBots::IsSyntheticCharacterID(actor->m_dwCharID))
-        for (SCHARDATA2::SKILL_MAP_CITER i=actor->m_ExpSkills.begin();i!=actor->m_ExpSkills.end();++i)
-            if (Ready(actor,i->second.sNativeID,false)) { chosen=i->second.sNativeID; break; }
-
-    float range=static_cast<float>(actor->GETATTACKRANGE()+actor->GetBodyRadius()+target->GetBodyRadius()+2);
-    if (chosen.IsValidNativeID())
-    {
-        PGLSKILL skill=GLSkillMan::GetInstance().GetData(chosen);
-        range=static_cast<float>(actor->GETSKILLRANGE_TAR(*skill)+actor->GetBodyRadius()+target->GetBodyRadius());
-    }
-    if (best>range*range)
-    {
-        const D3DXVECTOR3 curPos = actor->GetPosition();
-        if (state.trackedTarget != target->GetCtrlID())
-        {
-            state.trackedTarget = target->GetCtrlID();
-            state.lastPos = curPos;
-            state.stuckTicks = 0;
-        }
-        else if (Distance2(curPos, state.lastPos) < 16.0f)
-        {
-            state.stuckTicks++;
-            if (state.stuckTicks == 3)
-            {
-                D3DXVECTOR3 dir = target->GetPosition() - curPos;
-                dir.y = 0.0f;
-                if (D3DXVec3LengthSq(&dir) > 1.0f)
-                {
-                    D3DXVec3Normalize(&dir, &dir);
-                    D3DXVECTOR3 perp(-dir.z * (float)state.detourSide, 0.0f, dir.x * (float)state.detourSide);
-                    state.detourSide = -state.detourSide;
-                    D3DXVECTOR3 detour = curPos + perp * 38.0f + dir * 12.0f;
-                    detour.y = curPos.y;
-                    return Move(actor, state, detour, true);
-                }
-            }
-            else if (state.stuckTicks >= 6)
-            {
-                state.blockedUntil[target->GetCtrlID()] = nowMs + 6000;
-                state.trackedTarget = 0;
-                state.stuckTicks = 0;
-                return true;
-            }
-        }
-        else
-        {
-            state.lastPos = curPos;
-            state.stuckTicks = 0;
-        }
-        return Move(actor,state,target->GetPosition());
-    }
-    state.stuckTicks = 0; state.lastPos = actor->GetPosition();
-    if (chosen.IsValidNativeID() && Cast(actor,chosen,target)) return true;
-    if (actor->IsAction(GLAT_ATTACK) && actor->GetTargetID().emCrow==target->GetCrow() &&
-        actor->GetTargetID().dwID==target->GetCtrlID()) return true;
-    GLMSG::SNETPC_ATTACK attack; attack.emTarCrow=target->GetCrow(); attack.dwTarID=target->GetCtrlID();
-    return SUCCEEDED(actor->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&attack)));
+bool GLBotCombatDriver::TickWithTargetFilter(GLChar* actor, const GLAutoPilotConfig& config,
+    D3DXVECTOR3& anchor, float elapsed, const std::vector<DWORD>& allowedMobIDs)
+{
+    bool found = false;
+    TickInternal(actor, config, anchor, false, elapsed, &allowedMobIDs, &found);
+    return found;
 }

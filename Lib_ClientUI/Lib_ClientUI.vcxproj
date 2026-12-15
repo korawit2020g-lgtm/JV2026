@@ -1962,6 +1962,7 @@
     <ClCompile Include="Interface\ModernQuestListDone.cpp" />
     <ClCompile Include="Interface\ModernQuestListProg.cpp" />
     <ClCompile Include="Interface\ModernQuestWindow.cpp" />
+    <ClCompile Include="Interface\ModernQuestAutoPage.cpp" />
     <ClCompile Include="Interface\QuestWindow.cpp" />
     <ClCompile Include="Interface\QuestStep.cpp" />
     <ClCompile Include="Interface\QuestList.cpp" />
@@ -2590,6 +2591,7 @@
     <ClInclude Include="Interface\ModernQuestListDone.h" />
     <ClInclude Include="Interface\ModernQuestListProg.h" />
     <ClInclude Include="Interface\ModernQuestWindow.h" />
+    <ClInclude Include="Interface\ModernQuestAutoPage.h" />
     <ClInclude Include="Interface\QuestWindow.h" />
     <ClInclude Include="Interface\QuestStep.h" />
     <ClInclude Include="Interface\QuestList.h" />

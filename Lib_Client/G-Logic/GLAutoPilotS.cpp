@@ -4,6 +4,7 @@
 #include "./GLChar.h"
 #include "./GLGaeaServer.h"
 #include "./GLAutoPilotS.h"
+#include "./GLAutoQuestS.h"
 #include "./GLAutoPilotSafety.h"
 #include "./GLBotCombatDriver.h"
 #include "./GLItemMan.h"
@@ -30,9 +31,26 @@ void GLAutoPilotS::Reset(){
  m_quota.Close();m_offlineHunt=false;m_lastTick=0;m_notifyMilliseconds=0;m_itemMilliseconds=0;GLAutoPilot::Reset();
  if(notify){GLMSG::SNETPC_AUTOBOT_MARKER mark;mark.actor=m_pChar->m_dwGaeaID;mark.character=m_pChar->GetCharID();mark.map=m_pChar->m_sMapID.dwID;mark.active=FALSE;m_pChar->SendMsgViewAround(&mark.nmg);}
 }
-bool GLAutoPilotS::CanContinueOfflineHunt()const{return m_bActive&&!m_serverControlled&&m_quota.IsOpen()&&m_quota.RemainingSeconds()>0&&m_pChar&&m_pChar->m_pLandMan&&!m_pChar->IsSTATE(EM_ACT_DIE);}
+bool GLAutoPilotS::CanContinueOfflineHunt()const{
+ const bool questRunning = m_pChar && m_pChar->m_pAutoQuest && m_pChar->m_pAutoQuest->IsActive();
+ return (m_bActive || questRunning)&&!m_serverControlled&&m_quota.IsOpen()&&m_quota.RemainingSeconds()>0&&m_pChar&&m_pChar->m_pLandMan&&!m_pChar->IsSTATE(EM_ACT_DIE);
+}
+bool GLAutoPilotS::EnsureQuotaForOfflineAutoQuest() {
+ if (!m_pChar || m_serverControlled || !m_pChar->m_pLandMan || m_pChar->IsSTATE(EM_ACT_DIE)) return false;
+ if (!m_pChar->m_pAutoQuest || !m_pChar->m_pAutoQuest->IsActive()) return false;
+ if (!m_quota.IsOpen()) {
+  GLAutoBotQuota::Result result = GLAutoBotQuota::OpenForServerMode(m_quota, RPATH::getAppPath(), m_pChar->GetUserID(), GLGaeaServer::GetInstance().IsEmulatorMode());
+  if (result != GLAutoBotQuota::Ready) { m_quota.Close(); return false; }
+ }
+ if (m_quota.RemainingSeconds() == 0) { m_quota.Close(); return false; }
+ m_sMap = m_pChar->m_pLandMan->GetMapID();
+ m_vPos = m_pChar->GetPosition();
+ if (!m_bActive) m_lastTick = GLAutoBotClock::Milliseconds();
+ m_bActive = TRUE;
+ return true;
+}
 void GLAutoPilotS::SetOfflineHunt(bool value){m_offlineHunt=value&&CanContinueOfflineHunt();m_lastTick=GLAutoBotClock::Milliseconds();}
-void GLAutoPilotS::StopForOfflineAFK(){Reset();}
+void GLAutoPilotS::StopForOfflineAFK(){if(m_pChar&&m_pChar->m_pAutoQuest)m_pChar->m_pAutoQuest->Stop();Reset();}
 void GLAutoPilotS::SetServerControlled(bool enabled,bool pvp,float radius) {
  Reset();m_serverControlled=enabled;m_pvp=pvp;if(!enabled||!m_pChar||!m_pChar->m_pLandMan)return;
  m_config.huntRadius=GLAutoPilotFinite(radius)&&radius>0?radius:100.0f;m_fRange=m_config.huntRadius;
@@ -99,12 +117,14 @@ void GLAutoPilotS::FrameMove(float elapsed) {
   }
   if(changed) SendState();
  }
- if(!m_pChar->m_pLandMan||m_pChar->IsSTATE(EM_ACT_DIE)||m_sMap!=m_pChar->m_pLandMan->GetMapID()||(!m_serverControlled&&!m_pChar->m_pLandMan->isUseAutoPilot())){Reset();SendState(GLAUTOBOT_NOT_MAP);return;}
+ const bool questRunning = (!m_serverControlled && m_pChar->m_pAutoQuest && m_pChar->m_pAutoQuest->IsActive());
+ if (questRunning && m_pChar->m_pLandMan) { m_sMap = m_pChar->m_pLandMan->GetMapID(); }
+ if(!m_pChar->m_pLandMan||m_pChar->IsSTATE(EM_ACT_DIE)||(!questRunning && m_sMap!=m_pChar->m_pLandMan->GetMapID())||(!m_serverControlled&&!questRunning&&!m_pChar->m_pLandMan->isUseAutoPilot())){Reset();SendState(GLAUTOBOT_NOT_MAP);return;}
  ULONGLONG now=GLAutoBotClock::Milliseconds();DWORD milliseconds=static_cast<DWORD>((std::min)(now-m_lastTick,ULONGLONG(5000)));m_lastTick=now;
  if(!m_serverControlled) {
-  GLAutoBotQuota::Result result=m_quota.Spend(milliseconds);if(result!=GLAutoBotQuota::Ready){Reset();SendState(result==GLAutoBotQuota::Exhausted?GLAUTOBOT_QUOTA:GLAUTOBOT_STORAGE);return;}
+  GLAutoBotQuota::Result result=m_quota.Spend(milliseconds);if(result!=GLAutoBotQuota::Ready){if(m_offlineHunt&&m_pChar->m_pAutoQuest)m_pChar->m_pAutoQuest->Stop();Reset();SendState(result==GLAutoBotQuota::Exhausted?GLAUTOBOT_QUOTA:GLAUTOBOT_STORAGE);return;}
   m_itemMilliseconds+=milliseconds;if(m_itemMilliseconds>=1000){m_itemMilliseconds=0;UpdateItems();}
   m_notifyMilliseconds+=milliseconds;if(m_notifyMilliseconds>=5000){m_notifyMilliseconds=0;SendState();}
  }
- if(m_serverControlled||m_offlineHunt)GLBotCombatDriver::Tick(m_pChar,m_config,m_vPos,m_pvp,milliseconds/1000.0f);
+ if((m_serverControlled||m_offlineHunt) && !questRunning)GLBotCombatDriver::Tick(m_pChar,m_config,m_vPos,m_pvp,milliseconds/1000.0f);
 }

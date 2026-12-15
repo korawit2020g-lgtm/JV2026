@@ -2,9 +2,12 @@
 #include "../../Lib_Engine/DxCommon/d3dfont.h"
 #include "../../Lib_Engine/DxCommon/DxFontMan.h"
 #include "../../Lib_Engine/Core/NSRParam.h"
+#include "../../Lib_Client/DxGlobalStage.h"
 #include "../../Lib_Client/G-Logic/GLCharacter.h"
 #include "../../Lib_Client/G-Logic/GLGaeaClient.h"
 #include "../../Lib_Client/G-Logic/GLAutoPilotC.h"
+#include "../../Lib_Client/G-Logic/GLAutoQuestC.h"
+#include "../../Lib_Client/G-Logic/GLServerBotMsg.h"
 #include "../../Lib_Client/G-Logic/GLSkill.h"
 #include "../../Lib_Client/G-Logic/GLItemMan.h"
 #include "./InnerInterface.h"
@@ -52,6 +55,11 @@ const char* const kBotSec1Title   = "\xC3\xD0\xC2\xD0\xBA\xCD\xB7\xE1\xC5\xD0\xC
 const char* const kBotSec2Title   = "\xBB\xD2\xC3\xEC\xB5\xD5\xE9\xE1\xC5\xD0\xBA\xD1\xBF\xCD\xD1\xB5\xE2\xB9\xC1\xD1\xB5\xD4";
 const char* const kBotSec3Title   = "\xE4\xCD\xE0\xB7\xE7\xC1\xCD\xD1\xB5\xE2\xB9\xC1\xD1\xB5\xD4\x20\x28\xAB\xE9\xD2\xC2\xE0\xC5\xD7\xCD\xA1\x2F\xA2\xC7\xD2\xC5\xE9\xD2\xA7\x29";
 const char* const kBotSec4Title   = "\xE2\xA4\xC7\xB5\xE9\xD2\xE0\xC7\xC5\xD2\xBF\xC3\xD5\xE1\xC5\xD0\xCA\xB6\xD2\xB9\xD0";
+const char* const kBotSec5Title   = "\xE2\xCB\xC1\xB4\xCD\xCD\xBF\xE4\xC5\xB9\xEC\x20\x28\xBA\xCD\xB7\x20\x2F\x20\xC2\xD7\xB9\x20\x41\x46\x4B\x29";
+const char* const kBotOffHunt     = "\xBA\xCD\xB7\xCD\xCD\xBF\xE4\xC5\xB9\xEC";
+const char* const kBotOffAfk      = "\x41\x46\x4B\x20\xCD\xCD\xBF\xE4\xC5\xB9\xEC";
+const char* const kBotOffCancel   = "\xC2\xA1\xE0\xC5\xD4\xA1\xCD\xCD\xBF\xE4\xC5\xB9\xEC";
+const char* const kBotOffHint     = "\xBA\xCD\xB7\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xC3\xD1\xB9\xE0\xA4\xC7\xCA\xB5\xE8\xCD\xE4\xB4\xE9\x20\x7C\x20\x41\x46\x4B\x20\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xE0\xA1\xE7\xBA\xE1\xB5\xE9\xC1\x20\x31\x32\x20\xAA\xC1\x2E";
 const char* const kBotRadiusShort = "\xC3\xD0\xC2\xD0";
 GLAutoPilotC* Pilot(){GLCharacter* actor=GLGaeaClient::GetInstance().GetCharacter();return actor?actor->m_pAutoPilot:NULL;}
 GLCharacter* LocalBotCharacter(){return GLGaeaClient::GetInstance().GetCharacter();}
@@ -89,25 +97,25 @@ void AddStyledCard(CAutoPilotWindow* parent,CD3DFontPar* font,const UIRECT& rect
  }
 }
 }
-CAutoPilotWindow::CAutoPilotWindow():m_pScanRangeStatic(NULL),m_pScanRangeProgressBar(NULL),m_pScanRangeDummyControl(NULL),m_pScanRangeTextBox(NULL),m_pApplyButton(NULL),m_pCloseButton(NULL),m_pToggleButton(NULL),m_follow(NULL),m_recast(NULL),m_pet(NULL),m_card(NULL),m_timeBar(NULL),m_quota(NULL),m_status(NULL),m_fRange(100),m_refreshTimer(0),m_bActive(FALSE),m_dirty(false),m_pagesInitialized(false),m_seenState(0){for(int i=0;i<4;++i){m_pages[i]=NULL;m_checks[i]=NULL;m_pageSelected[i]=false;}}
+CAutoPilotWindow::CAutoPilotWindow():m_pScanRangeStatic(NULL),m_pScanRangeProgressBar(NULL),m_pScanRangeDummyControl(NULL),m_pScanRangeTextBox(NULL),m_pApplyButton(NULL),m_pCloseButton(NULL),m_pToggleButton(NULL),m_follow(NULL),m_recast(NULL),m_pet(NULL),m_card(NULL),m_offlineHunt(NULL),m_offlineAfk(NULL),m_timeBar(NULL),m_quota(NULL),m_status(NULL),m_offlineHint(NULL),m_fRange(100),m_refreshTimer(0),m_pendingOfflineTimer(0),m_bActive(FALSE),m_dirty(false),m_pagesInitialized(false),m_pendingOfflineHunt(false),m_seenState(0){for(int i=0;i<4;++i){m_pages[i]=NULL;m_checks[i]=NULL;m_pageSelected[i]=false;}}
 CAutoPilotWindow::~CAutoPilotWindow(){}
 CBasicTextButton* CAutoPilotWindow::MakeButton(const char* xml,UIGUID id,const char* text){CBasicTextButton* button=new CBasicTextButton;button->CreateSub(this,"BASIC_TEXT_BUTTON18",UI_FLAG_XSIZE,id);button->CreateBaseButton(xml,CBasicTextButton::SIZE18,CBasicButton::CLICK_FLIP,text);RegisterControl(button);return button;}
 void CAutoPilotWindow::CreateSubControl(){
- // Compact width (~half of 600px -> 336x418) so it doesn't cover the battlefield
+ // Compact width (336x490) including Offline Bot / Offline AFK controls
  const UIRECT winOld=GetLocalPos();
- const UIRECT winBounds(winOld.left,winOld.top,336.0f,418.0f);
+ const UIRECT winBounds(winOld.left,winOld.top,336.0f,490.0f);
  SetRectResize(this,winBounds);
 
  CD3DFontPar* font=DxFontMan::GetInstance().LoadDxFont(_DEFAULT_FONT,9,_DEFAULT_FONT_SHADOW_FLAG);
 
  // Main dark backdrop
- AddSolidFill(this,UIRECT(5.0f,22.0f,326.0f,390.0f),D3DCOLOR_ARGB(242,14,18,26));
+ AddSolidFill(this,UIRECT(5.0f,22.0f,326.0f,462.0f),D3DCOLOR_ARGB(242,14,18,26));
  AddSolidFill(this,UIRECT(5.0f,22.0f,326.0f,1.0f),D3DCOLOR_ARGB(220,78,94,122));
- AddSolidFill(this,UIRECT(5.0f,411.0f,326.0f,1.0f),D3DCOLOR_ARGB(220,78,94,122));
- AddSolidFill(this,UIRECT(5.0f,22.0f,1.0f,390.0f),D3DCOLOR_ARGB(220,78,94,122));
- AddSolidFill(this,UIRECT(330.0f,22.0f,1.0f,390.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(5.0f,483.0f,326.0f,1.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(5.0f,22.0f,1.0f,462.0f),D3DCOLOR_ARGB(220,78,94,122));
+ AddSolidFill(this,UIRECT(330.0f,22.0f,1.0f,462.0f),D3DCOLOR_ARGB(220,78,94,122));
 
- // 4 compact themed cards (X=10, W=316)
+ // 5 compact themed cards (X=10, W=316)
  AddStyledCard(this,font,UIRECT(10.0f,28.0f,316.0f,102.0f),
   D3DCOLOR_ARGB(235,21,27,39),D3DCOLOR_ARGB(245,30,44,66),D3DCOLOR_ARGB(200,72,102,146),kBotSec1Title);
  AddStyledCard(this,font,UIRECT(10.0f,136.0f,316.0f,74.0f),
@@ -116,6 +124,8 @@ void CAutoPilotWindow::CreateSubControl(){
   D3DCOLOR_ARGB(235,33,27,21),D3DCOLOR_ARGB(245,56,42,27),D3DCOLOR_ARGB(200,132,102,64),kBotSec3Title);
  AddStyledCard(this,font,UIRECT(10.0f,296.0f,316.0f,82.0f),
   D3DCOLOR_ARGB(235,24,22,35),D3DCOLOR_ARGB(245,40,34,62),D3DCOLOR_ARGB(200,96,86,144),kBotSec4Title);
+ AddStyledCard(this,font,UIRECT(10.0f,384.0f,316.0f,66.0f),
+  D3DCOLOR_ARGB(235,20,30,26),D3DCOLOR_ARGB(245,26,52,44),D3DCOLOR_ARGB(200,68,140,112),kBotSec5Title);
 
  // Section 1: Scan range slider + value box + F1..F4 quick pages
  m_pScanRangeStatic=new CBasicTextBox;m_pScanRangeStatic->CreateSub(this,"AUTO_PILOT_SCAN_RANGE_STATIC");m_pScanRangeStatic->SetFont(font);m_pScanRangeStatic->SetTextAlign(TEXT_ALIGN_LEFT|TEXT_ALIGN_CENTER_Y);m_pScanRangeStatic->SetLocalPos(UIRECT(18.0f,54.0f,36.0f,18.0f));m_pScanRangeStatic->SetOneLineText(kBotRadiusShort,NS_UITEXTCOLOR::WHITE);RegisterControl(m_pScanRangeStatic);
@@ -148,15 +158,20 @@ void CAutoPilotWindow::CreateSubControl(){
  m_pet=MakeButton("AUTO_PILOT_PET_FOOD",AUTO_PILOT_PET,ItemLabel(kBotPetLabel,NATIVEID_NULL(),0xffff,0xffff));SetRectResize(m_pet,UIRECT(18.0f,242.0f,300.0f,20.0f));
  m_card=MakeButton("AUTO_PILOT_BUFF_CARD",AUTO_PILOT_CARD,ItemLabel(kBotCardLabel,NATIVEID_NULL(),0xffff,0xffff));SetRectResize(m_card,UIRECT(18.0f,265.0f,300.0f,20.0f));
 
- // Section 4: Quota & Status (properly sized timeBar inside card)
+ // Section 4: Quota & Status
  m_quota=new CBasicTextBox;m_quota->CreateSub(this,"AUTO_PILOT_QUOTA_TEXT");m_quota->SetFont(font);m_quota->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_quota->SetLocalPos(UIRECT(16.0f,320.0f,304.0f,18.0f));RegisterControl(m_quota);
  m_timeBar=new CBasicProgressBar;m_timeBar->CreateSub(this,"AUTO_PILOT_TIME_BAR");m_timeBar->CreateOverImage("AUTO_PILOT_TIME_FILL");SetProgressResize(m_timeBar,UIRECT(20.0f,342.0f,296.0f,8.0f));RegisterControl(m_timeBar);
  m_status=new CBasicTextBox;m_status->CreateSub(this,"AUTO_PILOT_STATUS_TEXT");m_status->SetFont(font);m_status->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_status->SetLocalPos(UIRECT(16.0f,354.0f,304.0f,18.0f));RegisterControl(m_status);
 
+ // Section 5: Offline Mode (Offline Bot / Offline AFK)
+ m_offlineHunt=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_OFFLINE_HUNT,kBotOffHunt);SetRectResize(m_offlineHunt,UIRECT(18.0f,409.0f,146.0f,20.0f));
+ m_offlineAfk=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_OFFLINE_AFK,kBotOffAfk);SetRectResize(m_offlineAfk,UIRECT(172.0f,409.0f,146.0f,20.0f));
+ m_offlineHint=new CBasicTextBox;m_offlineHint->CreateSub(this,"AUTO_PILOT_STATUS_TEXT");m_offlineHint->SetFont(font);m_offlineHint->SetTextAlign(TEXT_ALIGN_CENTER_X|TEXT_ALIGN_CENTER_Y);m_offlineHint->SetLocalPos(UIRECT(14.0f,432.0f,308.0f,16.0f));m_offlineHint->SetOneLineText(kBotOffHint,NS_UITEXTCOLOR::PALEGREEN);m_offlineHint->SetNoMessage(TRUE);RegisterControl(m_offlineHint);
+
  // Footer buttons
- m_pToggleButton=MakeButton("AUTO_PILOT_BUTTON_TOGGLE",AUTO_PILOT_TOGGLE_BUTTON,kBotStart);SetRectResize(m_pToggleButton,UIRECT(14.0f,385.0f,98.0f,20.0f));
- m_pApplyButton=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_APPLY_BUTTON,kBotApply);SetRectResize(m_pApplyButton,UIRECT(119.0f,385.0f,98.0f,20.0f));
- m_pCloseButton=MakeButton("AUTO_PILOT_BUTTON_CLOSE",AUTO_PILOT_CLOSE_BUTTON,kBotClose);SetRectResize(m_pCloseButton,UIRECT(224.0f,385.0f,98.0f,20.0f));
+ m_pToggleButton=MakeButton("AUTO_PILOT_BUTTON_TOGGLE",AUTO_PILOT_TOGGLE_BUTTON,kBotStart);SetRectResize(m_pToggleButton,UIRECT(14.0f,457.0f,98.0f,20.0f));
+ m_pApplyButton=MakeButton("AUTO_PILOT_BUTTON_APPLY",AUTO_PILOT_APPLY_BUTTON,kBotApply);SetRectResize(m_pApplyButton,UIRECT(119.0f,457.0f,98.0f,20.0f));
+ m_pCloseButton=MakeButton("AUTO_PILOT_BUTTON_CLOSE",AUTO_PILOT_CLOSE_BUTTON,kBotClose);SetRectResize(m_pCloseButton,UIRECT(224.0f,457.0f,98.0f,20.0f));
 
  RefreshOptions();
 }
@@ -170,6 +185,9 @@ void CAutoPilotWindow::SnapshotSelectedPages(){
 void CAutoPilotWindow::RefreshOptions(){
  for(int i=0;i<4;++i)if(m_checks[i])m_checks[i]->SetCheck(m_pageSelected[i]?TRUE:FALSE);
  if(m_follow)m_follow->SetOneLineText(m_options.followLeader?kBotFollowOn:kBotFollowOff);if(m_recast)m_recast->SetOneLineText(m_options.autoReskill?kBotRecastOn:kBotRecastOff);if(m_pet)m_pet->SetOneLineText(ItemLabel(kBotPetLabel,m_options.petFoodID,m_options.petFoodX,m_options.petFoodY));if(m_card)m_card->SetOneLineText(ItemLabel(kBotCardLabel,m_options.buffCardID,m_options.buffCardX,m_options.buffCardY));
+ const bool pending = DxGlobalStage::GetInstance().IsOfflineRequestPending();
+ if(m_offlineHunt)m_offlineHunt->SetOneLineText(pending?kBotOffCancel:kBotOffHunt);
+ if(m_offlineAfk)m_offlineAfk->SetOneLineText(pending?kBotOffCancel:kBotOffAfk);
 }
 void CAutoPilotWindow::Update(int x,int y,BYTE lb,BYTE mb,BYTE rb,int scroll,float elapsed,BOOL first){
  CUIWindowEx::Update(x,y,lb,mb,rb,scroll,elapsed,first);
@@ -177,7 +195,13 @@ void CAutoPilotWindow::Update(int x,int y,BYTE lb,BYTE mb,BYTE rb,int scroll,flo
  CString text;if(m_pScanRangeTextBox){text.Format(kBotRangeFmt,m_fRange);m_pScanRangeTextBox->SetOneLineText(text,NS_UITEXTCOLOR::WHITE);}
  GLAutoPilotC* bot=Pilot();if(bot&&bot->StateTick()!=m_seenState){m_seenState=bot->StateTick();if(!m_dirty){m_options=bot->m_config;RestoreSelectedPages();m_fRange=m_options.huntRadius;if(m_pScanRangeProgressBar&&RPARAM::fAutoPilotRangeMax>0)m_pScanRangeProgressBar->SetPercent(m_fRange/RPARAM::fAutoPilotRangeMax);RefreshOptions();}}m_bActive=bot?bot->m_bActive:FALSE;if(m_pToggleButton)m_pToggleButton->SetOneLineText(m_bActive?kBotStop:kBotStart);DWORD remain=bot?bot->RemainingSeconds():0;if(m_quota){text.Format(kBotQuotaFmt,remain/3600,(remain/60)%60,remain%60);m_quota->SetOneLineText(text,NS_UITEXTCOLOR::GOLD);}if(m_timeBar)m_timeBar->SetPercent((std::min)(1.0f,remain/28800.0f));
  if(m_status){DWORD result=bot?bot->LastResult():GLAUTOBOT_DISABLED;const D3DCOLOR color=m_bActive?NS_UITEXTCOLOR::PALEGREEN:(result==0?NS_UITEXTCOLOR::WHITE:NS_UITEXTCOLOR::ORANGE);m_status->SetOneLineText(result<7?kBotStates[result]:kBotStates[1],color);}
- m_refreshTimer+=elapsed;if(m_refreshTimer>=1.0f){m_refreshTimer=0;RefreshOptions();}
+ // One-click Offline Hunt auto-arm once AutoBot activates
+ if(m_pendingOfflineHunt){
+  m_pendingOfflineTimer+=elapsed;
+  if(m_bActive){m_pendingOfflineHunt=false;m_pendingOfflineTimer=0.0f;DxGlobalStage::GetInstance().RequestOfflineMode(GLOFFLINE_HUNT);}
+  else if(m_pendingOfflineTimer>=2.5f){m_pendingOfflineHunt=false;m_pendingOfflineTimer=0.0f;}
+ }
+ m_refreshTimer+=elapsed;if(m_refreshTimer>=0.5f){m_refreshTimer=0;RefreshOptions();}
 }
 void CAutoPilotWindow::TranslateUIMessage(UIGUID id,DWORD message){
  GLAutoPilotC* bot=Pilot();const bool left=CHECK_MOUSEIN_LBUPLIKE(message)!=0,right=CHECK_MOUSEIN_RBUPLIKE(message)!=0;
@@ -185,9 +209,25 @@ void CAutoPilotWindow::TranslateUIMessage(UIGUID id,DWORD message){
  else if(left||right){if(id>=AUTO_PILOT_PAGE_FIRST&&id<=AUTO_PILOT_PAGE_LAST&&left){int page=id-AUTO_PILOT_PAGE_FIRST;SetPageSelected(page,!m_pageSelected[page]);}
  else if(id==AUTO_PILOT_FOLLOW&&left){m_options.followLeader=!m_options.followLeader;m_dirty=true;RefreshOptions();}else if(id==AUTO_PILOT_RECAST&&left){m_options.autoReskill=!m_options.autoReskill;m_dirty=true;RefreshOptions();}
  else if(id==AUTO_PILOT_PET||id==AUTO_PILOT_CARD){bool pet=id==AUTO_PILOT_PET;if(right){if(pet){m_options.petFoodX=m_options.petFoodY=0xffff;m_options.petFoodID.ResetNativeID();m_options.petFoodInstance=0;}else{m_options.buffCardX=m_options.buffCardY=0xffff;m_options.buffCardID.ResetNativeID();m_options.buffCardInstance=0;}}else bot->NextItemSlot(pet,m_options);m_dirty=true;RefreshOptions();}
- else if((id==AUTO_PILOT_APPLY_BUTTON||id==AUTO_PILOT_TOGGLE_BUTTON)&&left){m_options.huntRadius=m_fRange;SnapshotSelectedPages();bot->Configure(id==AUTO_PILOT_APPLY_BUTTON?m_bActive:!m_bActive,m_options);m_dirty=false;}}}
+ else if((id==AUTO_PILOT_APPLY_BUTTON||id==AUTO_PILOT_TOGGLE_BUTTON)&&left){m_options.huntRadius=m_fRange;SnapshotSelectedPages();bot->Configure(id==AUTO_PILOT_APPLY_BUTTON?m_bActive:!m_bActive,m_options);m_dirty=false;}
+ else if(id==AUTO_PILOT_OFFLINE_HUNT&&left){
+  if(DxGlobalStage::GetInstance().IsOfflineRequestPending()){m_pendingOfflineHunt=false;DxGlobalStage::GetInstance().CancelOfflineRequest();}
+  else{
+   GLCharacter* actor=LocalBotCharacter();
+   const bool aqActive=(actor&&actor->m_pAutoQuest&&actor->m_pAutoQuest->IsActive());
+   if(m_bActive||aqActive){DxGlobalStage::GetInstance().RequestOfflineMode(GLOFFLINE_HUNT);}
+   else{m_options.huntRadius=m_fRange;SnapshotSelectedPages();bot->Configure(TRUE,m_options);m_dirty=false;m_pendingOfflineHunt=true;m_pendingOfflineTimer=0.0f;}
+  }
+  RefreshOptions();
+ }
+ else if(id==AUTO_PILOT_OFFLINE_AFK&&left){
+  m_pendingOfflineHunt=false;
+  if(DxGlobalStage::GetInstance().IsOfflineRequestPending())DxGlobalStage::GetInstance().CancelOfflineRequest();
+  else DxGlobalStage::GetInstance().RequestOfflineMode(GLOFFLINE_AFK);
+  RefreshOptions();
+ }}}
  if(id==AUTO_PILOT_SCAN_RANGE_PROGRESS&&m_pScanRangeProgressBar){if(CHECK_MOUSE_IN(message)&&CHECK_LB_DOWN_LIKE(message))m_pScanRangeProgressBar->SetExclusiveControl();if(CHECK_LB_UP_LIKE(message))m_pScanRangeProgressBar->ResetExclusiveControl();}
  if((id==AUTO_PILOT_CLOSE_BUTTON||id==ET_CONTROL_BUTTON)&&left)CInnerInterface::GetInstance().HideGroup(GetWndID());if((id==ET_CONTROL_TITLE||id==ET_CONTROL_TITLE_F)&&(message&UIMSG_LB_DUP)&&CHECK_MOUSE_IN(message))CInnerInterface::GetInstance().SetDefaultPosInterface(GetWndID());CUIWindowEx::TranslateUIMessage(id,message);
 }
 void CAutoPilotWindow::SetVisibleSingle(BOOL visible){CUIGroup::SetVisibleSingle(visible);if(visible){LoadCurrentOption();GLAutoPilotC* bot=Pilot();if(bot)bot->QueryState();}}
-void CAutoPilotWindow::LoadCurrentOption(){GLAutoPilotC* bot=Pilot();if(!bot)return;m_options=bot->m_config;if(bot->StateTick())RestoreSelectedPages();m_seenState=bot->StateTick();m_dirty=false;m_bActive=bot->m_bActive;m_fRange=m_options.huntRadius;if(m_pScanRangeProgressBar&&RPARAM::fAutoPilotRangeMax>0)m_pScanRangeProgressBar->SetPercent(m_fRange/RPARAM::fAutoPilotRangeMax);RefreshOptions();}
+void CAutoPilotWindow::LoadCurrentOption(){GLAutoPilotC* bot=Pilot();if(!bot)return;m_options=bot->m_config;if(bot->StateTick())RestoreSelectedPages();m_seenState=bot->StateTick();m_dirty=false;m_pendingOfflineHunt=false;m_pendingOfflineTimer=0.0f;m_bActive=bot->m_bActive;m_fRange=m_options.huntRadius;if(m_pScanRangeProgressBar&&RPARAM::fAutoPilotRangeMax>0)m_pScanRangeProgressBar->SetPercent(m_fRange/RPARAM::fAutoPilotRangeMax);RefreshOptions();}

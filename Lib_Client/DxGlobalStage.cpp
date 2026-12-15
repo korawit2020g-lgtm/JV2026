@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "./G-Logic/GLGameItemShopClient.h"
 #include "./G-Logic/GLAutoPilotC.h"
+#include "./G-Logic/GLAutoQuestC.h"
 #include "./G-Logic/GLServerBotMsg.h"
 #include "./G-Logic/GLAutoPilotClock.h"
 
@@ -273,6 +274,7 @@ void DxGlobalStage::OnInitLogin ()
 	m_offlineRequest.Reset();
 	GLGameItemShopClient::GetInstance().CleanUp();
 	if(auto* pilot=GLGaeaClient::GetInstance().GetCharacter()->m_pAutoPilot){pilot->Reset();pilot->m_config=GLAutoPilotConfig();}
+	if(auto* aq=GLGaeaClient::GetInstance().GetCharacter()->m_pAutoQuest){aq->Reset();}
 	m_LobyStage.OnInitLogin ();
 	m_GameStage.OnInitLogin ();
 
@@ -758,6 +760,7 @@ HRESULT DxGlobalStage::GameToLobbyStage ()
 	m_offlineRequest.Reset();
 	GLGameItemShopClient::GetInstance().CleanUp();
 	if(auto* pilot=GLGaeaClient::GetInstance().GetCharacter()->m_pAutoPilot){pilot->Reset();pilot->m_config=GLAutoPilotConfig();}
+	if(auto* aq=GLGaeaClient::GetInstance().GetCharacter()->m_pAutoQuest){aq->Reset();}
 
 #if defined ( CH_PARAM ) || defined ( HK_PARAM ) || defined ( TW_PARAM )//|| defined ( _RELEASED ) // Apex Àû¿ë
 	APEX_CLIENT::StopApexClient();
@@ -2087,6 +2090,8 @@ void DxGlobalStage::MsgProcessFrame ( NET_MSG_GENERIC *nmg )
 	case NET_MSG_GCTRL_REQ_AUTO_POTION_FB:
 	case NET_MSG_GCTRL_AUTOBOT_MARKER:
 	case NET_MSG_GCTRL_AUTOBOT_STATE:
+	case NET_MSG_GCTRL_AUTOQUEST_CATALOG:
+	case NET_MSG_GCTRL_AUTOQUEST_STATE:
 	case NET_MSG_GCTRL_OFFLINE_MODE_FB:
 	case NET_MSG_GCTRL_FAKEAI_FB:
 	case NET_MSG_GCTRL_LIVESHOP_CATALOG:

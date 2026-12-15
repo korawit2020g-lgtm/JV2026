@@ -69,6 +69,8 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
                 m_pClientManager->CloseClient(previous.client);m_pClientManager->CloseField(previous.client);
                 if(oldChannel>=0 && oldChannel<MAX_CHANNEL_NUMBER) DecreaseChannelUser(oldChannel);
                 GLAgentServer::GetInstance().ReleaseOfflineSlot(previous.gaea);
+                COdbcManager::GetInstance()->AddJob(new CSetCharacterOffline(previous.character));
+                COdbcManager::GetInstance()->AddJob(new CUserLogoutSimple2(previous.user));
             }
         }
         else

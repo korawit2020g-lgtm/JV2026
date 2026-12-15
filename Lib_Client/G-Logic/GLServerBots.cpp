@@ -3,6 +3,8 @@
 #include "./GLDungeonField.h"
 #include "./GLGaeaServer.h"
 #include "./GLAutoPilotS.h"
+#include "./GLAutoQuestS.h"
+#include "./GLAutoQuestIndex.h"
 #include "./GLSkill.h"
 #include "./GLItemMan.h"
 #include "./UserTypeDefine.h"
@@ -140,13 +142,14 @@ GLChar* GLServerBots::FindOffline(DWORD user, DWORD character)
 }
 bool GLServerBots::ArmOffline(GLChar* actor, bool hunting, DWORD request, std::string& error)
 {
-    if(actor&&GLDungeonField::Get().Owns(actor->m_sMapID)){error="Leave the dungeon before using offline mode.";return false;}
+    if(actor&&GLDungeonField::Get().Owns(actor->m_sMapID)){error="\xA1\xC3\xD8\xB3\xD2\xCD\xCD\xA1\xA8\xD2\xA1\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9\xA1\xE8\xCD\xB9\xE3\xAA\xE9\xE2\xCB\xC1\xB4\xCD\xCD\xBF\xE4\xC5\xB9\xEC";return false;}
     if (!request || !actor || !actor->GetUserID() || IsSyntheticCharacterID(actor->m_dwCharID) || !actor->IsValidBody() ||
-        !actor->m_pLandMan || actor->m_sPMarket.IsOpen()) { error="Offline mode unavailable in the current character state."; return false; }
-    if (!actor->m_pAutoPilot || (hunting && !actor->m_pAutoPilot->CanContinueOfflineHunt()))
-    { error="Enable AutoBot with remaining hunting quota before selecting offline hunt."; return false; }
+        !actor->m_pLandMan || actor->m_sPMarket.IsOpen()) { error="\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xE3\xAA\xE9\xE2\xCB\xC1\xB4\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xE4\xB4\xE9\xE3\xB9\xCA\xB6\xD2\xB9\xD0\xBB\xD1\xA8\xA8\xD8\xBA\xD1\xB9\x20\x28\xB5\xC3\xC7\xA8\xCA\xCD\xBA\xA1\xD2\xC3\xB5\xD1\xE9\xA7\xC3\xE9\xD2\xB9\x2F\xAA\xD5\xC7\xD4\xB5\x29"; return false; }
+    if (!GLAutoQuestIndex::IsNormalPlayableMap(actor->m_pLandMan)) { error="\xE1\xC1\xBE\xA1\xD4\xA8\xA1\xC3\xC3\xC1\x2F\x50\x56\x50\x20\xB9\xD5\xE9\xE4\xC1\xE8\xCD\xB9\xD8\xAD\xD2\xB5\xE3\xCB\xE9\xE3\xAA\xE9\xE2\xCB\xC1\xB4\xCD\xCD\xBF\xE4\xC5\xB9\xEC"; return false; }
+    if (!actor->m_pAutoPilot || (hunting && !actor->m_pAutoPilot->CanContinueOfflineHunt() && !actor->m_pAutoPilot->EnsureQuotaForOfflineAutoQuest()))
+    { error="\xA1\xC3\xD8\xB3\xD2\xE0\xBB\xD4\xB4\xBA\xCD\xB7\xCB\xC3\xD7\xCD\xC1\xD5\xA4\xD4\xC7\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xE1\xC5\xD0\xC2\xD1\xA7\xC1\xD5\xE2\xA4\xC7\xB5\xE9\xD2\xE0\xC7\xC5\xD2\xBA\xCD\xB7\xA4\xA7\xE0\xCB\xC5\xD7\xCD"; return false; }
     if (m_actors.find(actor->m_dwGaeaID) != m_actors.end())
-    { error="An offline request is already pending. Cancel it first."; return false; }
+    { error="\xC1\xD5\xA4\xD3\xA2\xCD\xE2\xCB\xC1\xB4\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xA4\xE9\xD2\xA7\xCD\xC2\xD9\xE8\x20\xA1\xC3\xD8\xB3\xD2\xA1\xB4\xC2\xA1\xE0\xC5\xD4\xA1\xA1\xE8\xCD\xB9"; return false; }
     Actor state;
     state.request=request; state.armedAt=GLAutoBotClock::Milliseconds();
     state.gaeaID=actor->m_dwGaeaID; state.characterID=actor->m_dwCharID; state.userID=actor->GetUserID();
@@ -156,7 +159,7 @@ bool GLServerBots::ArmOffline(GLChar* actor, bool hunting, DWORD request, std::s
     update.dwGaeaID=actor->m_dwGaeaID; update.dwUserID=actor->GetUserID(); update.dwCharID=actor->m_dwCharID;
     update.mode=hunting?1:2; update.request=request;
     GLGaeaServer::GetInstance().SENDTOAGENT(actor->m_dwClientID,&update);
-    error=hunting?"Offline hunting armed; it starts when your connection closes.":"Offline AFK armed; your character will stand after disconnect.";
+    error=hunting?"\xE0\xB5\xC3\xD5\xC2\xC1\xE0\xA2\xE9\xD2\xCA\xD9\xE8\xE2\xCB\xC1\xB4\xBA\xCD\xB7\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xE1\xC5\xE9\xC7\x20\x28\xC3\xD1\xB9\xBA\xCD\xB7\x2F\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xB5\xE8\xCD\xCD\xD1\xB5\xE2\xB9\xC1\xD1\xB5\xD4\x29":"\xE0\xB5\xC3\xD5\xC2\xC1\xE0\xA2\xE9\xD2\xCA\xD9\xE8\xE2\xCB\xC1\xB4\x20\x41\x46\x4B\x20\xCD\xCD\xBF\xE4\xC5\xB9\xEC\xE1\xC5\xE9\xC7\x20\x28\xE0\xA1\xE7\xBA\xE0\xC7\xC5\xD2\x2F\xE1\xB5\xE9\xC1\xCD\xCD\xB9\xE4\xC5\xB9\xEC\xCA\xD9\xA7\xCA\xD8\xB4\x20\x31\x32\x20\xAA\xC1\x2E\x29";
     return true;
 }
 bool GLServerBots::ConfirmOfflineArm(GLChar* actor, BYTE mode, DWORD request)
@@ -205,6 +208,8 @@ bool GLServerBots::OnClientDisconnected(GLChar* actor)
         actor->GetUserID(),actor->m_dwCharID)) return false;
     if (!GLGaeaServer::GetInstance().DetachOfflinePC(actor)) return false;
     i->second.detached=true;
+    i->second.detachedAt=GLAutoBotClock::Milliseconds();
+    CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-DETACH] char=%s(%u) mode=%s autoQuest=%d map=(%u,%u)", actor->m_szName, actor->m_dwCharID, i->second.hunting ? "HUNT" : "AFK", (actor->m_pAutoQuest && actor->m_pAutoQuest->IsActive()) ? 1 : 0, actor->m_sMapID.wMainID, actor->m_sMapID.wSubID);
     if (i->second.hunting && actor->m_pAutoPilot->CanContinueOfflineHunt()) actor->m_pAutoPilot->SetOfflineHunt(true);
     else
     {
@@ -296,8 +301,21 @@ void GLServerBots::FrameMove(float elapsed)
         {
             i->second.hunting=false;
             actor->m_pAutoPilot->StopForOfflineAFK();
-            // Remain as standing AFK after the hunting quota expires.
+            i->second.detachedAt=GLAutoBotClock::Milliseconds();
+            // Remain as standing AFK (up to 12h cap) after the hunting quota expires.
             actor->ResetAction();
+            CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-HUNT-TO-AFK] char=%s(%u) quota ended -> standing AFK", actor->m_szName, actor->m_dwCharID);
+        }
+        if (i->second.detached && !i->second.hunting && i->second.detachedAt > 0 &&
+            (GLAutoBotClock::Milliseconds() - i->second.detachedAt) >= 43200000ULL)
+        {
+            const DWORD reqId = i->second.request;
+            const DWORD gaeaDrop = actor->m_dwGaeaID;
+            CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-AFK-EXPIRE] char=%s(%u) 12h cap reached -> saving & logout (PlayTime=%lld PlayPoint=%lld)", actor->m_szName, actor->m_dwCharID, actor->m_llPlayTime, actor->m_llPlayPoint);
+            ++i;
+            CancelOffline(actor, reqId);
+            GLGaeaServer::GetInstance().ReserveDropOutPC(gaeaDrop);
+            continue;
         }
         if (i->second.synthetic)
         {

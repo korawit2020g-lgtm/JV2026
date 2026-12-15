@@ -21,6 +21,7 @@
 
 #include "./GLAutoPotion.h"
 #include "./GLAutoPilotS.h"
+#include "./GLAutoQuestS.h"
 
 #include "../../Lib_Engine/Core/NSRParam.h"
 #include "../../Lib_Engine/Core/NSRLog.h"
@@ -257,6 +258,9 @@ GLChar::GLChar () :
 	m_pAutoPilot = new GLAutoPilotS(this);
 	m_pAutoPilot->Reset();
 
+	m_pAutoQuest = new GLAutoQuestS(this);
+	m_pAutoQuest->Reset();
+
 	m_sCombatRecord.resetUpdate();
 }
 
@@ -280,6 +284,9 @@ GLChar::~GLChar ()
 
 	delete m_pAutoPilot;
 	m_pAutoPilot = NULL;
+
+	delete m_pAutoQuest;
+	m_pAutoQuest = NULL;
 }
 
 DWORD GLChar::GetBonusExp () const
@@ -490,6 +497,9 @@ void GLChar::RESET_DATA ()
 	if ( m_pAutoPilot )
 		m_pAutoPilot->Reset();
 
+	if ( m_pAutoQuest )
+		m_pAutoQuest->Reset();
+
 	m_sCombatRecord.resetUpdate();
 	/*12-16-24, daily login - CNDev*/
 	m_bDailyLoginTimer = false;
@@ -659,6 +669,9 @@ HRESULT GLChar::CreateChar( GLLandMan* pLandMan, D3DXVECTOR3 &vPos, PCHARDATA2 p
 
 	if ( m_pAutoPilot )
 		m_pAutoPilot->Reset();
+
+	if ( m_pAutoQuest )
+		m_pAutoQuest->Reset();
 
 	return S_OK;
 }
@@ -5368,6 +5381,7 @@ HRESULT GLChar::FrameMove ( float fTime, float fElapsedTime )
 {
 	// LiveSystems quota tick runs on the authoritative Field thread.
 	if(m_pAutoPilot)m_pAutoPilot->FrameMove(fElapsedTime);
+	if(m_pAutoQuest)m_pAutoQuest->FrameMove(fElapsedTime);
 	GASSERT(m_pLandMan);
 	//Pandora
 	if( m_sPandoraStatus.fReqDelay > 0.0f )

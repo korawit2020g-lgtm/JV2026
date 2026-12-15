@@ -96,6 +96,7 @@
 #include "./GLAutoPotion.h"
 #include "AutoPotionControlRules.h"
 #include "./GLAutoPilotC.h"
+#include "./GLAutoQuestC.h"
 
 #include "./PVPPartyBattleGroundsClient.h"
 
@@ -599,6 +600,9 @@ GLCharacter::GLCharacter () :
 
 	m_pAutoPilot = new GLAutoPilotC(this);
 	m_pAutoPilot->Reset();
+
+	m_pAutoQuest = new GLAutoQuestC(this);
+	m_pAutoQuest->Reset();
 }
 
 GLCharacter::~GLCharacter ()
@@ -615,6 +619,9 @@ GLCharacter::~GLCharacter ()
 
 	delete m_pAutoPilot;
 	m_pAutoPilot = NULL;
+
+	delete m_pAutoQuest;
+	m_pAutoQuest = NULL;
 }
 
 float GLCharacter::GetBuyRate ()
@@ -850,6 +857,8 @@ void GLCharacter::ResetData ()
 
 	if ( m_pAutoPilot )
 		m_pAutoPilot->Reset();
+	if ( m_pAutoQuest )
+		m_pAutoQuest->Reset();
 
 	m_bExchangeItemOpen = false;
 
@@ -1094,6 +1103,8 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 
 	if ( m_pAutoPilot )
 		m_pAutoPilot->Reset();
+	if ( m_pAutoQuest )
+		m_pAutoQuest->Reset();
 
 	// Admin Auto Invi - Jxyy
 	if ( RPARAM::bAutoInviGM )
@@ -7862,7 +7873,7 @@ void GLCharacter::ReqSetAutoPotion( float fHP, float fMP, float fSP, BOOL bActiv
 
 BOOL GLCharacter::isAutoPilotActive()
 {
-	if ( m_pAutoPilot && m_pAutoPilot->isActive() == TRUE )
+	if ( m_pAutoPilot && m_pAutoPilot->isActive() == TRUE && !(m_pAutoQuest && m_pAutoQuest->IsActive()) )
 		return TRUE;
 	else
 		return FALSE;

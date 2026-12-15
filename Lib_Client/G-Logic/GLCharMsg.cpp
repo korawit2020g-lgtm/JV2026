@@ -26,6 +26,7 @@
 
 #include "./GLSetOption.h"
 #include "./GLAutoPilotS.h"
+#include "./GLAutoQuestS.h"
 
 #include "./PVPPartyBattleGroundsField.h"
 
@@ -4903,6 +4904,13 @@ HRESULT GLChar::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			if ( m_pAutoPilot )
 				m_pAutoPilot->MsgProcess(nmg);
+		}
+		break;
+
+	case NET_MSG_GCTRL_AUTOQUEST_REQ:
+		{
+			if ( m_pAutoQuest )
+				m_pAutoQuest->MsgProcess(nmg);
 		}
 		break;
 

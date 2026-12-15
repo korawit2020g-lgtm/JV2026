@@ -55,6 +55,7 @@
 #include "./GLAutoPotion.h"
 #include "AutoPotionControlRules.h"
 #include "./GLAutoPilotC.h"
+#include "./GLAutoQuestC.h"
 
 /* Boss Spawn Viewer, Review000 */
 #include "../Lib_ClientUI/BossDetailsWindow.h"
@@ -7573,6 +7574,14 @@ void GLCharacter::MsgProcess ( NET_MSG_GENERIC* nmg )
 		{
 			if ( m_pAutoPilot )
 				m_pAutoPilot->MsgProcess(nmg);
+		}
+		break;
+
+	case NET_MSG_GCTRL_AUTOQUEST_CATALOG:
+	case NET_MSG_GCTRL_AUTOQUEST_STATE:
+		{
+			if ( m_pAutoQuest )
+				m_pAutoQuest->MsgProcess(nmg);
 		}
 		break;
 

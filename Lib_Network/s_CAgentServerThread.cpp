@@ -3,6 +3,7 @@
 #pragma comment( lib, "Psapi.lib" )
 //#include "./DbExecuter.h"
 #include "./s_CAgentServer.h"
+#include "../Lib_Client/G-Logic/GLAgentOfflineState.h"
 #include "./s_CIPFilter.h"
 
 #ifdef _DEBUG
@@ -192,7 +193,7 @@ int CAgentServer::ListenProc(void)
 				//offline vend
 				bool bOfflineVend = false;
 				PGLCHARAG pChar = GLAgentServer::GetInstance().GetChar( m_pClientManager->GetGaeaID(dwClient) );
-				if( pChar )			bOfflineVend = pChar->m_bOffVend;
+				if( pChar )			bOfflineVend = (pChar->m_bOffVend || GLAgentOfflineState::IsRetainedGaea(pChar->m_dwGaeaID));
 				if( !bOfflineVend ) m_pClientManager->ReleaseClientID( dwClient );
 
 				continue;

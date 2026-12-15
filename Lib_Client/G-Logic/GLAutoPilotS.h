@@ -58,6 +58,7 @@ public:
 	void SetServerControlled(bool enabled, bool pvp, float radius);
 	bool IsServerControlled() const { return m_serverControlled; }
 	bool CanContinueOfflineHunt() const;
+	bool EnsureQuotaForOfflineAutoQuest();
 	void SetOfflineHunt(bool enabled);
 	void StopForOfflineAFK();
 	void MsgAutoBotConfig(NET_MSG_GENERIC* message);

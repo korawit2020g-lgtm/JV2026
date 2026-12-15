@@ -3,6 +3,7 @@
 #include "./UserTypeDefine.h"
 
 #include "./GLGaeaServer.h"
+#include "./GLServerBots.h"
 
 #include "../../Lib_Engine/Core/NSRParam.h"
 
@@ -941,21 +942,25 @@ void GLGaeaServer::UpdatePlayTime( GLMSG::SNET_UPDATE_PLAY_TIME_A2F *pNetMsg )
 	{
 		PGLCHAR pCHAR = GetChar((*iter).second);
 		if ( !pCHAR )	continue;
+		if ( GLServerBots::IsSyntheticCharacterID(pCHAR->m_dwCharID) )	continue;
 
 		//update timer runs exactly 60 seconds
 		//play time/point is minute value so we only needed to add 1
 		pCHAR->m_llPlayTime += 1;
 		pCHAR->m_llPlayPoint += 1;
 
-		GLMSG::SNETPC_UPDATE_PLAY_TIME NetMsgClient1;
-		NetMsgClient1.llPlayTime = pCHAR->m_llPlayTime;
-		//NetMsgClient1.bNotice = TRUE;
-		SENDTOCLIENT( pCHAR->m_dwClientID,&NetMsgClient1);
+		if ( !GLServerBots::GetInstance().IsOffline(pCHAR->m_dwGaeaID) )
+		{
+			GLMSG::SNETPC_UPDATE_PLAY_TIME NetMsgClient1;
+			NetMsgClient1.llPlayTime = pCHAR->m_llPlayTime;
+			//NetMsgClient1.bNotice = TRUE;
+			SENDTOCLIENT( pCHAR->m_dwClientID,&NetMsgClient1);
 
-		GLMSG::SNETPC_UPDATE_PLAY_POINT NetMsgClient2;
-		NetMsgClient2.llPlayPoint = pCHAR->m_llPlayPoint;
-		//NetMsgClient2.bNotice = TRUE;
-		SENDTOCLIENT( pCHAR->m_dwClientID,&NetMsgClient2);
+			GLMSG::SNETPC_UPDATE_PLAY_POINT NetMsgClient2;
+			NetMsgClient2.llPlayPoint = pCHAR->m_llPlayPoint;
+			//NetMsgClient2.bNotice = TRUE;
+			SENDTOCLIENT( pCHAR->m_dwClientID,&NetMsgClient2);
+		}
 	}
 
 	//GLGaeaServer::GetInstance().GetConsoleMsg()->Write( "GLGaeaServer::UpdatePlayTime" );

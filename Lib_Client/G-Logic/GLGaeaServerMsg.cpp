@@ -5311,7 +5311,7 @@ BOOL GLGaeaServer::RequestInvenRecallThisSvr ( GLChar* pPC, SNATIVEID sMAPID, DW
 	pPC->m_pQuadNode = NULL;
 	pPC->m_pCellNode = NULL;
 
-	if ( GLServerBots::IsSyntheticCharacterID(pPC->m_dwCharID) )
+	if ( GLServerBots::IsSyntheticCharacterID(pPC->m_dwCharID) || GLServerBots::GetInstance().IsOffline(pPC->m_dwGaeaID) )
 	{
 		pLandMan->RegistChar( pPC );
 		pPC->ReSetSTATE( EM_ACT_WAITING );
@@ -7140,6 +7140,7 @@ HRESULT GLGaeaServer::MsgProcess ( NET_MSG_GENERIC* nmg, DWORD dwClientID, DWORD
 	case NET_MSG_GCTRL_REQ_PURCHASE_SKILL:
 	case NET_MSG_GCTRL_REQ_AUTO_POTION:
 	case NET_MSG_GCTRL_AUTOBOT_CONFIG:
+	case NET_MSG_GCTRL_AUTOQUEST_REQ:
 	case NET_MSG_GCTRL_OFFLINE_MODE_REQ:
 	case NET_MSG_GCTRL_FAKEAI_COMMAND:
 	case NET_MSG_GCTRL_REQ_AUTO_PILOT_SET:

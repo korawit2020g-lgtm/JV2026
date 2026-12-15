@@ -39,10 +39,11 @@ private:
     {
         DWORD gaeaID, characterID, userID, request;
         ULONGLONG armedAt;
+        ULONGLONG detachedAt;
         bool synthetic, offlineArmed, detached, hunting;
         SBotBrainState brain;
         Actor() : gaeaID(GAEAID_NULL), characterID(0), userID(0),
-            request(0), armedAt(0), synthetic(false), offlineArmed(false), detached(false), hunting(false) {}
+            request(0), armedAt(0), detachedAt(0), synthetic(false), offlineArmed(false), detached(false), hunting(false) {}
     };
     struct Group
     {

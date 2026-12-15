@@ -15,6 +15,7 @@ class CModernQuestListProg;
 class CModernQuestListDone;
 class CModernQuestInfoProg;
 class CModernQuestInfoDone;
+class CModernQuestAutoPage;
 
 class CBasicTextButton;
 class CBasicTextBox;
@@ -29,12 +30,15 @@ class CModernQuestWindow : public CUIWindowEx
 		MODERN_QUEST_WINDOW_BUTTON_DONE,
 		MODERN_QUEST_WINDOW_INFO_PROG,
 		MODERN_QUEST_WINDOW_INFO_DONE,
+		MODERN_QUEST_WINDOW_BUTTON_AUTO,
+		MODERN_QUEST_WINDOW_AUTO_PAGE,
 	};
 
 	enum
 	{
 		MODERN_QUEST_PAGE_PROG = 0,
 		MODERN_QUEST_PAGE_DONE = 1,
+		MODERN_QUEST_PAGE_AUTO = 2,
 	};
 
 public:
@@ -52,6 +56,8 @@ public:
 	CModernQuestInfoProg*	m_pInfoProg;
 	CModernQuestInfoDone*	m_pInfoDone;
 	CBasicTextBox*			m_pTextHelper;
+	CBasicTextButton*		m_pButtonAuto;
+	CModernQuestAutoPage*	m_pAutoPage;
 
 public:
 	int	m_nPage;

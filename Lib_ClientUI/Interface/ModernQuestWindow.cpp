@@ -8,6 +8,7 @@
 #include "./ModernQuestListDone.h"
 #include "./ModernQuestInfoProg.h"
 #include "./ModernQuestInfoDone.h"
+#include "./ModernQuestAutoPage.h"
 
 #include "./InnerInterface.h"
 #include "./GameTextControl.h"
@@ -39,6 +40,8 @@ CModernQuestWindow::CModernQuestWindow(void)
 	, m_pInfoProg(NULL)
 	, m_pInfoDone(NULL)
 	, m_pTextHelper(NULL)
+	, m_pButtonAuto(NULL)
+	, m_pAutoPage(NULL)
 {
 }
 
@@ -86,6 +89,29 @@ void CModernQuestWindow::CreateSubControl()
 	m_pTextHelper->SetTextAlign ( TEXT_ALIGN_LEFT | TEXT_ALIGN_CENTER_Y );
 	m_pTextHelper->AddText( "-/-", NS_UITEXTCOLOR::WHITE );
 	RegisterControl ( m_pTextHelper );
+
+	auto resizeTab = [](CBasicTextButton* btn, const UIRECT& rc) {
+		if (!btn) return;
+		const UIRECT old = btn->GetLocalPos();
+		const WORD fl = btn->GetAlignFlag();
+		btn->SetAlignFlag(fl | UI_FLAG_XSIZE | UI_FLAG_YSIZE);
+		btn->AlignSubControl(old, rc);
+		btn->SetAlignFlag(fl);
+		btn->SetLocalPos(rc);
+	};
+	resizeTab(m_pButtonProg, UIRECT(6.0f, 27.0f, 86.0f, 19.0f));
+	resizeTab(m_pButtonDone, UIRECT(95.0f, 27.0f, 86.0f, 19.0f));
+
+	m_pButtonAuto = new CBasicTextButton;
+	m_pButtonAuto->CreateSub ( this, "BASIC_TEXT_BUTTON19", UI_FLAG_XSIZE, MODERN_QUEST_WINDOW_BUTTON_AUTO );
+	m_pButtonAuto->CreateBaseButton ( "RAN_QUEST_WINDOW_DONE_BUTTON_LUXES", CBasicTextButton::SIZE19, CBasicButton::RADIO_FLIP, "\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA" );
+	resizeTab(m_pButtonAuto, UIRECT(184.0f, 27.0f, 86.0f, 19.0f));
+	RegisterControl ( m_pButtonAuto );
+
+	m_pAutoPage = new CModernQuestAutoPage;
+	m_pAutoPage->CreateSub ( this, "RAN_QUEST_WINDOW_LIST_PAGE_LUXES", UI_FLAG_DEFAULT, MODERN_QUEST_WINDOW_AUTO_PAGE );
+	m_pAutoPage->CreateSubControl ();
+	RegisterControl ( m_pAutoPage );
 }
 
 void CModernQuestWindow::TranslateUIMessage( UIGUID cID, DWORD dwMsg )
@@ -117,6 +143,14 @@ void CModernQuestWindow::TranslateUIMessage( UIGUID cID, DWORD dwMsg )
 			if ( CHECK_MOUSEIN_LBUPLIKE ( dwMsg ) )
 			{
 				OpenPage ( MODERN_QUEST_PAGE_DONE );
+			}
+		}break;
+
+	case MODERN_QUEST_WINDOW_BUTTON_AUTO:
+		{
+			if ( CHECK_MOUSEIN_LBUPLIKE ( dwMsg ) )
+			{
+				OpenPage ( MODERN_QUEST_PAGE_AUTO );
 			}
 		}break;
 
@@ -204,11 +238,15 @@ void CModernQuestWindow::SetVisibleSingle( BOOL bVisible )
 void CModernQuestWindow::OpenPage ( int nPage )
 {
 	if ( m_pButtonProg ) m_pButtonProg->SetFlip( FALSE );
+	m_nPage = nPage;
 	if ( m_pButtonDone ) m_pButtonDone->SetFlip( FALSE );
+	if ( m_pButtonAuto ) m_pButtonAuto->SetFlip( FALSE );
 	if ( m_pListProg )	m_pListProg->SetVisibleSingle( FALSE );
 	if ( m_pListDone )	m_pListDone->SetVisibleSingle( FALSE );
 	if ( m_pInfoProg )	m_pInfoProg->SetVisibleSingle( FALSE );
 	if ( m_pInfoDone )	m_pInfoDone->SetVisibleSingle( FALSE );
+	if ( m_pAutoPage )	m_pAutoPage->SetVisibleSingle( FALSE );
+	if ( m_pTextHelper )	m_pTextHelper->SetVisibleSingle( nPage != MODERN_QUEST_PAGE_AUTO );
 
 	switch( nPage )
 	{
@@ -246,6 +284,12 @@ void CModernQuestWindow::OpenPage ( int nPage )
 				}
 			}
 		}break;
+
+	case MODERN_QUEST_PAGE_AUTO:
+		{
+			if ( m_pButtonAuto ) m_pButtonAuto->SetFlip ( TRUE );
+			if ( m_pAutoPage )	m_pAutoPage->SetVisibleSingle( TRUE );
+		}break;
 	};
 
 	QuestHelperCount();
@@ -275,6 +319,12 @@ void CModernQuestWindow::AUTOSELECT_PAGE ( DWORD dwQuestID )
 void	CModernQuestWindow::REFRESH_QUEST_WINDOW ()
 {	
 	if ( !IsVisible () ) return;
+
+	if ( m_nPage == MODERN_QUEST_PAGE_AUTO )
+	{
+		if ( m_pAutoPage ) m_pAutoPage->RefreshData();
+		return;
+	}
 
 	OpenPage ( MODERN_QUEST_PAGE_PROG );
 

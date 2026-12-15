@@ -136,6 +136,7 @@ struct SACTIONTAR
 class GLCharClient;
 class GLAutoPotion;
 class GLAutoPilotC;
+class GLAutoQuestC;
 
 typedef std::vector<USER_ATTEND_INFO>		VECATTEND;
 
@@ -302,6 +303,7 @@ public:
 
 	GLAutoPotion*	m_pAutoPotion;
 	GLAutoPilotC*	m_pAutoPilot;
+	GLAutoQuestC*	m_pAutoQuest;
 
 	bool			m_bExchangeItemOpen;
 	SINVEN_POS		m_sExchangeItemInvenPos;	

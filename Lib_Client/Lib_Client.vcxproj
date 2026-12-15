@@ -1480,6 +1480,9 @@
     <ClCompile Include="G-Logic\GLAutoPilot.cpp" />
     <ClCompile Include="G-Logic\GLAutoPilotC.cpp" />
     <ClCompile Include="G-Logic\GLAutoPilotS.cpp" />
+    <ClCompile Include="G-Logic\GLAutoQuestIndex.cpp" />
+    <ClCompile Include="G-Logic\GLAutoQuestS.cpp" />
+    <ClCompile Include="G-Logic\GLAutoQuestC.cpp" />
     <ClCompile Include="G-Logic\GLAutoPotion.cpp" />
     <ClCompile Include="G-Logic\GLAwardTitle.cpp" />
     <ClCompile Include="G-Logic\GLAwardTitleClient.cpp" />
@@ -1844,6 +1847,10 @@
     <ClInclude Include="G-Logic\GLAutoPilotC.h" />
     <ClInclude Include="G-Logic\GLAutoPilotDef.h" />
     <ClInclude Include="G-Logic\GLAutoPilotS.h" />
+    <ClInclude Include="G-Logic\GLAutoQuestMsg.h" />
+    <ClInclude Include="G-Logic\GLAutoQuestIndex.h" />
+    <ClInclude Include="G-Logic\GLAutoQuestS.h" />
+    <ClInclude Include="G-Logic\GLAutoQuestC.h" />
     <ClInclude Include="G-Logic\AutoPotionControlRules.h" />
     <ClInclude Include="G-Logic\BossViewRules.h" />
     <ClInclude Include="G-Logic\GLAutoPotion.h" />

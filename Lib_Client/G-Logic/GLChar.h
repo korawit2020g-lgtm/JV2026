@@ -46,11 +46,13 @@ class GLQUEST;
 class GLGaeaServer;
 class GLAutoPotion;
 class GLAutoPilotS;
+class GLAutoQuestS;
 
 //	Note : 캐릭터.
 //
 class GLChar : public GLCHARLOGIC_SERVER, public GLACTOR
 {
+	friend class GLAutoQuestS;
 private:
 	//	데미지 큐
 	struct SSTRIKE
@@ -273,6 +275,7 @@ public:
 
 	GLAutoPotion*		m_pAutoPotion;
 	GLAutoPilotS*		m_pAutoPilot;
+	GLAutoQuestS*		m_pAutoQuest;
 
 	float				m_fAccumTime;
 	
