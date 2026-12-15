@@ -121,10 +121,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 						if ( strFindString.size() > 0 )
 						{
-							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-							unsigned found = strFindString.find(strSearch.c_str());
+							std::string::size_type found = strFindString.find(strSearch.c_str());
 							if (found!=std::string::npos)
 							{
 								SSEARCH sResult;
@@ -199,10 +199,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 							if ( strFindString.size() > 0 )
 							{
-								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-								unsigned found = strFindString.find(strSearch.c_str());
+								std::string::size_type found = strFindString.find(strSearch.c_str());
 								if (found!=std::string::npos)
 								{
 									SSEARCH sResult;
@@ -222,10 +222,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 							if ( strFindString.size() > 0 )
 							{
-								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-								unsigned found = strFindString.find(strSearch.c_str());
+								std::string::size_type found = strFindString.find(strSearch.c_str());
 								if (found!=std::string::npos)
 								{
 									SSEARCH sResult;
@@ -244,10 +244,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 							if ( strFindString.size() > 0 )
 							{
-								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+								std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+								std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-								unsigned found = strFindString.find(strSearch.c_str());
+								std::string::size_type found = strFindString.find(strSearch.c_str());
 								if (found!=std::string::npos)
 								{
 									SSEARCH sResult;
@@ -277,10 +277,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 						if ( strFindString.size() > 0 )
 						{
-							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-							unsigned found = strFindString.find(strSearch.c_str());
+							std::string::size_type found = strFindString.find(strSearch.c_str());
 							if (found!=std::string::npos)
 							{
 								SSEARCH sResult;
@@ -309,10 +309,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 						if ( strFindString.size() > 0 )
 						{
-							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-							unsigned found = strFindString.find(strSearch.c_str());
+							std::string::size_type found = strFindString.find(strSearch.c_str());
 							if (found!=std::string::npos)
 							{
 								if ( pItem->sBasicOp.sICONID.wMainID == nX && pItem->sBasicOp.sICONID.wSubID == nY )
@@ -390,10 +390,10 @@ void CSearch::OnBnClickedButtonSearch()
 
 						if ( strFindString.size() > 0 )
 						{
-							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), tolower );
-							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), tolower );
+							std::transform ( strSearch.begin(), strSearch.end(), strSearch.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+							std::transform ( strFindString.begin(), strFindString.end(), strFindString.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-							unsigned found = strFindString.find(strSearch.c_str());
+							std::string::size_type found = strFindString.find(strSearch.c_str());
 							if (found!=std::string::npos)
 							{
 								SSEARCH sResult;

@@ -178,10 +178,10 @@ void CDlgSkill::SearchData()
 
 			std::string strSEARCH1 = strSEARCH.c_str();
 			std::string strSEARCH2 = strFIND.GetString();
-			std::transform ( strSEARCH1.begin(), strSEARCH1.end(), strSEARCH1.begin(), tolower );
-			std::transform ( strSEARCH2.begin(), strSEARCH2.end(), strSEARCH2.begin(), tolower );
+			std::transform ( strSEARCH1.begin(), strSEARCH1.end(), strSEARCH1.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
+			std::transform ( strSEARCH2.begin(), strSEARCH2.end(), strSEARCH2.begin(), [](unsigned char c){ return static_cast<char>(::tolower(c)); } );
 
-			unsigned found = strSEARCH2.find(strSEARCH1.c_str());
+			std::string::size_type found = strSEARCH2.find(strSEARCH1.c_str());
 			if (found!=std::string::npos)
 			{
 				m_vecResult.push_back( sID );
