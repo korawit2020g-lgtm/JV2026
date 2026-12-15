@@ -181,7 +181,15 @@ namespace
         if (chosen.IsValidNativeID())
         {
             PGLSKILL skill=GLSkillMan::GetInstance().GetData(chosen);
-            range=static_cast<float>(actor->GETSKILLRANGE_TAR(*skill)+actor->GetBodyRadius()+target->GetBodyRadius());
+            SCHARSKILL* learned=actor->GETLEARNED_SKILL(chosen);
+            WORD skillRange = actor->GETSKILLRANGE_TAR(*skill);
+            if (skill->m_sBASIC.emIMPACT_TAR == TAR_SELF)
+            {
+                skillRange = actor->GETSKILLRANGE_APPLY(*skill, learned ? learned->wLevel : 0);
+                if (skillRange == 0) skillRange = actor->GETATTACKRANGE();
+            }
+            range=static_cast<float>(skillRange+actor->GetBodyRadius()+target->GetBodyRadius());
+            if (range > 12.0f) range -= 4.0f;
         }
         if (best>range*range)
         {

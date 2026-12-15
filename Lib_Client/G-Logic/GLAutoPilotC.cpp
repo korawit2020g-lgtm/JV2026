@@ -142,7 +142,7 @@ void GLAutoPilotC::FrameMove(float elapsed) {
      D3DXVECTOR3 moved = curPos - m_vLastCheckPos;
      moved.y = 0.0f;
      const float movedDist = D3DXVec3Length(&moved);
-     const bool madeProgress = (movedDist >= 6.0f) && (curDist < m_fLastTargetDist - 3.0f);
+     const bool madeProgress = (movedDist >= 8.0f) || (curDist < m_fLastTargetDist - 3.0f);
      if (madeProgress) {
       m_fStuckDuration = 0.0f;
       m_bDetourIssued = false;
@@ -153,7 +153,7 @@ void GLAutoPilotC::FrameMove(float elapsed) {
      m_fLastTargetDist = curDist;
      m_fStuckCheckTimer = 0.0f;
 
-     if (m_fStuckDuration >= 1.1f && !m_bDetourIssued) {
+     if (m_fStuckDuration >= 1.6f && !m_bDetourIssued) {
       // Try stepping around the obstacle laterally (90 deg left/right alternating)
       D3DXVECTOR3 dir = toTarget;
       if (D3DXVec3LengthSq(&dir) > 1.0f) {
@@ -165,7 +165,7 @@ void GLAutoPilotC::FrameMove(float elapsed) {
        m_bDetourPending = true;
        m_bDetourIssued = true;
       }
-     } else if (m_fStuckDuration >= 2.2f) {
+     } else if (m_fStuckDuration >= 3.2f) {
       // Target is unreachable behind wall/pillar; temporarily blacklist and switch monster
       BlockTarget(m_sTargetID.dwID, 6000);
       m_sTargetID.RESET();
@@ -180,7 +180,16 @@ void GLAutoPilotC::FrameMove(float elapsed) {
   }
  }
  m_sSkillRun.ResetNativeID();
- for(int i=0;i<GLAUTOBOT_SKILL_SLOTS;++i){SNATIVEID id=m_config.attackSkills[i];if(id==m_pChar->m_sSKILLQUICK[i]&&SkillFits(GLSkillMan::GetInstance().GetData(id),false)&&m_pChar->CHECHSKILL(id,1,m_pChar->IsDefenseSkill(),m_pChar->GetCurRHand(),m_pChar->GetCurLHand())==EMSKILL_OK){m_sSkillRun=id;break;}}
+ DxSkinChar* skin = m_pChar->GetSkinChar();
+ for(int i=0;i<GLAUTOBOT_SKILL_SLOTS;++i){
+  SNATIVEID id=m_config.attackSkills[i];
+  PGLSKILL sk = GLSkillMan::GetInstance().GetData(id);
+  if(sk&&id==m_pChar->m_sSKILLQUICK[i]&&SkillFits(sk,false)&&
+     (!skin || skin->GETANI(sk->m_sEXT_DATA.emANIMTYPE, sk->m_sEXT_DATA.emANISTYPE) != NULL)&&
+     m_pChar->CHECHSKILL(id,1,m_pChar->IsDefenseSkill(),m_pChar->GetCurRHand(),m_pChar->GetCurLHand())==EMSKILL_OK){
+   m_sSkillRun=id;break;
+  }
+ }
 }
 void GLAutoPilotC::MsgProcess(NET_MSG_GENERIC* message) {
  if(!message)return;

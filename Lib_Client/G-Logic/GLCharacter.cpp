@@ -7897,6 +7897,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 		return;
 
 	if (m_pAutoPilot->IsFollowing()) return;
+	if ( IsACTION(GLAT_SKILL) || IsACTION(GLAT_ATTACK) ) return;
 
 	// If stuck recovery scheduled a lateral detour around a wall/pillar, execute it first
 	D3DXVECTOR3 vDetour(0,0,0);
@@ -8046,77 +8047,65 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 	const D3DXVECTOR3 &vTarPos = sTargetID.vPos;
 
+	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );
 	float fMoveDist = FLT_MAX;
-	float fDist = D3DXVec3Length ( &D3DXVECTOR3(m_vPos-vTarPos) );	// 내가 이동한 거리
-	if ( IsACTION(GLAT_MOVE) )	
-		fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(m_sTargetID.vPos-vTarPos) ); 
+	if ( IsACTION(GLAT_MOVE) && sREC_TEMP.emREACTION == REACT_SKILL )
+		fMoveDist = D3DXVec3Length ( &D3DXVECTOR3(sREC_TEMP.vMARK_POS-vTarPos) );
 
-	//	Note : 스킬 정보 가져옴.
-	//
 	PGLSKILL pSkill = GLSkillMan::GetInstance().GetData ( m_sActiveSkill.wMainID, m_sActiveSkill.wSubID );
-	if ( !pSkill )								
+	if ( !pSkill )
+	{
+		MobReaction(m_pAutoPilot->m_sTargetID,0,bcontinue,bMove,vMoveTo);
 		return;
+	}
 
 	EMIMPACT_TAR emTARGET = pSkill->m_sBASIC.emIMPACT_TAR;
-
-	
-#if /*defined( BUILD_EP7 ) || */defined( BUILD_EP6 ) || defined( BUILD_EP4 )
-	if ( emTARGET==TAR_SPEC || emTARGET==TAR_SELF_TOSPEC )
-#else
-	if( emTARGET != TAR_SELF )
-#endif 
+	GLCOPY* pTargetActor = GLGaeaClient::GetInstance().GetCopyActor ( sTargetID );
+	WORD wTargetBody = pTargetActor ? pTargetActor->GetBodyRadius() : 0;
+	WORD wSkillBaseRange = GETSKILLRANGE_TAR(*pSkill);
+	if ( emTARGET == TAR_SELF )
 	{
-		//GLCOPY* pTarget = GLGaeaClient::GetInstance().GetCopyActor ( sTargetID.emCrow, sTargetID.dwID );
-		//if ( pTarget )
+		SCHARSKILL* pLearned = GETLEARNED_SKILL( m_sActiveSkill );
+		wSkillBaseRange = GETSKILLRANGE_APPLY( *pSkill, pLearned ? pLearned->wLevel : 0 );
+		if ( wSkillBaseRange == 0 ) wSkillBaseRange = GETATTACKRANGE();
+	}
+	WORD wAttackRange = wTargetBody + CHARACTER_BODY_RADIUS + wSkillBaseRange + 2;
+	WORD wAttackAbleDis = wAttackRange + 2;
+	float fApproachStop = (wAttackRange > 8) ? float(wAttackRange - 6) : 0.0f;
+
+	if ( emTARGET != TAR_SELF && RPARAM::bSCCC )
+	{
+		const D3DXVECTOR3 _vDeviation(0.0f, 10.0f, 0.0f);
+		BOOL _bColl = m_actorMove.LineOfSightTest ( vTarPos + _vDeviation, vTarPos - _vDeviation );
+		if ( !_bColl )
 		{
-			WORD wAttackRange = /*pTarget->GetBodyRadius() +*/ CHARACTER_BODY_RADIUS + GETSKILLRANGE_TAR(*pSkill) + 2;
-			WORD wAttackAbleDis = wAttackRange + 2;
-
-			/* skill collision check, Juver, 2021/07/11 */
-			if ( RPARAM::bSCCC )
-			{
-				const D3DXVECTOR3 _vDeviation(0.0f, 10.0f, 0.0f);
-				BOOL _bColl = m_actorMove.LineOfSightTest ( vTarPos + _vDeviation, vTarPos - _vDeviation );
-				if ( !_bColl )
-				{
-					//this target cannot be targeted
-					m_pAutoPilot->m_bValidTarget = FALSE;
-					return;
-				}
-			}
-
-			// 공격이 가능하지 않을 경우
-			if ( fDist>wAttackAbleDis )
-			{
-				// 타겟이 움직인 거리가 공격 가능거리보다 더 멀면 다시 타겟정보 갱신
-				if ( fMoveDist > wAttackAbleDis )
-				{
-					//	Note : 이동지점 지정.
-					//
-					D3DXVECTOR3 vPos = vTarPos - m_vPos;
-					D3DXVec3Normalize ( &vPos, &vPos );
-
-					bMove = TRUE;
-					vMoveTo = vTarPos - vPos*wAttackRange;
-					vMoveTo.y = vTarPos.y;
-
-					//	Note : 리엑션 등록.
-					//
-					m_sREACTION.emREACTION = REACT_SKILL;
-					m_sREACTION.bCONTINUE = bcontinue;
-					m_sREACTION.sTARID = sTargetID;
-					m_sREACTION.vMARK_POS = vMoveTo;
-				}
-				// 아니면 예전 정보로 갱신
-				else
-				{
-					m_sREACTION = sREC_TEMP;
-				}
-
-				// Keep current target tracked so stuck/detour recovery can steer around obstacles
-				return;
-			}
+			m_pAutoPilot->m_bValidTarget = FALSE;
+			return;
 		}
+	}
+
+	if ( fDist > wAttackAbleDis )
+	{
+		if ( !IsACTION(GLAT_MOVE) || fMoveDist > wAttackAbleDis )
+		{
+			D3DXVECTOR3 vPos = vTarPos - m_vPos;
+			if ( D3DXVec3LengthSq(&vPos) > 0.01f ) D3DXVec3Normalize ( &vPos, &vPos );
+			else vPos = D3DXVECTOR3(0, 0, 0);
+
+			bMove = TRUE;
+			vMoveTo = vTarPos - vPos * fApproachStop;
+			vMoveTo.y = vTarPos.y;
+
+			m_sREACTION.emREACTION = REACT_SKILL;
+			m_sREACTION.bCONTINUE = bcontinue;
+			m_sREACTION.sTARID = sTargetID;
+			m_sREACTION.vMARK_POS = vMoveTo;
+		}
+		else
+		{
+			m_sREACTION = sREC_TEMP;
+		}
+		return;
 	}
 
 
@@ -8148,7 +8137,10 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 
 	PANIMCONTNODE pAnicont = m_pSkinChar->GETANI ( pSkill->m_sEXT_DATA.emANIMTYPE, pSkill->m_sEXT_DATA.emANISTYPE );
 	if ( !pAnicont )
+	{
+		MobReaction(m_pAutoPilot->m_sTargetID,0,bcontinue,bMove,vMoveTo);
 		return;
+	}
 
 	WORD wStrikeNum = pAnicont->pAnimCont->m_wStrikeCount;
 
@@ -8179,7 +8171,7 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	{
 		/*extreme auto tab, Juver, 2018/09/10 */
 		skill_change_weapon_tab = FALSE;
-
+		MobReaction(m_pAutoPilot->m_sTargetID,0,bcontinue,bMove,vMoveTo);
 		return;
 	}
 
@@ -8197,7 +8189,14 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	{
 		/*extreme auto tab, Juver, 2018/09/10 */
 		skill_change_weapon_tab = FALSE;
-
+		if ( fDist > float(wTargetBody + CHARACTER_BODY_RADIUS + 18) )
+		{
+			if ( !IsACTION(GLAT_MOVE) ) { bMove = TRUE; vMoveTo = vTarPos; }
+		}
+		else
+		{
+			MobReaction(m_pAutoPilot->m_sTargetID,0,bcontinue,bMove,vMoveTo);
+		}
 		return;
 	}
 
