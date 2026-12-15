@@ -3151,18 +3151,22 @@ HRESULT GLChar::MsgReqInvenItemSort( NET_MSG_GENERIC* nmg )
 	GLInventory inven_backup;
 	inven_backup.Assign( m_cInventory );
 
-	//copy to temp vector
+	//copy to temp vector and record pre-merge integrity totals (anti-loss / anti-dupe)
 	std::vector<SINVENITEM> inven_item_vec;
+	ULONGLONG total_pile_units_before = 0;
+	DWORD total_nonpile_before = 0;
 	GLInventory::CELL_MAP inven_map = *m_cInventory.GetItemList();
 	for ( GLInventory::CELL_MAP_ITER it = inven_map.begin() ; it!=inven_map.end(); ++it )
 	{
 		const SINVENITEM &inven_item = *(*it).second;
 		inven_item_vec.push_back( inven_item );
-	}
 
-	//sort by item id
-	//improve later by using item type
-	std::sort( inven_item_vec.begin(), inven_item_vec.end(), INVEN_SORT_OPERATOR() );
+		SITEM* pItemData = GLItemMan::GetInstance().GetItem( inven_item.sItemCustom.sNativeID );
+		if ( pItemData && pItemData->ISPILE() && pItemData->sDrugOp.wPileNum > 1 )
+			total_pile_units_before += inven_item.sItemCustom.wTurnNum;
+		else
+			++total_nonpile_before;
+	}
 
 	//failed item num differ
 	if ( item_num_orig != (DWORD)inven_item_vec.size() )
@@ -3172,19 +3176,104 @@ HRESULT GLChar::MsgReqInvenItemSort( NET_MSG_GENERIC* nmg )
 		return E_FAIL;
 	}
 
+	//sort by item id (and larger stack first for identical items)
+	auto sortWithTurnDesc = []( const SINVENITEM &l, const SINVENITEM &r ) -> bool
+	{
+		if ( l.sItemCustom.sNativeID.wMainID != r.sItemCustom.sNativeID.wMainID )
+			return l.sItemCustom.sNativeID.wMainID < r.sItemCustom.sNativeID.wMainID;
+		if ( l.sItemCustom.sNativeID.wSubID != r.sItemCustom.sNativeID.wSubID )
+			return l.sItemCustom.sNativeID.wSubID < r.sItemCustom.sNativeID.wSubID;
+		return l.sItemCustom.wTurnNum > r.sItemCustom.wTurnNum;
+	};
+	std::sort( inven_item_vec.begin(), inven_item_vec.end(), sortWithTurnDesc );
+
+	//merge identical stackable items safely (preserving GM-gen, time-limit, disguise, pet/vehicle, and custom stats)
+	auto canMergeStacks = []( SITEM* pItemData, const SITEMCUSTOM& a, const SITEMCUSTOM& b ) -> bool
+	{
+		if ( !pItemData || !pItemData->ISPILE() || pItemData->sDrugOp.wPileNum <= 1 ) return false;
+		if ( a.sNativeID != b.sNativeID ) return false;
+		if ( pItemData->IsTIMELMT() && a.tBORNTIME != b.tBORNTIME ) return false;
+		if ( a.IsGM_GENITEM() != b.IsGM_GENITEM() ) return false;
+		if ( a.bVietnamGainItem != b.bVietnamGainItem ) return false;
+		if ( a.nidDISGUISE != b.nidDISGUISE || a.tDISGUISE != b.tDISGUISE ) return false;
+		if ( a.dwPetID != 0 || b.dwPetID != 0 || a.dwVehicleID != 0 || b.dwVehicleID != 0 ) return false;
+		if ( a.cDAMAGE != b.cDAMAGE || a.cDEFENSE != b.cDEFENSE ||
+			 a.cRESIST_FIRE != b.cRESIST_FIRE || a.cRESIST_ICE != b.cRESIST_ICE ||
+			 a.cRESIST_ELEC != b.cRESIST_ELEC || a.cRESIST_POISON != b.cRESIST_POISON ||
+			 a.cRESIST_SPIRIT != b.cRESIST_SPIRIT ) return false;
+		if ( a.cOptTYPE1 != b.cOptTYPE1 || a.cOptTYPE2 != b.cOptTYPE2 ||
+			 a.cOptTYPE3 != b.cOptTYPE3 || a.cOptTYPE4 != b.cOptTYPE4 ||
+			 a.nOptVALUE1 != b.nOptVALUE1 || a.nOptVALUE2 != b.nOptVALUE2 ||
+			 a.nOptVALUE3 != b.nOptVALUE3 || a.nOptVALUE4 != b.nOptVALUE4 ) return false;
+		if ( a.wColor1 != b.wColor1 || a.wColor2 != b.wColor2 ||
+			 a.wReformUseCount != b.wReformUseCount || a.wSetItemID != b.wSetItemID ) return false;
+		return true;
+	};
+
+	std::vector<SINVENITEM> merged_vec;
+	merged_vec.reserve( inven_item_vec.size() );
+	for ( size_t i = 0; i < inven_item_vec.size(); ++i )
+	{
+		SINVENITEM cur = inven_item_vec[i];
+		SITEM* pItemData = GLItemMan::GetInstance().GetItem( cur.sItemCustom.sNativeID );
+		if ( pItemData && pItemData->ISPILE() && pItemData->sDrugOp.wPileNum > 1 &&
+			 cur.sItemCustom.wTurnNum > 0 && cur.sItemCustom.wTurnNum <= pItemData->sDrugOp.wPileNum )
+		{
+			const WORD wMaxPile = pItemData->sDrugOp.wPileNum;
+			for ( size_t j = 0; j < merged_vec.size() && cur.sItemCustom.wTurnNum > 0; ++j )
+			{
+				SITEMCUSTOM& dst = merged_vec[j].sItemCustom;
+				if ( dst.wTurnNum >= wMaxPile ) continue;
+				if ( !canMergeStacks( pItemData, dst, cur.sItemCustom ) ) continue;
+
+				const WORD wSpace = wMaxPile - dst.wTurnNum;
+				const WORD wMove = ( cur.sItemCustom.wTurnNum <= wSpace ) ? cur.sItemCustom.wTurnNum : wSpace;
+				dst.wTurnNum += wMove;
+				cur.sItemCustom.wTurnNum -= wMove;
+			}
+			if ( cur.sItemCustom.wTurnNum > 0 )
+				merged_vec.push_back( cur );
+		}
+		else
+		{
+			merged_vec.push_back( cur );
+		}
+	}
+
+	//final sort so full stacks appear before partial remainder stacks
+	std::sort( merged_vec.begin(), merged_vec.end(), sortWithTurnDesc );
+
 	//clear inven
 	m_cInventory.DeleteItemAll();
 
-	//insert sorted items back to inven
+	//insert sorted & stacked items back to inven
 	BOOL insert(TRUE);
-	for ( int i=0; i<(int)inven_item_vec.size(); ++i )
+	for ( size_t i = 0; i < merged_vec.size(); ++i )
 	{
-		const SINVENITEM &inven_item = inven_item_vec[i];
+		const SINVENITEM &inven_item = merged_vec[i];
 		insert = m_cInventory.InsertItem ( inven_item.sItemCustom );
 		if ( !insert )	break;
 	}
 
-	//something failed to insert, restore backup
+	//verify exact unit conservation after re-insertion
+	ULONGLONG total_pile_units_after = 0;
+	DWORD total_nonpile_after = 0;
+	if ( insert )
+	{
+		GLInventory::CELL_MAP_ITER chkIt = m_cInventory.GetItemList()->begin();
+		GLInventory::CELL_MAP_ITER chkEnd = m_cInventory.GetItemList()->end();
+		for ( ; chkIt != chkEnd; ++chkIt )
+		{
+			const SINVENITEM &inven_item = *(*chkIt).second;
+			SITEM* pItemData = GLItemMan::GetInstance().GetItem( inven_item.sItemCustom.sNativeID );
+			if ( pItemData && pItemData->ISPILE() && pItemData->sDrugOp.wPileNum > 1 )
+				total_pile_units_after += inven_item.sItemCustom.wTurnNum;
+			else
+				++total_nonpile_after;
+		}
+	}
+
+	//something failed to insert or integrity mismatch -> restore backup safely
 	if ( !insert )
 	{
 		m_cInventory.Assign( inven_backup );
@@ -3196,8 +3285,9 @@ HRESULT GLChar::MsgReqInvenItemSort( NET_MSG_GENERIC* nmg )
 			CDebugSet::ToFileWithTime( "item_sort.txt", "[%u]%s sort failed insert error", m_dwCharID, m_szName );
 		}
 	}
-	//new inventory num differ, restore backup
-	else if ( item_num_orig != m_cInventory.GetNumItems() )
+	else if ( m_cInventory.GetNumItems() != (DWORD)merged_vec.size() ||
+			  total_pile_units_after != total_pile_units_before ||
+			  total_nonpile_after != total_nonpile_before )
 	{
 		m_cInventory.Assign( inven_backup );
 
@@ -3205,7 +3295,9 @@ HRESULT GLChar::MsgReqInvenItemSort( NET_MSG_GENERIC* nmg )
 		GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, &net_msg_fb );
 		if ( RPARAM::bItemSortLogs )
 		{
-			CDebugSet::ToFileWithTime( "item_sort.txt", "[%u]%s sort failed size mismatch before:%u after:%u", m_dwCharID, m_szName, item_num_orig, m_cInventory.GetNumItems() );
+			CDebugSet::ToFileWithTime( "item_sort.txt", "[%u]%s sort failed integrity check slots:%u/%u pile:%I64u/%I64u nonpile:%u/%u",
+				m_dwCharID, m_szName, m_cInventory.GetNumItems(), (DWORD)merged_vec.size(),
+				total_pile_units_after, total_pile_units_before, total_nonpile_after, total_nonpile_before );
 		}
 	}
 	else
