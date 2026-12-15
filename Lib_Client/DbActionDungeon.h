@@ -1,7 +1,7 @@
 #pragma once
 #include "../Lib_Network/s_CDbAction.h"
 #include "G-Logic/GLDungeonProtocol.h"
-namespace JDungeon { enum DbOp { DbInfo=1,DbReserve=2,DbBegin=3,DbFinish=4,DbCancel=5,DbClaim=6 }; }
+namespace JDungeon { enum DbOp { DbInfo=1,DbReserve=2,DbBegin=3,DbFinish=4,DbCancel=5,DbClaim=6,DbReset=7 }; }
 struct SDungeonDbRequest
 {
     GUID job,room;DWORD operation,client,user,character,dungeon,limit,reward,duration,count;

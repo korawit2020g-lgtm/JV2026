@@ -192,7 +192,20 @@ HRESULT GLDungeonAgent::MsgField(NET_MSG_GENERIC* nmg,DWORD slot)
     if(!nmg||slot>=NET_RESERVED_SLOT||slot==NET_RESERVED_SESSION)return E_FAIL;
     if(nmg->nType==NET_MSG_GCTRL_JDUNGEON_ACK&&nmg->dwSize==sizeof(GLMSG::SNET_JDUNGEON_ACK))
     {
-        const auto& ack=*(GLMSG::SNET_JDUNGEON_ACK*)nmg;if(ack.version!=JDungeon::Version||!JDungeon::Same(ack.epoch,m_epoch))return E_FAIL;
+        const auto& ack=*(GLMSG::SNET_JDUNGEON_ACK*)nmg;
+        if(ack.version!=JDungeon::Version)return E_FAIL;
+        if(ack.operation==JDungeon::ResetQuota&&ack.success&&ack.character!=0&&ack.dungeon<=JDungeon::MaxDefinitions)
+        {
+            GLCharAG* p=GLAgentServer::GetInstance().GetCharID(ack.character);
+            if(!Online(p))return S_FALSE;
+            Cache& cache=m_cache[p->m_dwCharID];
+            if(cache.user!=p->m_dwUserID||cache.client!=p->m_dwClientID){cache=Cache();cache.user=p->m_dwUserID;cache.client=p->m_dwClientID;}
+            Pending job;job.db.operation=JDungeon::DbReset;job.db.user=p->m_dwUserID;job.db.character=p->m_dwCharID;job.db.client=p->m_dwClientID;job.db.dungeon=ack.dungeon;
+            cache.busy=Queue(job);
+            if(!cache.busy)Send(p,JDungeon::Storage);
+            return S_OK;
+        }
+        if(!JDungeon::Same(ack.epoch,m_epoch))return E_FAIL;
         if(ack.operation==JDungeon::EpochReady&&!JDungeon::Nonzero(ack.room)&&ack.success&&ack.result==JDungeon::Ok){auto h=m_readyHosts.find(slot);if(h!=m_readyHosts.end())h->second=0;return S_OK;}
         auto i=m_rooms.find(ack.room);if(i==m_rooms.end())return E_FAIL;Room& r=i->second;
         if((DWORD)(r.channel*MAX_CHANNEL_NUMBER+r.field)!=slot||ack.instanceMap!=r.command.instanceMap||ack.dungeon!=r.command.dungeon)return E_FAIL;

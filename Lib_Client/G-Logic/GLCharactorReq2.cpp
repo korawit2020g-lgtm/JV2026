@@ -48,6 +48,7 @@
 
 /*12-9-14, Battle Pass - CNDev*/
 #include "./GLBattlePassReward.h"
+#include "./GLDungeonClient.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -73,17 +74,40 @@ HRESULT GLCharacter::ReqConsumeFood ( WORD wPosX, WORD wPosY )
 		return E_FAIL;
 	}
 
-	if ( pITEM->sBasicOp.emItemType != ITEM_FOOD && pITEM->sBasicOp.emItemType != ITEM_LEVEL_JUMP_CARD )
+	const EMITEM_TYPE emType = pITEM->sBasicOp.emItemType;
+	if ( emType != ITEM_FOOD && emType != ITEM_BUFF_CARD &&
+		 emType != ITEM_LEVEL_JUMP_CARD && emType != ITEM_DUNGEON_RESET_CARD &&
+		 emType != ITEM_BOT_TIME_CARD )
 	{
 		CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMCONSUME_FOOD_FB_NOITEM") );
 		return E_FAIL;
 	}
 
-	PGLSKILL pSKILL = pITEM->sBasicOp.emItemType == ITEM_FOOD ? GLSkillMan::GetInstance().GetData( pITEM->sSkillBookOp.sSkill_ID ) : NULL;
-	if ( pITEM->sBasicOp.emItemType == ITEM_FOOD && !pSKILL )
+	if ( emType == ITEM_FOOD || emType == ITEM_BUFF_CARD )
 	{
-		CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMCONSUME_FOOD_FB_NONDATA") );
-		return E_FAIL;
+		PGLSKILL pSKILL = GLSkillMan::GetInstance().GetData( pITEM->sSkillBookOp.sSkill_ID );
+		if ( !pSKILL )
+		{
+			CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMCONSUME_FOOD_FB_NONDATA") );
+			return E_FAIL;
+		}
+	}
+
+	if ( emType == ITEM_DUNGEON_RESET_CARD && GLDungeonClient::Get().HasState() )
+	{
+		const GLMSG::SNET_JDUNGEON_STATE& st = GLDungeonClient::Get().State();
+		const DWORD targetDungeon = pITEM->sDrugOp.wCureVolume;
+		DWORD usedTotal = 0;
+		for ( DWORD i = 0; i < st.count && i < JDungeon::MaxDefinitions; ++i )
+		{
+			if ( targetDungeon == 0 || st.definitions[i].id == targetDungeon )
+				usedTotal += st.definitions[i].used;
+		}
+		if ( st.count > 0 && usedTotal == 0 )
+		{
+			CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::ORANGE, "\xCA\xD4\xB7\xB8\xD4\xEC\xB4\xD1\xB9\xE0\xA8\xD5\xE9\xC2\xB9\xC7\xD1\xB9\xB9\xD5\xE9\xE0\xB5\xE7\xC1\xCD\xC2\xD9\xE8\xE1\xC5\xE9\xC7\x20\xE4\xC1\xE8\xA8\xD3\xE0\xBB\xE7\xB9\xB5\xE9\xCD\xA7\xE3\xAA\xE9\xBA\xD1\xB5\xC3\xC3\xD5\xE0\xAB\xE7\xB5" );
+			return E_FAIL;
+		}
 	}
 
 	GLMSG::SNET_INVEN_CONSUME_FOOD NetMsg;

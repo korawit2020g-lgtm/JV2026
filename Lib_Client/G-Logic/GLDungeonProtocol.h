@@ -8,7 +8,7 @@ namespace JDungeon
     enum Phase { None=0,Reserving,Creating,Entering,Running,Reward,Closed };
     enum Result { Ok=0,Disabled,Invalid,Level,Party,Busy,Limit,Storage,Map,Load,Timeout,Empty,Denied };
     enum FieldOp { Prepare=1,Move=2,Start=3,Close=4,Heartbeat=5,Exit=6 };
-    enum AckOp { Prepared=1,Entered=2,Deleted=3,Started=4,Exited=5,EpochReady=6 };
+    enum AckOp { Prepared=1,Entered=2,Deleted=3,Started=4,Exited=5,EpochReady=6,ResetQuota=7 };
     inline bool Same(const GUID& a,const GUID& b) { return memcmp(&a,&b,sizeof(GUID))==0; }
     inline bool Nonzero(const GUID& a) { static const GUID zero={0};return !Same(a,zero); }
     #pragma pack(push,1)

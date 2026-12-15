@@ -49,6 +49,20 @@ bool GLAutoPilotS::EnsureQuotaForOfflineAutoQuest() {
  m_bActive = TRUE;
  return true;
 }
+bool GLAutoPilotS::AddBonusTimeSeconds(DWORD seconds, DWORD& outRemainingSeconds) {
+ outRemainingSeconds = 0;
+ if (!m_pChar || m_serverControlled || !seconds) return false;
+ const bool wasOpen = m_quota.IsOpen();
+ if (!wasOpen) {
+  GLAutoBotQuota::Result openRes = GLAutoBotQuota::OpenForServerMode(m_quota, RPATH::getAppPath(), m_pChar->GetUserID(), GLGaeaServer::GetInstance().IsEmulatorMode());
+  if (openRes != GLAutoBotQuota::Ready && openRes != GLAutoBotQuota::Exhausted) { m_quota.Close(); return false; }
+ }
+ GLAutoBotQuota::Result addRes = m_quota.AddBonusSeconds(seconds);
+ outRemainingSeconds = m_quota.RemainingSeconds();
+ SendState(addRes == GLAutoBotQuota::Ready ? GLAUTOBOT_OK : GLAUTOBOT_STORAGE);
+ if (!wasOpen && !m_bActive) m_quota.Close();
+ return addRes == GLAutoBotQuota::Ready;
+}
 void GLAutoPilotS::SetOfflineHunt(bool value){m_offlineHunt=value&&CanContinueOfflineHunt();m_lastTick=GLAutoBotClock::Milliseconds();}
 void GLAutoPilotS::StopForOfflineAFK(){if(m_pChar&&m_pChar->m_pAutoQuest)m_pChar->m_pAutoQuest->Stop();Reset();}
 void GLAutoPilotS::SetServerControlled(bool enabled,bool pvp,float radius) {
@@ -63,7 +77,7 @@ bool GLAutoPilotS::ValidateConfig(const GLAutoPilotConfig& config)const {
   if(config.supportSkills[i].IsValidNativeID()){PGLSKILL skill=GLSkillMan::GetInstance().GetData(config.supportSkills[i]);if(!skill||config.supportSkills[i]!=m_pChar->m_sSKILLQUICK[i]||!m_pChar->ISLEARNED_SKILL(config.supportSkills[i])||(skill->m_sBASIC.emROLE!=SKILL::EMROLE_PASSIVE&&(skill->m_sBASIC.emIMPACT_SIDE!=SIDE_OUR||skill->m_sBASIC.emIMPACT_TAR!=TAR_SELF)))return false;}
  }
  if(config.petFoodX!=0xffff||config.petFoodY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.petFoodX,config.petFoodY,config.petFoodID,config.petFoodInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;if(!data||data->sBasicOp.emItemType!=ITEM_PET_FOOD||data->sDrugOp.emDrug!=ITEM_DRUG_HP||!data->sDrugOp.wCureVolume)return false;}
- if(config.buffCardX!=0xffff||config.buffCardY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.buffCardX,config.buffCardY,config.buffCardID,config.buffCardInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;if(!data||data->sBasicOp.emItemType!=ITEM_FOOD||!GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID))return false;}
+ if(config.buffCardX!=0xffff||config.buffCardY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.buffCardX,config.buffCardY,config.buffCardID,config.buffCardInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;if(!data||(data->sBasicOp.emItemType!=ITEM_FOOD&&data->sBasicOp.emItemType!=ITEM_BUFF_CARD)||!GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID))return false;}
  return true;
 }
 void GLAutoPilotS::SendState(DWORD result) {
@@ -103,7 +117,7 @@ void GLAutoPilotS::UpdateItems() {
   }
  }
  SINVENITEM* card=ExactItem(m_pChar,m_config.buffCardX,m_config.buffCardY,m_config.buffCardID,m_config.buffCardInstance);SITEM* item=card?GLItemMan::GetInstance().GetItem(card->sItemCustom.sNativeID):NULL;
- if(item&&item->sBasicOp.emItemType==ITEM_FOOD&&!SkillGroupActive(m_pChar,item->sSkillBookOp.sSkill_ID)){GLMSG::SNET_INVEN_CONSUME_FOOD request;request.wPosX=card->wPosX;request.wPosY=card->wPosY;m_pChar->MsgReqConsumeFood(&request.nmg);}
+ if(item&&(item->sBasicOp.emItemType==ITEM_FOOD||item->sBasicOp.emItemType==ITEM_BUFF_CARD)&&!SkillGroupActive(m_pChar,item->sSkillBookOp.sSkill_ID)){GLMSG::SNET_INVEN_CONSUME_FOOD request;request.wPosX=card->wPosX;request.wPosY=card->wPosY;m_pChar->MsgReqConsumeFood(&request.nmg);}
 }
 void GLAutoPilotS::FrameMove(float elapsed) {
  if(!m_bActive||!m_pChar)return;

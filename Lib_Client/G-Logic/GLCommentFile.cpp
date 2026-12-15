@@ -133,6 +133,9 @@ bool CGLCommentFile::LOADFILE( const char * szFileName )
 		cFILE.getflag( "ITEMTYPE", i, 0, 1, COMMENT::ITEMTYPE[i]);
 	COMMENT::ITEMTYPE[ITEM_RESERVED_OLD_NSIZE] = "Reserved (invalid)";
 	COMMENT::ITEMTYPE[ITEM_LEVEL_JUMP_CARD] = "Level Jump Card";
+	COMMENT::ITEMTYPE[ITEM_BUFF_CARD] = "Buff Card";
+	COMMENT::ITEMTYPE[ITEM_DUNGEON_RESET_CARD] = "Dungeon Reset Card";
+	COMMENT::ITEMTYPE[ITEM_BOT_TIME_CARD] = "Bot Time Card";
 
 	for (int i=0; i<SUIT_NSIZE; ++i )
 		cFILE.getflag( "ITEMSUIT", i, 0, 1, COMMENT::ITEMSUIT[i]);

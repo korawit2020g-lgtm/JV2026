@@ -87,6 +87,20 @@ void GLDungeonField::EpochAck()
     GLMSG::SNET_JDUNGEON_ACK reply;reply.operation=JDungeon::EpochReady;reply.epoch=m_epoch;
     reply.success=1;reply.result=JDungeon::Ok;GLGaeaServer::GetInstance().SENDTOAGENT(&reply);
 }
+bool GLDungeonField::RequestResetQuota(DWORD character,DWORD dungeon)
+{
+    if(!character||dungeon>JDungeon::MaxDefinitions)return false;
+    GLMSG::SNET_JDUNGEON_ACK req;
+    req.operation=JDungeon::ResetQuota;
+    req.dungeon=dungeon;
+    req.character=character;
+    req.epoch=m_epoch;
+    req.success=1;
+    req.result=JDungeon::Ok;
+    GLGaeaServer::GetInstance().SENDTOAGENT(&req);
+    CDebugSet::ToFileWithTime("_jdungeon_field.txt","RESET_QUOTA char:%u dungeon:%u",character,dungeon);
+    return true;
+}
 void GLDungeonField::Report(const Room& room)
 {
     GLMSG::SNET_JDUNGEON_STATUS status;status.epoch=room.epoch;status.room=room.token;status.dungeon=room.dungeon;

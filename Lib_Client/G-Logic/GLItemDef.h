@@ -494,7 +494,10 @@ enum EMITEM_TYPE
 
 	ITEM_RESERVED_OLD_NSIZE		= 101, // preserve legacy invalid/sentinel value
 	ITEM_LEVEL_JUMP_CARD			= 102, // target in sDrugOp.wCureVolume; 0 means class maximum
-	ITEM_NSIZE							= 103,	//	Á¾·ù°¹¼ö.
+	ITEM_BUFF_CARD					= 103, // buff skill ID in sSkillBookOp.sSkill_ID
+	ITEM_DUNGEON_RESET_CARD			= 104, // dungeon ID in sDrugOp.wCureVolume; 0 means all daily dungeons
+	ITEM_BOT_TIME_CARD				= 105, // extra bot minutes in sDrugOp.wCureVolume; 0 means 60 minutes
+	ITEM_NSIZE							= 106,	//	Á¾·ù°¹¼ö.
 };
 
 EMITEM_TYPE EXITEM_TO_ITEM( EMEXITEM_TYPE _emTYPE );

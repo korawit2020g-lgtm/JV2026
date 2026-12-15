@@ -59,6 +59,7 @@ public:
 	bool IsServerControlled() const { return m_serverControlled; }
 	bool CanContinueOfflineHunt() const;
 	bool EnsureQuotaForOfflineAutoQuest();
+	bool AddBonusTimeSeconds(DWORD seconds, DWORD& outRemainingSeconds);
 	void SetOfflineHunt(bool enabled);
 	void StopForOfflineAFK();
 	void MsgAutoBotConfig(NET_MSG_GENERIC* message);

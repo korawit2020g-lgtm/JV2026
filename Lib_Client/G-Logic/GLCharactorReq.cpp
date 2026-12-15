@@ -2063,7 +2063,7 @@ HRESULT GLCharacter::ReqInvenDrug ( WORD wPosX, WORD wPosY, BOOL bFromInventory 
 			return S_OK;
 		}
 		/*itemfood system, Juver, 2017/05/25 */
-		else if ( pItem->sBasicOp.emItemType == ITEM_FOOD || pItem->sBasicOp.emItemType == ITEM_LEVEL_JUMP_CARD )
+		else if ( pItem->sBasicOp.emItemType == ITEM_FOOD || pItem->sBasicOp.emItemType == ITEM_BUFF_CARD || pItem->sBasicOp.emItemType == ITEM_LEVEL_JUMP_CARD || pItem->sBasicOp.emItemType == ITEM_DUNGEON_RESET_CARD || pItem->sBasicOp.emItemType == ITEM_BOT_TIME_CARD )
 		{
 			ReqConsumeFood ( wPosX, wPosY );
 		}

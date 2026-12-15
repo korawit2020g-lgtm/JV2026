@@ -118,7 +118,7 @@ namespace COMMENT
 		"Item Food Unlock",
 		"Point Card(Refundable)",
 		"Point Card(No Refundable)",
-		"Item Mix Scroll"
+		"Item Mix Scroll",
 		"Random Option Card",
 		"NonDrop Card",						/*nondrop card, Juver, 2017/11/26 */
 		"Reset Compounding",
@@ -145,6 +145,16 @@ namespace COMMENT
 		"RebornCard-B",
 		"Exhange Item",
 		"Exhange Item Point",
+		"Costume Expiration Extender",
+		"Gacha Coupon",
+		"BattlePass Premium Card",
+		"BattlePass LevelUp Card",
+		"Contribution Card",
+		"Reserved (invalid)",
+		"Level Jump Card",
+		"Buff Card",
+		"Dungeon Reset Card",
+		"Bot Time Card",
 	};
 
 	std::string ITEMSUIT[SUIT_NSIZE] =

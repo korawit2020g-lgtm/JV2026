@@ -45,4 +45,5 @@ public:
     void Reset();
     void BeforeDelete(SNATIVEID map);
     void SanitizeSave(SCHARDATA2& data) const;
+    bool RequestResetQuota(DWORD character,DWORD dungeon);
 };

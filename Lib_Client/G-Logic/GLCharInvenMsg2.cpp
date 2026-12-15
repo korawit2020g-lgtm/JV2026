@@ -18,6 +18,8 @@
 #include "./GLChaosMachine.h"
 
 #include "./MapDropFilter.h"
+#include "./GLAutoPilotS.h"
+#include "./GLDungeonField.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -45,23 +47,50 @@ HRESULT GLChar::MsgReqConsumeFood( NET_MSG_GENERIC* nmg )
 		return E_FAIL;
 	}
 
-	if ( pITEM->sBasicOp.emItemType != ITEM_FOOD && pITEM->sBasicOp.emItemType != ITEM_LEVEL_JUMP_CARD )
+	const EMITEM_TYPE emType = pITEM->sBasicOp.emItemType;
+	if ( emType != ITEM_FOOD && emType != ITEM_BUFF_CARD &&
+		 emType != ITEM_LEVEL_JUMP_CARD && emType != ITEM_DUNGEON_RESET_CARD &&
+		 emType != ITEM_BOT_TIME_CARD )
 	{
 		NetMsgFB.emFB = EMCONSUME_FOOD_FB_NOITEM;
 		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 		return E_FAIL;
 	}
 
+	// Safe one-shot card consumer: uses DoDrugInvenItem when bInstance=TRUE, and explicitly
+	// deletes single-use cards when bInstance=FALSE so cards can never become infinite exploits.
+	auto consumeOneShotCard = [&]() -> bool
+	{
+		if ( pITEM->sDrugOp.bInstance )
+			return DoDrugInvenItem( pNetMsg->wPosX, pNetMsg->wPosY );
+
+		SINVENITEM* pSlot = m_cInventory.FindPosItem( pNetMsg->wPosX, pNetMsg->wPosY );
+		if ( !pSlot || pSlot->wPosX != pNetMsg->wPosX || pSlot->wPosY != pNetMsg->wPosY )
+			return false;
+		const SNATIVEID usedID = pSlot->sItemCustom.sNativeID;
+		GLITEMLMT::GetInstance().ReqItemRoute( pSlot->sItemCustom, ID_CHAR, m_dwCharID, ID_CHAR, 0, EMITEM_ROUTE_DELETE, 1 );
+		m_cInventory.DeleteItem( pNetMsg->wPosX, pNetMsg->wPosY );
+		GLMSG::SNETPC_INVEN_DELETE msgDel;
+		msgDel.wPosX = pNetMsg->wPosX;
+		msgDel.wPosY = pNetMsg->wPosY;
+		GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, &msgDel );
+		if ( pITEM->sBasicOp.IsCoolTime() )
+			SetCoolTime( usedID, pITEM->sBasicOp.emCoolType );
+		DoActivityUseItem( usedID, 1 );
+		DoBattlePassUseItem( usedID, 1 );
+		return true;
+	};
+
+	// 1. Level Jump Card (ITEM_LEVEL_JUMP_CARD = 102)
 	// The server owns the target and clamps it to the configured class cap.
-	// The packet carries inventory coordinates only; it cannot supply a level.
-	if ( pITEM->sBasicOp.emItemType == ITEM_LEVEL_JUMP_CARD )
+	if ( emType == ITEM_LEVEL_JUMP_CARD )
 	{
 		const WORD cap = (m_CHARINDEX == GLCI_EXTREME_M || m_CHARINDEX == GLCI_EXTREME_W)
 			? GLCONST_CHAR::wMAX_EXTREME_LEVEL : GLCONST_CHAR::wMAX_LEVEL;
 		const WORD configured = pITEM->sDrugOp.wCureVolume;
 		const WORD target = configured && configured < cap ? configured : cap;
-		if ( !cap || target <= m_wLevel || !pITEM->sDrugOp.bInstance ||
-			!pINVENITEM->sItemCustom.wTurnNum || m_bVietnamLevelUp ||
+		if ( !cap || target <= m_wLevel ||
+			(pITEM->sDrugOp.bInstance && !pINVENITEM->sItemCustom.wTurnNum) || m_bVietnamLevelUp ||
 			pINVENITEM->wPosX != pNetMsg->wPosX || pINVENITEM->wPosY != pNetMsg->wPosY )
 		{
 			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NONDATA;
@@ -89,7 +118,7 @@ HRESULT GLChar::MsgReqConsumeFood( NET_MSG_GENERIC* nmg )
 		const WORD originalLevel = m_wLevel;
 		const LONGLONG originalExp = m_sExperience.lnNow;
 		const LONGLONG originalMaxExp = m_sExperience.lnMax;
-		if ( !DoDrugInvenItem(pNetMsg->wPosX,pNetMsg->wPosY) )
+		if ( !consumeOneShotCard() )
 		{
 			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NOITEM;
 			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
@@ -109,9 +138,82 @@ HRESULT GLChar::MsgReqConsumeFood( NET_MSG_GENERIC* nmg )
 		if (m_wLevel == originalLevel) { m_sExperience.lnNow = originalExp; m_sExperience.lnMax = originalMaxExp; }
 		else { m_sExperience.lnNow = 0; m_sExperience.lnMax = GET_LEVELUP_EXP(); }
 		if (m_wLevel != target) CDebugSet::ToLogFile("Level jump card incomplete: char=%u level=%u target=%u", m_dwCharID, m_wLevel, target);
+		CDebugSet::ToFileWithTime( "_item_cards.txt", "[LEVEL_JUMP] char=%s(%u) Lv.%u -> Lv.%u", m_szName, m_dwCharID, originalLevel, m_wLevel );
 		NetMsgFB.emFB = m_wLevel == target ? EMCONSUME_FOOD_FB_OK : EMCONSUME_FOOD_FB_NONDATA;
 		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
 		return m_wLevel == target ? S_OK : E_FAIL;
+	}
+
+	// 2. Dungeon Reset Card (ITEM_DUNGEON_RESET_CARD = 104)
+	// sDrugOp.wCureVolume: 0 = reset all daily dungeons, 1 or 2 = reset specific Dungeon ID.
+	if ( emType == ITEM_DUNGEON_RESET_CARD )
+	{
+		const DWORD targetDungeon = pITEM->sDrugOp.wCureVolume;
+		if ( targetDungeon > JDungeon::MaxDefinitions ||
+			(pITEM->sDrugOp.bInstance && !pINVENITEM->sItemCustom.wTurnNum) ||
+			pINVENITEM->wPosX != pNetMsg->wPosX || pINVENITEM->wPosY != pNetMsg->wPosY )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NONDATA;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		if ( GLDungeonField::Get().Owns( m_sMapID ) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NONAREA;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		if ( CheckCoolTime(pINVENITEM->sItemCustom.sNativeID) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_COOLTIME;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		if ( !consumeOneShotCard() )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NOITEM;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		GLDungeonField::Get().RequestResetQuota( m_dwCharID, targetDungeon );
+		CDebugSet::ToFileWithTime( "_item_cards.txt", "[DUNGEON_RESET] char=%s(%u) dungeon=%u", m_szName, m_dwCharID, targetDungeon );
+		NetMsgFB.emFB = EMCONSUME_FOOD_FB_OK;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return S_OK;
+	}
+
+	// 3. Bot Time Top-Up Card (ITEM_BOT_TIME_CARD = 105)
+	// sDrugOp.wCureVolume: extra minutes to add (0 defaults to 60 minutes).
+	if ( emType == ITEM_BOT_TIME_CARD )
+	{
+		if ( !m_pAutoPilot ||
+			(pITEM->sDrugOp.bInstance && !pINVENITEM->sItemCustom.wTurnNum) ||
+			pINVENITEM->wPosX != pNetMsg->wPosX || pINVENITEM->wPosY != pNetMsg->wPosY )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NONDATA;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		if ( CheckCoolTime(pINVENITEM->sItemCustom.sNativeID) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_COOLTIME;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		const DWORD addMinutes = (pITEM->sDrugOp.wCureVolume > 0) ? pITEM->sDrugOp.wCureVolume : 60;
+		const DWORD clampedMinutes = (addMinutes > 43200) ? 43200 : addMinutes;
+		DWORD newRemainSec = 0;
+		if ( !m_pAutoPilot->AddBonusTimeSeconds( clampedMinutes * 60, newRemainSec ) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_FAIL;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		consumeOneShotCard();
+		CDebugSet::ToFileWithTime( "_item_cards.txt", "[BOT_TIME] char=%s(%u) +%u min (remain=%u min)", m_szName, m_dwCharID, clampedMinutes, newRemainSec / 60 );
+		NetMsgFB.emFB = EMCONSUME_FOOD_FB_OK;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return S_OK;
 	}
 
 	if ( m_pLandMan && m_pLandMan->IsLunchBoxForbid() )
