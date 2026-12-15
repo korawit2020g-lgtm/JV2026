@@ -786,9 +786,14 @@ void SParticleArea::FirstCreateParticle( const SParticleData snowData, const SPa
 
 	int i = 0;
 
+	const int nSnowCount   = (snowData.Count   > 0) ? ((snowData.Count   > 1000) ? 1000 : snowData.Count)   : 0;
+	const int nRainCount   = (rainData.Count   > 0) ? ((rainData.Count   > 1000) ? 1000 : rainData.Count)   : 0;
+	const int nLeavesCount = (leavesData.Count > 0) ? ((leavesData.Count > 1000) ? 1000 : leavesData.Count) : 0;
+
 	// Create New Snow Effect 
 	{
-		for( i = 0; i < snowData.Count; i++ )
+		vecSnowParticle.reserve( nSnowCount );
+		for( i = 0; i < nSnowCount; i++ )
 		{
 			SParticle inputParticle;
 			D3DXVECTOR3 vPos, vDir;
@@ -808,7 +813,8 @@ void SParticleArea::FirstCreateParticle( const SParticleData snowData, const SPa
 
 	// Create New Rain Effect 
 	{
-		for( i = 0; i < rainData.Count; i++ )
+		vecRainParticle.reserve( nRainCount );
+		for( i = 0; i < nRainCount; i++ )
 		{
 			SParticle inputParticle;
 			D3DXVECTOR3 vPos, vDir;
@@ -829,7 +835,8 @@ void SParticleArea::FirstCreateParticle( const SParticleData snowData, const SPa
 
 	// Create New Leaves Effect 
 	{
-		for( i = 0; i < leavesData.Count; i++ )
+		vecLeavesParticle.reserve( nLeavesCount );
+		for( i = 0; i < nLeavesCount; i++ )
 		{
 			SParticle inputParticle;
 			D3DXVECTOR3 vPos, vDir;

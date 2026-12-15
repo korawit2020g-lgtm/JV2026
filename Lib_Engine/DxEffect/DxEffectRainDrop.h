@@ -194,6 +194,11 @@ struct SParticleData
 	float		fMaxFallSpeed;
 
 	SParticleData()
+		: Count(0)
+		, fMinDisappear(0.0f)
+		, fMaxDisappear(0.0f)
+		, fMinFallSpeed(0.0f)
+		, fMaxFallSpeed(0.0f)
 	{
 	}
 

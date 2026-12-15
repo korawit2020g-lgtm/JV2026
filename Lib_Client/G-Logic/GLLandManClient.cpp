@@ -100,10 +100,10 @@ BOOL GLLandManClient::LoadFile ( const char *szFile )
 	if ( pNaviMesh )	pNaviMesh->GetAABB ( m_vMax, m_vMin );
 
 	hr = m_LandTree.SetState ( m_vMax.x, m_vMax.z, m_vMin.x, m_vMin.z, m_sLevelHead.m_eDivision );
-	if ( FAILED(hr) )	return hr;
+	if ( FAILED(hr) )	return FALSE;
 
 	hr = m_LandTree.MakeTree ();
-	if ( FAILED(hr) )	return hr;
+	if ( FAILED(hr) )	return FALSE;
 
 	return TRUE;
 }
@@ -127,8 +127,7 @@ HRESULT GLLandManClient::Create ( const char* szSetFileName, LPDIRECT3DDEVICEQ p
 
 	//	Note : ¸ãÀ» ÀÐ¾î¿È.
 	//
-	hr = LoadFile ( szSetFileName );
-	if ( FAILED(hr) )	return hr;
+	if ( !LoadFile ( szSetFileName ) )	return E_FAIL;
 
 	SMAPNODE* pMapNode = GLGaeaClient::GetInstance().FindMapNode ( m_sMapID );
 	if ( pMapNode )

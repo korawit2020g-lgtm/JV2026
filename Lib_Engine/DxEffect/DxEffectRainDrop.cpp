@@ -59,9 +59,15 @@ void DxEffectRainPoint::GetProperty ( PBYTE &pProp, DWORD &dwSize, DWORD &dwVer 
 
 void DxEffectRainPoint::SetProperty ( PBYTE &pProp, DWORD &dwSize, DWORD dwVer )
 {
+	// Reset the entire property union to safe defaults before reading legacy or current versions.
+	m_Property = RAINPOINT_PROPERTY();
+
 	if ( dwVer==VERSION && dwSize==sizeof(RAINPOINT_PROPERTY) )
 	{
 		memcpy ( &m_Property, pProp, dwSize );
+		if ( m_SnowParticleData.Count < 0 || m_SnowParticleData.Count > 1000 ) m_SnowParticleData.Count = 40;
+		if ( m_RainParticleData.Count < 0 || m_RainParticleData.Count > 1000 ) m_RainParticleData.Count = 20;
+		if ( m_LeavesParticleData.Count < 0 || m_LeavesParticleData.Count > 1000 ) m_LeavesParticleData.Count = 20;
 
 		StringCchCopy( m_szRainTex,		MAX_PATH, "Rain.dds" );
 		StringCchCopy( m_szCircleTex,	MAX_PATH, "Circle.bmp" );
@@ -183,6 +189,7 @@ void DxEffectRainPoint::SetProperty ( PBYTE &pProp, DWORD &dwSize, DWORD dwVer )
 //////////////////////////////////////////////////////////////////////
 
 DxEffectRainPoint::DxEffectRainPoint() :
+	m_Property(),
 	m_pframeCur(NULL),
 	m_pRainTex(NULL),
 	m_pCircleTex(NULL),
@@ -202,6 +209,7 @@ DxEffectRainPoint::DxEffectRainPoint() :
 	m_pSeperateList(NULL),
 	m_pSeperateTree(NULL)
 {
+	m_Property = RAINPOINT_PROPERTY();
 	D3DXMatrixIdentity ( &m_matWorld );
 	D3DXMatrixIdentity ( &m_matFrameComb );
 
@@ -937,8 +945,14 @@ void DxEffectRainPoint::SeparateVB ( LPDIRECT3DDEVICEQ pd3dDevice, D3DXVECTOR3 v
 	D3DXMATRIX	matIdentity;
 	D3DXMatrixIdentity ( &matIdentity );
 
-	int	nCol	= (int)((vMax.x - vMin.x)/fDistance) + 1;		// 분할 할..
-	int	nRow	= (int)((vMax.z - vMin.z)/fDistance) + 1;
+	const float fSafeDist = (fDistance > 1.0f) ? fDistance : 250.0f;
+	if ( vMax.x < vMin.x ) { float t = vMax.x; vMax.x = vMin.x; vMin.x = t; }
+	if ( vMax.y < vMin.y ) { float t = vMax.y; vMax.y = vMin.y; vMin.y = t; }
+	if ( vMax.z < vMin.z ) { float t = vMax.z; vMax.z = vMin.z; vMin.z = t; }
+	int	nCol	= (int)((vMax.x - vMin.x)/fSafeDist) + 1;		// 분할 할..
+	int	nRow	= (int)((vMax.z - vMin.z)/fSafeDist) + 1;
+	if ( nCol < 1 ) nCol = 1; else if ( nCol > 64 ) nCol = 64;
+	if ( nRow < 1 ) nRow = 1; else if ( nRow > 64 ) nRow = 64;
 	int nObj	= nCol*nRow;
 
 	float	DeltaX	= (vMax.x - vMin.x) / nCol;
@@ -975,8 +989,11 @@ void DxEffectRainPoint::SeparateVB ( LPDIRECT3DDEVICEQ pd3dDevice, D3DXVECTOR3 v
 			//
 			pCur->CreateSeperateVB ( pd3dDevice );
 
-			m_NewRainData.CreateParticleArea( pCur->vMin, pCur->vMax, pCur->vCenter, 
-											  m_SnowParticleData, m_RainParticleData, m_LeavesParticleData );
+			if ( m_bNewRainEffect )
+			{
+				m_NewRainData.CreateParticleArea( pCur->vMin, pCur->vMax, pCur->vCenter, 
+												  m_SnowParticleData, m_RainParticleData, m_LeavesParticleData );
+			}
 			
 			COLLISION::TransformAABB ( pCur->vMax, pCur->vMin, matIdentity );
 			//COLLISION::TransformAABB ( pCur->vMax, pCur->vMin, m_matWorld );
