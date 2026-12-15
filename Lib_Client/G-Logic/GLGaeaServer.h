@@ -327,6 +327,7 @@ public:
 
 	/* variable check, Juver, 2021/07/02 */
 	float					m_fVarCheckTimer;
+	float					m_fAntiRollbackTimer;
 
 public:
 	GLCrow* NEW_CROW ();
@@ -404,7 +405,7 @@ protected:
 	BOOL DropOutPC ( DWORD dwGaeaID, bool bForce = false );
 
 public:
-	BOOL SaveCharDB ( DWORD dwGaeaID );
+	BOOL SaveCharDB ( DWORD dwGaeaID, const char* szReasonTag = "AUTO_2MIN" );
 
 public:
 	BOOL ClearReservedDropOutPC ();

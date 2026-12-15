@@ -4,6 +4,7 @@
 #include "./UserTypeDefine.h"
 
 #include "./GLChar.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./GLServerBots.h"
 #include "./GLServerBotConfig.h"
 #include "./GLGaeaServer.h"
@@ -804,6 +805,9 @@ HRESULT GLChar::MsgPMarketBuy ( NET_MSG_GENERIC* nmg )
 
 	// Save to Private Market Log file
 	CDebugSet::ToFileWithTime("PrivateMarketLogs.txt", strTemp);
+	GLThaiLog::LogPrivateMarket( m_szUID, m_szName, m_lnMoney, pCHAR->m_szUID, pCHAR->m_szName, pCHAR->m_lnMoney, lnGIVE, pITEM ? pITEM->GetName() : "", pNetMsg->dwNum );
+	GLGaeaServer::GetInstance().SaveCharDB( m_dwGaeaID, "PMARKET" );
+	GLGaeaServer::GetInstance().SaveCharDB( pCHAR->m_dwGaeaID, "PMARKET" );
 
 	//	Note :아이템의 소유 이전 경로 기록.
 	//  운영팀에서 상점 아이템 거래에 대한 아이템 정보요청으로 인해서 아이템 겹침 상관없이 무조건 로그를 남기게 수정

@@ -40,7 +40,7 @@ public:
 	CDbActSaveChar ();
 	virtual ~CDbActSaveChar();
 	
-	bool SetInfo ( DWORD dwClient, DWORD dwGaea, SCHARDATA2 *pCHARDATA );
+	bool SetInfo ( DWORD dwClient, DWORD dwGaea, SCHARDATA2 *pCHARDATA, const char* szReasonTag = "LOGOUT", bool bOfflineMode = false );
 
 	virtual int Execute ( CServer* pServer );
 
@@ -48,6 +48,8 @@ protected:
 	DWORD		m_dwClient;
 	DWORD		m_dwGaea;
 	SCHARDATA2	m_sCHARDATA;
+	char		m_szReasonTag[32];
+	bool		m_bOfflineMode;
 };
 
 class CDbActToAgentMsg : public CDbAction

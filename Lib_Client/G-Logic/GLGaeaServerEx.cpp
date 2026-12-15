@@ -3,6 +3,7 @@
 #include "./UserTypeDefine.h"
 
 #include "./GLGaeaServer.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./GLServerBots.h"
 
 #include "../../Lib_Engine/Core/NSRParam.h"
@@ -1228,6 +1229,7 @@ void GLGaeaServer::VariableCheckResult( DWORD dwClientID, DWORD dwGaeaID, GLMSG:
 			vPos.x, vPos.y, vPos.z,
 			pNetMsg->fVar1, pNetMsg->fVar2 );
 
+		GLThaiLog::LogAntiCheat( szReason, (int)pNetMsg->emCheck, pChar->GetUserID(), pChar->m_szUID, pChar->m_dwCharID, pChar->m_szName, pChar->m_wLevel, pChar->m_sMapID.wMainID, pChar->m_sMapID.wSubID, vPos.x, vPos.y, vPos.z, pNetMsg->fVar1, pNetMsg->fVar2 );
 		CConsoleMessage::GetInstance()->Write( _T("SECURITY:AntiCheat violation [%u] %s reason=%s (%.2f, %.2f) - kicking"),
 			pChar->m_dwCharID, pChar->m_szName, szReason, pNetMsg->fVar1, pNetMsg->fVar2 );
 

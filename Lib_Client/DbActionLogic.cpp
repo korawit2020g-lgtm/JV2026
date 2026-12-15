@@ -5,6 +5,7 @@
 #include "./G-Logic/GLDungeonField.h"
 #include "./G-Logic/GLShopPresence.h"
 #include "./G-Logic/GLChar.h"
+#include "../Lib_Engine/DxCommon/GLThaiLog.h"
 
 #include "../Lib_Network/s_CSessionServer.h"
 #include "../Lib_Network/s_CFieldServer.h"
@@ -17,20 +18,24 @@
 CDbActSaveChar::CDbActSaveChar () 
 	: m_dwClient(UINT_MAX)
 	, m_dwGaea(GAEAID_NULL)
+	, m_bOfflineMode(false)
 {
+	StringCchCopy( m_szReasonTag, _countof(m_szReasonTag), "LOGOUT" );
 }
 
 CDbActSaveChar::~CDbActSaveChar()
 {
 }
 
-bool CDbActSaveChar::SetInfo ( DWORD dwClient, DWORD dwGaea, SCHARDATA2 *pCHARDATA )
+bool CDbActSaveChar::SetInfo ( DWORD dwClient, DWORD dwGaea, SCHARDATA2 *pCHARDATA, const char* szReasonTag, bool bOfflineMode )
 {
-	if (!pCHARDATA || GLServerBots::IsSyntheticCharacterID(pCHARDATA->m_dwCharID))
-	{ m_dwClient=UINT_MAX; m_dwGaea=GAEAID_NULL; return false; }
+	if (!pCHARDATA || pCHARDATA->m_dwCharID == 0 || GLServerBots::IsSyntheticCharacterID(pCHARDATA->m_dwCharID))
+	{ m_dwClient=UINT_MAX; m_dwGaea=GAEAID_NULL; m_sCHARDATA.m_dwCharID=0; return false; }
 
 	m_dwClient = dwClient;
 	m_dwGaea = dwGaea;
+	m_bOfflineMode = bOfflineMode;
+	StringCchCopy( m_szReasonTag, _countof(m_szReasonTag), (szReasonTag && szReasonTag[0]) ? szReasonTag : "LOGOUT" );
 	m_sCHARDATA.Assign ( *pCHARDATA );
 	GLDungeonField::Get().SanitizeSave(m_sCHARDATA);
 
@@ -40,11 +45,28 @@ bool CDbActSaveChar::SetInfo ( DWORD dwClient, DWORD dwGaea, SCHARDATA2 *pCHARDA
 int CDbActSaveChar::Execute ( CServer* pServer )
 {
 	if ( pServer==NULL )			return NET_ERROR;
-	if ( m_dwClient==UINT_MAX )		return NET_ERROR;
+	if ( m_sCHARDATA.m_dwCharID==0 )	return NET_ERROR;
 
-	if (GLServerBots::IsSyntheticCharacterID(m_sCHARDATA.m_dwCharID)) return NET_OK;
-    const int saved=m_pDbManager->SaveCharacter(&m_sCHARDATA);
-    GLShopPresence::SaveResult(m_sCHARDATA.GetUserID(),m_sCHARDATA.m_dwCharID,saved==DB_OK);
+	if (GLServerBots::IsSyntheticCharacterID(m_sCHARDATA.m_dwCharID))
+	{
+		GLGaeaServer::GetInstance().ResetSaveDBUserID ( m_sCHARDATA.GetUserID() );
+		return NET_OK;
+	}
+
+	const DWORD dwStartTick = ::GetTickCount();
+	const int saved = m_pDbManager->SaveCharacter(&m_sCHARDATA);
+	const DWORD dwElapsedMs = ::GetTickCount() - dwStartTick;
+	const bool bOk = (saved == DB_OK);
+
+	GLShopPresence::SaveResult(m_sCHARDATA.GetUserID(), m_sCHARDATA.m_dwCharID, bOk);
+	GLThaiLog::RecordSqlSaveResult(bOk);
+	GLThaiLog::LogSqlCharSave(
+		m_szReasonTag, bOk,
+		m_sCHARDATA.GetUserID(), m_sCHARDATA.m_dwCharID, m_sCHARDATA.m_szName,
+		m_sCHARDATA.m_wLevel, m_sCHARDATA.m_lnMoney, m_sCHARDATA.m_lnStorageMoney,
+		m_sCHARDATA.m_sSaveMapID.wMainID, m_sCHARDATA.m_sSaveMapID.wSubID,
+		m_sCHARDATA.m_vSavePos.x, m_sCHARDATA.m_vSavePos.z,
+		dwElapsedMs, m_bOfflineMode);
 
 	GLGaeaServer::GetInstance().ResetSaveDBUserID ( m_sCHARDATA.GetUserID() );
 

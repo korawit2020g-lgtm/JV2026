@@ -14,6 +14,7 @@
 
 #include "stdafx.h"
 #include "./s_CNetUser.h"
+#include "../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./s_CConsoleMessage.h"
 #include "../Lib_Client/G-Logic/GLGaeaServer.h"
 #include "./s_COdbcManager.h"
@@ -506,6 +507,7 @@ int CNetUser::addRcvMsg(void* pMsg, DWORD dwSize)
 			CDebugSet::ToFileWithTime( "_network_security_audit.txt",
 				"Action=FLOOD_DROP Reason=PACKET_RATE_LIMIT IP=%s Port=%u UserNum=%d UserID=%s PacketsPerSec=%u LastSize=%u",
 				m_szIp, (unsigned)m_usPort, GetUserNum(), GetUserID(), m_dwRatePacketCount, dwSize );
+			GLThaiLog::LogNetworkSecurity( "FLOOD_DROP", "PACKET_RATE_LIMIT", 0, m_szIp, GetUserNum(), GetUserID(), 0, m_dwRatePacketCount );
 			ResetRcvBuffer();
 			return NET_ERROR;
 		}

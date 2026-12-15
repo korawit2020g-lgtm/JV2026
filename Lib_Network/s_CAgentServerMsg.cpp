@@ -8,6 +8,7 @@
 
 
 #include "./s_CAgentServer.h"
+#include "../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "../Lib_Engine/Common/StringUtils.h"
 #include "../Lib_Engine/Utils/RanFilter.h"
 #include "../Lib_Engine/Core/NSRParam.h"
@@ -128,6 +129,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 					CDebugSet::ToFileWithTime( "_network_security_audit.txt",
 						"Action=DISCONNECTED Reason=HEARTBEAT_MISMATCH ClientID=%u IP=%s UserNum=%d UserID=%s",
 						pMsg->dwClient, m_pClientManager->GetClientIP( pMsg->dwClient ), m_pClientManager->GetUserNum( pMsg->dwClient ), m_pClientManager->GetUserID( pMsg->dwClient ) );
+					GLThaiLog::LogNetworkSecurity( "DISCONNECTED", "HEARTBEAT_MISMATCH", pMsg->dwClient, m_pClientManager->GetClientIP( pMsg->dwClient ), m_pClientManager->GetUserNum( pMsg->dwClient ), m_pClientManager->GetUserID( pMsg->dwClient ), nmg->nType, nmg->dwSize );
 					CloseClient( pMsg->dwClient );
 					return NET_ERROR;
 				}
@@ -189,6 +191,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 			CDebugSet::ToFileWithTime( "_network_security_audit.txt",
 				"Action=DISCONNECTED Reason=SPOOFED_FIELD_JOIN_FB ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
 				dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
+			GLThaiLog::LogNetworkSecurity( "DISCONNECTED", "SPOOFED_FIELD_JOIN_FB", dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
 			CloseClient( dwClient );
 			return NET_ERROR;
 		}
@@ -276,6 +279,7 @@ int CAgentServer::MsgProcess(MSG_LIST* pMsg)
 					CDebugSet::ToFileWithTime( "_network_security_audit.txt",
 						"Action=DISCONNECTED Reason=SPOOFED_INTERNAL_MSG ClientID=%u IP=%s UserNum=%d UserID=%s MsgType=%d Size=%u",
 						dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
+					GLThaiLog::LogNetworkSecurity( "DISCONNECTED", "SPOOFED_INTERNAL_MSG", dwClient, m_pClientManager->GetClientIP(dwClient), m_pClientManager->GetUserNum(dwClient), m_pClientManager->GetUserID(dwClient), nmg->nType, nmg->dwSize );
 					CloseClient( dwClient );
 				}
 				return NET_ERROR;

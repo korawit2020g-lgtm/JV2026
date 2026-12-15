@@ -2,6 +2,7 @@
 #include "./DbActionLogic.h"
 #include "./G-Logic/GLGaeaServer.h"
 #include "./G-Logic/GLChar.h"
+#include "../Lib_Engine/DxCommon/GLThaiLog.h"
 
 #include "../Lib_Network/s_CSessionServer.h"
 #include "../Lib_Network/s_CFieldServer.h"
@@ -37,6 +38,7 @@ int gm_cmd_logs::Execute (CServer* pServer)
 {
 	if (pServer == NULL)	return DB_ERROR;
 
+	GLThaiLog::LogGMCommand( m_user_id, m_user_type, m_char_id, m_char_name, m_command_info );
 	return m_pDbManager->gm_cmd_log_insert( m_user_id, m_user_type, m_char_id, m_char_name, m_command_info );
 }
 

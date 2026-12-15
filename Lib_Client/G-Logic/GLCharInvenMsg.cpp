@@ -4,6 +4,7 @@
 #include "./UserTypeDefine.h"
 
 #include "./GLChar.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./GLGaeaServer.h"
 #include "./GLItemLMT.h"
 #include "./GLItemMan.h"
@@ -6062,6 +6063,12 @@ HRESULT GLChar::MsgReqInvenGrinding ( NET_MSG_GENERIC* nmg )
 		}
 	}
 	/* Upgrade Announcement - Jxyyy End */
+
+	{
+		const char* szUpgRes = bTERMINATE ? "VANISHED" : (bSucceeded ? "SUCCESS" : "FAIL");
+		GLThaiLog::LogItemUpgrade( szUpgRes, m_dwCharID, m_szName, pItem ? pItem->GetName() : "", (int)cGrade + 1, pHold ? pHold->GetName() : "", (emANTIDISAPPEAR == EMANTIDISAPPEAR_USE) );
+		GLGaeaServer::GetInstance().SaveCharDB( m_dwGaeaID, "UPGRADE" );
+	}
 
 
 	//	Note : 연마 성공 여부 반환.

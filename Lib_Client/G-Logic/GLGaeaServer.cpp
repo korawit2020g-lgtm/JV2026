@@ -9,6 +9,7 @@
 #include "./GLServerBots.h"
 #include "./GLDungeonField.h"
 #include "./GLShopPresence.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./GLClubDeathMatch.h"
 
 /*pvp tyranny, Juver, 2017/08/25 */
@@ -88,7 +89,8 @@ GLGaeaServer::GLGaeaServer(void) :
 	m_fCurrentFrameTime(0.0f),
 
 	/* variable check, Juver, 2021/07/02 */
-	m_fVarCheckTimer(0.0f)
+	m_fVarCheckTimer(0.0f),
+	m_fAntiRollbackTimer(0.0f)
 {
 	InitializeCriticalSection(&m_CSPCLock);
 }
@@ -941,6 +943,11 @@ PGLCHAR GLGaeaServer::CreatePC ( PCHARDATA2 pCharData, DWORD _dwClientID, DWORD 
 	}
 #endif
 
+	if ( !GLServerBots::IsSyntheticCharacterID(pPChar->m_dwCharID) )
+	{
+		GLThaiLog::LogPlayerEnter( pPChar->GetUserID(), pPChar->m_szUID, pPChar->m_dwCharID, pPChar->m_szName, pPChar->m_wLevel, pPChar->m_lnMoney, pPChar->m_sMapID.wMainID, pPChar->m_sMapID.wSubID );
+	}
+
 	return pPChar;	//	케릭터 생성 성공.
 
 _ERROR:
@@ -1594,6 +1601,11 @@ BOOL GLGaeaServer::DropOutPC ( DWORD dwGaeaPcID, bool bForce )
 		GLPVPCaptureTheFlagField::GetInstance().FlagResetBase( pPC->m_dwCharID, CAPTURE_THE_FLAG_FLAG_HOLD_STATUS_LEFTBATTLE );
 	}
 
+	if ( !GLServerBots::IsSyntheticCharacterID(pPC->m_dwCharID) )
+	{
+		GLThaiLog::LogPlayerLeave( pPC->GetUserID(), pPC->m_szUID, pPC->m_dwCharID, pPC->m_szName, pPC->m_wLevel, pPC->m_lnMoney, pPC->m_sMapID.wMainID, pPC->m_sMapID.wSubID, bForce );
+	}
+
 	pPC->ResetViewAround ();
 
 	//	Note : Gaea 전역 리스트에서 제거.
@@ -1641,10 +1653,11 @@ BOOL GLGaeaServer::DropOutPC ( DWORD dwGaeaPcID, bool bForce )
 	return TRUE;
 }
 
-BOOL GLGaeaServer::SaveCharDB ( DWORD dwGaeaID )
+BOOL GLGaeaServer::SaveCharDB ( DWORD dwGaeaID, const char* szReasonTag )
 {
 	PGLCHAR pChar = GetChar(dwGaeaID);
-	if (pChar && GLServerBots::IsSyntheticCharacterID(pChar->m_dwCharID)) return TRUE;
+	if (!pChar || pChar->m_dwCharID == 0 || GLServerBots::IsSyntheticCharacterID(pChar->m_dwCharID)) return TRUE;
+	if ( FindSaveDBUserID( pChar->GetUserID() ) ) return FALSE;
 	if ( pChar )
 	{
 		pChar->SavePosition ();
@@ -1661,13 +1674,27 @@ BOOL GLGaeaServer::SaveCharDB ( DWORD dwGaeaID )
 				if ( pCLUB && pChar->m_dwCharID==pCLUB->m_dwMasterID )
 				{
 					pCLUB->SAVESTORAGE2DB ();
+					GLThaiLog::LogSqlClubStorageSave( pCLUB->m_dwID, pCLUB->m_szName, pChar->m_dwCharID, pChar->m_szName );
 				}
 			}
 
+			if ( pChar->m_sVehicle.IsActiveValue() )
+			{
+				SaveVehicle( pChar->m_dwClientID, pChar->m_dwGaeaID, false );
+			}
+
 			//	Note : 케릭터 저장 요청.
+			const bool bOffline = ( pChar->m_bOffVend || GLServerBots::IsDetachedClientID(pChar->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pChar->m_dwGaeaID) );
 			CDbActSaveChar *pSaveDB = new CDbActSaveChar;
-			pSaveDB->SetInfo ( pChar->m_dwClientID, pChar->m_dwGaeaID, pChar );
-			m_pDBMan->AddJob ( pSaveDB );
+			if ( pSaveDB->SetInfo ( pChar->m_dwClientID, pChar->m_dwGaeaID, pChar, szReasonTag, bOffline ) )
+			{
+				m_pDBMan->AddJob ( pSaveDB );
+			}
+			else
+			{
+				SAFE_DELETE( pSaveDB );
+				ResetSaveDBUserID( pChar->GetUserID() );
+			}
 		}
 	}
 
@@ -1819,9 +1846,17 @@ drop_pc:
 
 					//	Note : 케릭터 db에 저장 요청.
 					//
+					const bool bOfflineDrop = ( pChar->m_bOffVend || GLServerBots::IsDetachedClientID(pChar->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pChar->m_dwGaeaID) );
 					CDbActSaveChar *pSaveDB = new CDbActSaveChar;
-					pSaveDB->SetInfo ( pChar->m_dwClientID, pChar->m_dwGaeaID, pChar );
-					m_pDBMan->AddJob ( pSaveDB );
+					if ( pSaveDB->SetInfo ( pChar->m_dwClientID, pChar->m_dwGaeaID, pChar, "LOGOUT", bOfflineDrop ) )
+					{
+						m_pDBMan->AddJob ( pSaveDB );
+					}
+					else
+					{
+						SAFE_DELETE( pSaveDB );
+						ResetSaveDBUserID( pChar->GetUserID() );
+					}
 
 					//	Note : db 저장후 발생 메시지 요청이 있을 경우 처리.
 					//
@@ -2033,6 +2068,49 @@ HRESULT GLGaeaServer::FrameMove ( float fTime, float fElapsedTime )
 
 	/*dmk14 freepk*/
 	m_cFreePK.FrameMove(fElapsedTime);
+
+	// Anti-Rollback 2-minute SQL summary & club storage sweep
+	m_fAntiRollbackTimer += fElapsedTime;
+	if ( m_fAntiRollbackTimer >= 120.0f )
+	{
+		m_fAntiRollbackTimer = 0.0f;
+		int nOnlineReal = 0;
+		int nOfflineReal = 0;
+		int nQueuedExtra = 0;
+		int nSkippedBusy = 0;
+		int nClubsSaved = 0;
+
+		GLCHARNODE* pCharNode = m_GaeaPCList.m_pHead;
+		for ( ; pCharNode; pCharNode = pCharNode->pNext )
+		{
+			PGLCHAR pPC = pCharNode->Data;
+			if ( !pPC || pPC->m_dwCharID == 0 || GLServerBots::IsSyntheticCharacterID(pPC->m_dwCharID) ) continue;
+			const bool bOff = ( pPC->m_bOffVend || GLServerBots::IsDetachedClientID(pPC->m_dwClientID) || GLServerBots::GetInstance().IsOffline(pPC->m_dwGaeaID) );
+			if ( bOff ) ++nOfflineReal; else ++nOnlineReal;
+			if ( FindSaveDBUserID( pPC->GetUserID() ) ) ++nSkippedBusy;
+		}
+
+		if ( m_pDBMan )
+		{
+			for ( CLUBS_ITER itClub = m_cClubMan.m_mapCLUB.begin(); itClub != m_cClubMan.m_mapCLUB.end(); ++itClub )
+			{
+				GLCLUB& sClub = itClub->second;
+				if ( sClub.m_bVALID_STORAGE )
+				{
+					sClub.SAVESTORAGE2DB();
+					++nClubsSaved;
+				}
+			}
+		}
+
+		DWORD dwOk = 0, dwFail = 0;
+		GLThaiLog::ConsumeSqlSaveCounters( dwOk, dwFail );
+		if ( nOnlineReal > 0 || nOfflineReal > 0 || nClubsSaved > 0 || dwOk > 0 || dwFail > 0 )
+		{
+			GLThaiLog::LogSqlAutoSaveSummary( nOnlineReal, nOfflineReal, nQueuedExtra, nSkippedBusy, nClubsSaved, dwOk, dwFail );
+			CONSOLEMSG_WRITE( "[ANTI-ROLLBACK 2m] Online:%d Offline:%d Clubs:%d SQL_OK:%u SQL_FAIL:%u", nOnlineReal, nOfflineReal, nClubsSaved, dwOk, dwFail );
+		}
+	}
 
 	return S_OK;
 }

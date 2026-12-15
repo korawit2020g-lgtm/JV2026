@@ -1760,6 +1760,7 @@
     <ClInclude Include="DxCommon\d3dfont.h" />
     <ClInclude Include="DxCommon\D3DFontX.h" />
     <ClInclude Include="DxCommon\DebugSet.h" />
+    <ClInclude Include="DxCommon\GLThaiLog.h" />
     <ClInclude Include="DxCommon\DxBackUpRendTarget.h" />
     <ClInclude Include="DxCommon\DxCamAniMan.h" />
     <ClInclude Include="DxCommon\DxClubMan.h" />
@@ -2805,6 +2806,7 @@
     <ClCompile Include="DxCommon\d3dfont.cpp" />
     <ClCompile Include="DxCommon\D3DFontX.cpp" />
     <ClCompile Include="DxCommon\DebugSet.cpp" />
+    <ClCompile Include="DxCommon\GLThaiLog.cpp" />
     <ClCompile Include="DxCommon\DxBackUpRendTarget.cpp" />
     <ClCompile Include="DxCommon\DxCamAniMan.cpp" />
     <ClCompile Include="DxCommon\DxClubMan.cpp" />

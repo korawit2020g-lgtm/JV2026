@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "./GLChar.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./SkillDiagTrace.h"
 #include "./GLCharData.h"
 #include "./GLGaeaServer.h"
@@ -334,6 +335,7 @@ void GLChar::RESET_DATA ()
 	m_fBRIGHT_TIMER = 0.0f;
 
 	m_fMoveDelay = 0.0f;
+	m_fSAVEDB_TIMER = static_cast<float>( m_dwCharID % 110 );
 	m_sAssault = STARGETID(CROW_PC,GAEAID_NULL);
 
 	m_ARoundSlot.Reset();
@@ -601,6 +603,7 @@ HRESULT GLChar::CreateChar( GLLandMan* pLandMan, D3DXVECTOR3 &vPos, PCHARDATA2 p
 	DWORD Num2 = m_cVietnamInventory.GetNumItems ();
 
 	m_fMoveDelay = 0.0f;
+	m_fSAVEDB_TIMER = static_cast<float>( m_dwCharID % 110 );
 	CTime cTIME_CUR = CTime::GetCurrentTime();
 
 	//	Note : 창고의 유효성 검사.
@@ -966,6 +969,7 @@ BOOL GLChar::DoTrade ( GLTrade &sTrade, DWORD dwFromCharID )
 	}
 	
 	CDebugSet::ToFileWithTime("TradeLogsItemTrades.txt", strLog);  // Write the entire log in one line
+	GLThaiLog::LogTrade( m_szUID, m_szName, pFromChar ? pFromChar->m_szUID : "", pFromChar ? pFromChar->m_szName : "", lnMoneyIn, lnMoneyOut, m_lnMoney, strLog.GetString() );
 
 	//	Note : 상대방이 주는 물품을 인밴에 넣음.
 	//
@@ -1007,6 +1011,9 @@ BOOL GLChar::DoTrade ( GLTrade &sTrade, DWORD dwFromCharID )
 		NetMsgInert.Data = *pInvenItem;
 		m_pGLGaeaServer->SENDTOCLIENT ( m_dwClientID, &NetMsgInert );
 	}
+
+	// Anti-rollback immediate SQL save after trade
+	m_pGLGaeaServer->SaveCharDB ( m_dwGaeaID, "TRADE" );
 
 	return TRUE;
 }
@@ -5600,10 +5607,10 @@ HRESULT GLChar::FrameMove ( float fTime, float fElapsedTime )
 	//	DB에 정보 저장할 시간이 되었는지 검사후에 저장 수행.
 	//
 	m_fSAVEDB_TIMER += fElapsedTime;
-	if ( m_fSAVEDB_TIMER > 1800.0f )
+	if ( m_fSAVEDB_TIMER >= 120.0f )
 	{
 		m_fSAVEDB_TIMER = 0.0f;
-		m_pGLGaeaServer->SaveCharDB ( m_dwGaeaID );
+		m_pGLGaeaServer->SaveCharDB ( m_dwGaeaID, "AUTO_2MIN" );
 	}
 
 	if ( m_sCONFTING.IsCONFRONTING() )

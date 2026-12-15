@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "./GLServerBots.h"
+#include "../../Lib_Engine/DxCommon/GLThaiLog.h"
 #include "./GLDungeonField.h"
 #include "./GLGaeaServer.h"
 #include "./GLAutoPilotS.h"
@@ -210,6 +211,7 @@ bool GLServerBots::OnClientDisconnected(GLChar* actor)
     i->second.detached=true;
     i->second.detachedAt=GLAutoBotClock::Milliseconds();
     CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-DETACH] char=%s(%u) mode=%s autoQuest=%d map=(%u,%u)", actor->m_szName, actor->m_dwCharID, i->second.hunting ? "HUNT" : "AFK", (actor->m_pAutoQuest && actor->m_pAutoQuest->IsActive()) ? 1 : 0, actor->m_sMapID.wMainID, actor->m_sMapID.wSubID);
+    GLThaiLog::LogOfflineMode("DETACH", actor->m_dwCharID, actor->m_szName, i->second.hunting, (actor->m_pAutoQuest && actor->m_pAutoQuest->IsActive()), actor->m_sMapID.wMainID, actor->m_sMapID.wSubID, actor->m_llPlayTime, actor->m_llPlayPoint);
     if (i->second.hunting && actor->m_pAutoPilot->CanContinueOfflineHunt()) actor->m_pAutoPilot->SetOfflineHunt(true);
     else
     {
@@ -305,6 +307,7 @@ void GLServerBots::FrameMove(float elapsed)
             // Remain as standing AFK (up to 12h cap) after the hunting quota expires.
             actor->ResetAction();
             CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-HUNT-TO-AFK] char=%s(%u) quota ended -> standing AFK", actor->m_szName, actor->m_dwCharID);
+            GLThaiLog::LogOfflineMode("HUNT_TO_AFK", actor->m_dwCharID, actor->m_szName, false, false, actor->m_sMapID.wMainID, actor->m_sMapID.wSubID, actor->m_llPlayTime, actor->m_llPlayPoint);
         }
         if (i->second.detached && !i->second.hunting && i->second.detachedAt > 0 &&
             (GLAutoBotClock::Milliseconds() - i->second.detachedAt) >= 43200000ULL)
@@ -312,6 +315,7 @@ void GLServerBots::FrameMove(float elapsed)
             const DWORD reqId = i->second.request;
             const DWORD gaeaDrop = actor->m_dwGaeaID;
             CDebugSet::ToFileWithTime("_offline_mode.txt", "[OFFLINE-AFK-EXPIRE] char=%s(%u) 12h cap reached -> saving & logout (PlayTime=%lld PlayPoint=%lld)", actor->m_szName, actor->m_dwCharID, actor->m_llPlayTime, actor->m_llPlayPoint);
+            GLThaiLog::LogOfflineMode("EXPIRE", actor->m_dwCharID, actor->m_szName, false, false, actor->m_sMapID.wMainID, actor->m_sMapID.wSubID, actor->m_llPlayTime, actor->m_llPlayPoint);
             ++i;
             CancelOffline(actor, reqId);
             GLGaeaServer::GetInstance().ReserveDropOutPC(gaeaDrop);
