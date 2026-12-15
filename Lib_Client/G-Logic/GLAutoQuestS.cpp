@@ -12,28 +12,34 @@
 #include "./GLItemLMT.h"
 #include "../NpcTalk/NpcTalk.h"
 #include "../NpcTalk/NpcTalkCondition.h"
+#include "../../Lib_Engine/DxOctree/DxLandGateMan.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
 
 namespace
 {
-    const char* const kAQIdle      = "\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x20\x28\xE0\xC5\xD7\xCD\xA1\x20\x35\x2D\x31\x30\x20\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7\xA1\xB4\xE0\xC3\xD4\xE8\xC1\x29";
-    const char* const kAQAccepting = "\xA1\xD3\xC5\xD1\xA7\xC3\xD1\xBA\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
-    const char* const kAQWarping   = "\xA1\xD3\xC5\xD1\xA7\xC7\xD2\xC3\xEC\xBB\xE4\xBB\xE1\xC1\xBE\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
-    const char* const kAQHunting   = "\xA1\xD3\xC5\xD1\xA7\xB5\xD5\xC1\xCD\xB9\xE0\xA4\xC7\xCA\x20\x28\x25\x75\x2F\x25\x75\x29\x3A\x20\x25\x73";
-    const char* const kAQCollect   = "\xA1\xD3\xC5\xD1\xA7\xCB\xD2\xA2\xCD\xA7\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
-    const char* const kAQTalking   = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xA4\xD8\xC2\x20\x4E\x50\x43\x3A\x20\x25\x73";
-    const char* const kAQMoving    = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xA8\xD8\xB4\xCB\xC1\xD2\xC2\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
-    const char* const kAQComplete  = "\xCA\xE8\xA7\xE0\xA4\xC7\xCA\xCA\xD3\xE0\xC3\xE7\xA8\x3A\x20\x25\x73";
-    const char* const kAQAllDone   = "\xB7\xD3\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xA4\xC3\xBA\xB5\xD2\xC1\xA4\xD4\xC7\xE1\xC5\xE9\xC7\x20\x28\x25\x75\x20\xE0\xA4\xC7\xCA\x29";
-    const char* const kAQStopped   = "\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7";
-    const char* const kAQErrEmpty  = "\xA1\xC3\xD8\xB3\xD2\xE0\xC5\xD7\xCD\xA1\xE0\xA4\xC7\xCA\xE0\xA2\xE9\xD2\xA4\xD4\xC7\xCD\xC2\xE8\xD2\xA7\xB9\xE9\xCD\xC2\x20\x31\x20\xE0\xA4\xC7\xCA";
-    const char* const kAQErrMap    = "\xE1\xC1\xBE\xB9\xD5\xE9\xE4\xC1\xE8\xCD\xB9\xD8\xAD\xD2\xB5\xE3\xCB\xE9\xE3\xAA\xE9\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\x20\x28\xE3\xAA\xE9\xE4\xB4\xE9\xE0\xA9\xBE\xD2\xD0\xE1\xC1\xBE\xBB\xA1\xB5\xD4\x29";
-    const char* const kAQErrInven  = "\xA1\xC3\xD0\xE0\xBB\xEB\xD2\xE0\xB5\xE7\xC1\x21\x20\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xAA\xD1\xE8\xC7\xA4\xC3\xD2\xC7\x20\xA1\xC3\xD8\xB3\xD2\xE0\xA4\xC5\xD5\xC2\xC3\xEC\xAA\xE8\xCD\xA7\xE0\xA1\xE7\xBA\xA2\xCD\xA7";
-    const char* const kAQErrDead   = "\xB5\xD1\xC7\xC5\xD0\xA4\xC3\xE0\xCA\xD5\xC2\xAA\xD5\xC7\xD4\xB5\x20\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7";
-    const char* const kAQErrShop   = "\xA1\xC3\xD8\xB3\xD2\xBB\xD4\xB4\xC3\xE9\xD2\xB9\xA4\xE9\xD2\xCA\xE8\xC7\xB9\xB5\xD1\xC7\xA1\xE8\xCD\xB9\xE3\xAA\xE9\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA";
-    const char* const kAQSkipped   = "\xA2\xE9\xD2\xC1\xE0\xA4\xC7\xCA\xB7\xD5\xE8\xE4\xC1\xE8\xC3\xCD\xA7\xC3\xD1\xBA\x2F\xE4\xC1\xE8\xBC\xE8\xD2\xB9\xE0\xA7\xD7\xE8\xCD\xB9\xE4\xA2\x3A\x20\x25\x73";
+    const char* const kAQIdle       = "\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x20\x28\xE0\xC5\xD7\xCD\xA1\x20\x35\x2D\x31\x30\x20\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7\xA1\xB4\xE0\xC3\xD4\xE8\xC1\x29";
+    const char* const kAQAccepting  = "\xA1\xD3\xC5\xD1\xA7\xC3\xD1\xBA\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQWalkAccept = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xCB\xD2\x20\x4E\x50\x43\x20\xC3\xD1\xBA\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQWalkGate   = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xE0\xA1\xB5\xE0\xBB\xC5\xD5\xE8\xC2\xB9\xE1\xC1\xBE\x20\x28\x25\x75\x2F\x25\x75\x29\x3A\x20\x25\x73";
+    const char* const kAQEnterGate  = "\xA1\xD3\xC5\xD1\xA7\xBC\xE8\xD2\xB9\xE0\xA1\xB5\xE0\xBB\xC5\xD5\xE8\xC2\xB9\xE1\xC1\xBE\x3A\x20\x25\x73";
+    const char* const kAQWalkMob    = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xA8\xD8\xB4\xC1\xCD\xB9\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQGateLocked = "\xC2\xD1\xA7\xE4\xC1\xE8\xBC\xE8\xD2\xB9\xE0\xA7\xD7\xE8\xCD\xB9\xE4\xA2\xE0\xA2\xE9\xD2\xE1\xC1\xBE\x20\x28\xE0\xC5\xE0\xC7\xC5\x2F\xE0\xA4\xC7\xCA\xBC\xE8\xD2\xB9\xB7\xD2\xA7\x29\x3A\x20\x25\x73";
+    const char* const kAQNoPath     = "\xE4\xC1\xE8\xBE\xBA\xE0\xCA\xE9\xB9\xB7\xD2\xA7\xE0\xA1\xB5\xE4\xBB\xC2\xD1\xA7\xE1\xC1\xBE\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQHunting    = "\xA1\xD3\xC5\xD1\xA7\xB5\xD5\xC1\xCD\xB9\xE0\xA4\xC7\xCA\x20\x28\x25\x75\x2F\x25\x75\x29\x3A\x20\x25\x73";
+    const char* const kAQCollect    = "\xA1\xD3\xC5\xD1\xA7\xCB\xD2\xA2\xCD\xA7\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQTalking    = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xA4\xD8\xC2\x20\x4E\x50\x43\x3A\x20\x25\x73";
+    const char* const kAQMoving     = "\xA1\xD3\xC5\xD1\xA7\xE0\xB4\xD4\xB9\xE4\xBB\xA8\xD8\xB4\xCB\xC1\xD2\xC2\xE0\xA4\xC7\xCA\x3A\x20\x25\x73";
+    const char* const kAQComplete   = "\xCA\xE8\xA7\xE0\xA4\xC7\xCA\xCA\xD3\xE0\xC3\xE7\xA8\x3A\x20\x25\x73";
+    const char* const kAQAllDone    = "\xB7\xD3\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xA4\xC3\xBA\xB5\xD2\xC1\xA4\xD4\xC7\xE1\xC5\xE9\xC7\x20\x28\x25\x75\x20\xE0\xA4\xC7\xCA\x29";
+    const char* const kAQStopped    = "\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7";
+    const char* const kAQErrEmpty   = "\xA1\xC3\xD8\xB3\xD2\xE0\xC5\xD7\xCD\xA1\xE0\xA4\xC7\xCA\xE0\xA2\xE9\xD2\xA4\xD4\xC7\xCD\xC2\xE8\xD2\xA7\xB9\xE9\xCD\xC2\x20\x31\x20\xE0\xA4\xC7\xCA";
+    const char* const kAQErrMap     = "\xE1\xC1\xBE\xB9\xD5\xE9\xE4\xC1\xE8\xCD\xB9\xD8\xAD\xD2\xB5\xE3\xCB\xE9\xE3\xAA\xE9\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\x20\x28\xE3\xAA\xE9\xE4\xB4\xE9\xE0\xA9\xBE\xD2\xD0\xE1\xC1\xBE\xBB\xA1\xB5\xD4\x29";
+    const char* const kAQErrInven   = "\xA1\xC3\xD0\xE0\xBB\xEB\xD2\xE0\xB5\xE7\xC1\x21\x20\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xAA\xD1\xE8\xC7\xA4\xC3\xD2\xC7\x20\xA1\xC3\xD8\xB3\xD2\xE0\xA4\xC5\xD5\xC2\xC3\xEC\xAA\xE8\xCD\xA7\xE0\xA1\xE7\xBA\xA2\xCD\xA7";
+    const char* const kAQErrDead    = "\xB5\xD1\xC7\xC5\xD0\xA4\xC3\xE0\xCA\xD5\xC2\xAA\xD5\xC7\xD4\xB5\x20\xCB\xC2\xD8\xB4\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7";
+    const char* const kAQErrShop    = "\xA1\xC3\xD8\xB3\xD2\xBB\xD4\xB4\xC3\xE9\xD2\xB9\xA4\xE9\xD2\xCA\xE8\xC7\xB9\xB5\xD1\xC7\xA1\xE8\xCD\xB9\xE3\xAA\xE9\xCD\xCD\xE2\xB5\xE9\xE0\xA4\xC7\xCA";
+    const char* const kAQSkipped    = "\xA2\xE9\xD2\xC1\xE0\xA4\xC7\xCA\xB7\xD5\xE8\xE4\xC1\xE8\xC3\xCD\xA7\xC3\xD1\xBA\x2F\xE4\xC1\xE8\xBC\xE8\xD2\xB9\xE0\xA7\xD7\xE8\xCD\xB9\xE4\xA2\x3A\x20\x25\x73";
 
     bool IsDetachedClient(GLChar* actor)
     {
@@ -69,13 +75,20 @@ GLAutoQuestS::GLAutoQuestS(GLChar* pChar)
     , m_errorCode(GLAQ_ERR_OK)
     , m_completedCount(0)
     , m_statusText(kAQIdle)
+    , m_navMode(GLAQ_NAV_NONE)
+    , m_navMap(false)
+    , m_navPos(0, 0, 0)
     , m_logicTimer(0.0f)
     , m_syncTimer(0.0f)
-    , m_warpCooldown(0.0f)
+    , m_gateCooldown(0.0f)
     , m_noMobTimer(0.0f)
+    , m_walkStuckTimer(0.0f)
+    , m_walkDetourSide(1)
     , m_spawnCycle(0)
+    , m_lastMapID(false)
     , m_anchorPos(0, 0, 0)
     , m_lastMoveGoal(0, 0, 0)
+    , m_lastWalkPos(0, 0, 0)
     , m_lastQuestID(UINT_MAX)
     , m_lastStep(UINT_MAX)
 {
@@ -93,13 +106,45 @@ void GLAutoQuestS::Reset()
     m_completedCount = 0;
     m_queue.clear();
     m_statusText = kAQIdle;
+    ClearNavDirective();
     m_logicTimer = 0.0f;
     m_syncTimer = 0.0f;
-    m_warpCooldown = 0.0f;
+    m_gateCooldown = 0.0f;
     m_noMobTimer = 0.0f;
+    m_walkStuckTimer = 0.0f;
     m_spawnCycle = 0;
+    m_lastMapID = SNATIVEID(false);
     m_lastQuestID = UINT_MAX;
     m_lastStep = UINT_MAX;
+}
+
+void GLAutoQuestS::ClearNavDirective()
+{
+    m_navMode = GLAQ_NAV_NONE;
+    m_navMap = SNATIVEID(false);
+    m_navPos = D3DXVECTOR3(0, 0, 0);
+    m_navMobIDs.clear();
+}
+
+void GLAutoQuestS::UpdateNavDirective(BYTE mode, SNATIVEID mapID, const D3DXVECTOR3& pos, const std::vector<DWORD>* mobIDs)
+{
+    std::vector<DWORD> nextMobs;
+    if (mobIDs)
+    {
+        for (size_t i = 0; i < mobIDs->size() && i < GLAUTOQUEST_MAX_NAV_MOBS; ++i)
+            nextMobs.push_back((*mobIDs)[i]);
+    }
+    const bool changed = (m_navMode != mode) || (m_navMap != mapID) ||
+                         (DistSq2D(m_navPos, pos) > 225.0f) || (m_navMobIDs != nextMobs);
+    m_navMode = mode;
+    m_navMap = mapID;
+    m_navPos = pos;
+    m_navMobIDs.swap(nextMobs);
+    if (changed)
+    {
+        SendState();
+        m_syncTimer = 0.0f;
+    }
 }
 
 bool GLAutoQuestS::HasPendingQueue() const
@@ -127,6 +172,7 @@ void GLAutoQuestS::Stop(BYTE errorCode, const char* customStatus)
 {
     m_active = false;
     m_errorCode = errorCode;
+    ClearNavDirective();
     if (customStatus && customStatus[0])
         m_statusText = customStatus;
     else if (errorCode == GLAQ_ERR_OK)
@@ -143,15 +189,13 @@ bool GLAutoQuestS::IsQuestAcceptableNow(DWORD questID, WORD& outReqLevel, bool& 
     GLQUEST* pQuest = GLQuestMan::GetInstance().Find(questID);
     if (!pQuest || !GLAutoQuestIndex::IsQuestSupported(pQuest)) return false;
 
-    // Already in progress? Always eligible to queue!
     if (m_pChar->m_cQuestPlay.FindProc(questID) != NULL)
     {
         outInProgress = true;
-        outReqLevel = pQuest->m_sSTARTOPT.wLEVEL;
+        outReqLevel = (pQuest->m_sSTARTOPT.wLEVEL != USHRT_MAX) ? pQuest->m_sSTARTOPT.wLEVEL : 0;
         return true;
     }
 
-    // Check completed / failed history
     GLQUESTPROG* pEnd = m_pChar->m_cQuestPlay.FindEnd(questID);
     if (pEnd)
     {
@@ -174,7 +218,6 @@ bool GLAutoQuestS::IsQuestAcceptableNow(DWORD questID, WORD& outReqLevel, bool& 
         }
     }
 
-    // Must be startable via an NPC talk whose DoTEST passes for this character
     const std::vector<GLAutoQuestIndex::QuestGiverInfo>* givers = GLAutoQuestIndex::GetInstance().GetQuestGivers(questID);
     if (givers && !givers->empty())
     {
@@ -184,6 +227,13 @@ bool GLAutoQuestS::IsQuestAcceptableNow(DWORD questID, WORD& outReqLevel, bool& 
             if (!pTalk) continue;
             if (pTalk->DoTEST(m_pChar, (*givers)[i].startSlotIndex))
             {
+                SNATIVEID npcMap(false);
+                D3DXVECTOR3 npcPos(0, 0, 0);
+                bool locked = false;
+                if (!GLAutoQuestIndex::GetInstance().FindBestReachableSpawn(
+                        m_pChar, (*givers)[i].npcID, npcMap, npcPos, 0, locked))
+                    continue;
+
                 SNpcTalkCondition* pCond = pTalk->GetCondition();
                 if (pCond && pCond->m_wLevel > 0 && pCond->m_wLevel != USHRT_MAX)
                     outReqLevel = pCond->m_wLevel;
@@ -195,7 +245,6 @@ bool GLAutoQuestS::IsQuestAcceptableNow(DWORD questID, WORD& outReqLevel, bool& 
         return false;
     }
 
-    // Also allow auto-start quests (level-triggered) whose start opt matches character
     if (pQuest->m_sSTARTOPT.wLEVEL != USHRT_MAX)
     {
         if ((pQuest->m_sSTARTOPT.dwCLASS & m_pChar->m_emClass) == 0) return false;
@@ -261,9 +310,7 @@ void GLAutoQuestS::SendCatalog()
         const size_t end = (std::min)(entries.size(), start + GLAUTOQUEST_CATALOG_BATCH);
         WORD count = 0;
         for (size_t i = start; i < end; ++i)
-        {
             msg.entries[count++] = entries[i];
-        }
         msg.entryCount = count;
         GLGaeaServer::GetInstance().SENDTOCLIENT(m_pChar->m_dwClientID, &msg);
     }
@@ -280,6 +327,13 @@ void GLAutoQuestS::SendState()
     msg.errorCode = m_errorCode;
     msg.completedCount = m_completedCount;
     msg.currentQuestID = (m_currentIndex < m_queue.size()) ? m_queue[m_currentIndex].questID : UINT_MAX;
+
+    msg.navMode = m_active ? m_navMode : GLAQ_NAV_NONE;
+    msg.navMap = m_navMap;
+    msg.navPos = m_navPos;
+    msg.navMobCount = static_cast<BYTE>((std::min<size_t>)(m_navMobIDs.size(), GLAUTOQUEST_MAX_NAV_MOBS));
+    for (size_t i = 0; i < msg.navMobCount; ++i)
+        msg.navMobIDs[i] = m_navMobIDs[i];
 
     for (size_t i = 0; i < msg.queueCount; ++i)
     {
@@ -304,9 +358,7 @@ void GLAutoQuestS::AutoFillQueue(int maxCount)
     m_errorCode = GLAQ_ERR_OK;
 
     for (size_t i = 0; i < entries.size() && static_cast<int>(m_queue.size()) < maxCount; ++i)
-    {
         m_queue.push_back(QueueItem(entries[i].questID));
-    }
 
     if (m_queue.empty())
     {
@@ -338,6 +390,7 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
     case GLAQ_REQ_SET_QUEUE:
     {
         m_active = false;
+        ClearNavDirective();
         m_queue.clear();
         m_currentIndex = 0;
         m_errorCode = GLAQ_ERR_OK;
@@ -363,6 +416,7 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
 
     case GLAQ_REQ_AUTO_FILL_5:
         m_active = false;
+        ClearNavDirective();
         AutoFillQueue(5);
         SendCatalog();
         SendState();
@@ -370,6 +424,7 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
 
     case GLAQ_REQ_AUTO_FILL_10:
         m_active = false;
+        ClearNavDirective();
         AutoFillQueue(10);
         SendCatalog();
         SendState();
@@ -416,7 +471,6 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
             return;
         }
 
-        // Reset any finished queue so clicking Start again replays pending slots cleanly
         if (!HasPendingQueue())
         {
             for (size_t i = 0; i < m_queue.size(); ++i) m_queue[i].status = GLAQ_SLOT_PENDING;
@@ -426,16 +480,22 @@ void GLAutoQuestS::MsgProcess(NET_MSG_GENERIC* nmg)
 
         m_active = true;
         m_errorCode = GLAQ_ERR_OK;
+        ClearNavDirective();
         m_logicTimer = 0.35f;
         m_syncTimer = 0.0f;
+        m_gateCooldown = 0.0f;
         m_noMobTimer = 0.0f;
+        m_walkStuckTimer = 0.0f;
         m_spawnCycle = 0;
+        m_lastMapID = m_pChar->m_sMapID;
         m_anchorPos = m_pChar->GetPosition();
+        m_lastWalkPos = m_pChar->GetPosition();
         m_lastQuestID = UINT_MAX;
         m_lastStep = UINT_MAX;
 
-        CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-START] char=%s(%u) queue=%u",
-            m_pChar->m_szName, m_pChar->m_dwCharID, static_cast<unsigned>(m_queue.size()));
+        CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-START] char=%s(%u) queue=%u map=(%u,%u)",
+            m_pChar->m_szName, m_pChar->m_dwCharID, static_cast<unsigned>(m_queue.size()),
+            m_pChar->m_sMapID.wMainID, m_pChar->m_sMapID.wSubID);
         SendState();
     }
     break;
@@ -468,7 +528,6 @@ bool GLAutoQuestS::AcceptQuestAuthoritative(DWORD questID, BYTE& outError)
 
     GLQUESTPROG* pQuestEnd = m_pChar->m_cQuestPlay.FindEnd(questID);
 
-    // Deduct start money cleanly if required
     if (pQuest->m_dwBeginMoney > 0)
     {
         m_pChar->CheckMoneyUpdate(m_pChar->m_lnMoney, pQuest->m_dwBeginMoney, FALSE, "AutoQuest Start Pay.");
@@ -514,76 +573,57 @@ bool GLAutoQuestS::AcceptQuestAuthoritative(DWORD questID, BYTE& outError)
         }
     }
 
-    CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-ACCEPT] char=%s(%u) quest=%u '%s'",
-        m_pChar->m_szName, m_pChar->m_dwCharID, questID, pQuest->GetTITLE());
+    CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-ACCEPT] char=%s(%u) quest=%u '%s' at map=(%u,%u)",
+        m_pChar->m_szName, m_pChar->m_dwCharID, questID, pQuest->GetTITLE(),
+        m_pChar->m_sMapID.wMainID, m_pChar->m_sMapID.wSubID);
     outError = GLAQ_ERR_OK;
     return true;
 }
 
-bool GLAutoQuestS::SafeWarpTo(SNATIVEID targetMap, const D3DXVECTOR3& targetPos)
-{
-    if (!m_pChar || m_warpCooldown > 0.0f) return false;
-    GLGaeaServer& server = GLGaeaServer::GetInstance();
-    GLLandMan* targetLand = server.GetByMapID(targetMap);
-    if (!GLAutoQuestIndex::IsNormalPlayableMap(targetLand)) return false;
-
-    D3DXVECTOR3 snappedPos = targetPos;
-    NavigationMesh* pNavi = targetLand->GetNavi();
-    if (pNavi && pNavi->TotalCells() > 0)
-    {
-        const DWORD cell = pNavi->FindClosestCell(snappedPos);
-        if (cell < static_cast<DWORD>(pNavi->TotalCells()))
-            snappedPos = pNavi->SnapPointToCell(cell, snappedPos);
-    }
-
-    const SNATIVEID curMap = m_pChar->m_sMapID;
-    if (!server.RequestInvenRecallThisSvr(m_pChar, targetMap, UINT_MAX, snappedPos))
-        return false;
-
-    if (curMap != targetMap)
-    {
-        for (int i = 0; i < EMBLOW_MULTI; ++i) m_pChar->DISABLEBLOW(i);
-        for (int i = 0; i < SKILLFACT_SIZE; ++i) m_pChar->DISABLESKEFF(i);
-        m_pChar->DISABLEALLLANDEFF();
-        m_pChar->m_sPETSKILLFACT_A.RESET();
-        m_pChar->m_sPETSKILLFACT_B.RESET();
-    }
-
-    m_pChar->ResetAction();
-    GLBotCombatDriver::Forget(m_pChar->m_dwGaeaID);
-
-    // Keep AutoPilot map/anchor synchronized so offline AutoBot doesn't stop on quest warp
-    if (m_pChar->m_pAutoPilot && m_pChar->m_pAutoPilot->m_bActive)
-    {
-        m_pChar->m_pAutoPilot->m_sMap = targetMap;
-        m_pChar->m_pAutoPilot->m_vPos = snappedPos;
-    }
-
-    if (!IsDetachedClient(m_pChar))
-    {
-        GLMSG::SNETPC_REQ_RECALL_FB msgFB;
-        msgFB.emFB = EMREQ_RECALL_FB_OK;
-        msgFB.sMAPID = targetMap;
-        msgFB.vPOS = m_pChar->m_vPos;
-        server.SENDTOAGENT(m_pChar->m_dwClientID, &msgFB);
-    }
-
-    m_anchorPos = m_pChar->m_vPos;
-    m_lastMoveGoal = m_pChar->m_vPos;
-    m_warpCooldown = 2.5f;
-    m_noMobTimer = 0.0f;
-    CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-WARP] char=%s(%u) to map=(%u,%u) pos=(%.1f,%.1f,%.1f) offline=%d",
-        m_pChar->m_szName, m_pChar->m_dwCharID, targetMap.wMainID, targetMap.wSubID,
-        m_pChar->m_vPos.x, m_pChar->m_vPos.y, m_pChar->m_vPos.z, IsDetachedClient(m_pChar) ? 1 : 0);
-    return true;
-}
-
-bool GLAutoQuestS::WalkToward(const D3DXVECTOR3& targetPos)
+bool GLAutoQuestS::WalkToward(const D3DXVECTOR3& targetPos, float fElapsedTime)
 {
     if (!m_pChar || !m_pChar->m_pLandMan) return false;
-    if (m_pChar->IsAction(GLAT_MOVE) && DistSq2D(targetPos, m_lastMoveGoal) < 25.0f) return true;
+
+    // Online player: push walk directive to Client so Client visually runs via LargeMapMoveTo!
+    if (!IsDetachedClient(m_pChar))
+    {
+        UpdateNavDirective(GLAQ_NAV_WALK, m_pChar->m_sMapID, targetPos, NULL);
+        return true;
+    }
+
+    // Offline-detached player: drive walking directly on Field Server
+    const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+    m_walkStuckTimer += fElapsedTime;
+    if (m_walkStuckTimer >= 1.5f)
+    {
+        if (DistSq2D(curPos, m_lastWalkPos) < 25.0f && DistSq2D(curPos, targetPos) > 1600.0f)
+        {
+            D3DXVECTOR3 dir = targetPos - curPos;
+            dir.y = 0.0f;
+            if (D3DXVec3LengthSq(&dir) > 1.0f)
+            {
+                D3DXVec3Normalize(&dir, &dir);
+                D3DXVECTOR3 perp(-dir.z * static_cast<float>(m_walkDetourSide), 0.0f, dir.x * static_cast<float>(m_walkDetourSide));
+                m_walkDetourSide = -m_walkDetourSide;
+                D3DXVECTOR3 detour = curPos + perp * 45.0f + dir * 15.0f;
+                detour.y = curPos.y;
+                GLMSG::SNETPC_GOTO req;
+                req.vCurPos = curPos;
+                req.vTarPos = detour;
+                req.dwActState = EM_ACT_RUN;
+                m_pChar->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&req));
+                m_lastMoveGoal = detour;
+            }
+        }
+        m_lastWalkPos = curPos;
+        m_walkStuckTimer = 0.0f;
+    }
+
+    if (m_pChar->IsAction(GLAT_MOVE) && DistSq2D(targetPos, m_lastMoveGoal) < 36.0f)
+        return true;
+
     GLMSG::SNETPC_GOTO req;
-    req.vCurPos = m_pChar->GetPosition();
+    req.vCurPos = curPos;
     req.vTarPos = targetPos;
     req.dwActState = EM_ACT_RUN;
     if (SUCCEEDED(m_pChar->ServerBotAction(reinterpret_cast<NET_MSG_GENERIC*>(&req))))
@@ -594,37 +634,164 @@ bool GLAutoQuestS::WalkToward(const D3DXVECTOR3& targetPos)
     return false;
 }
 
-bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElapsedTime,
-    const char* questTitle, DWORD killCur, DWORD killNeed, bool isItemCollect)
+bool GLAutoQuestS::StepThroughGate(const GLAutoQuestIndex::GateEdge& edge, const char* questTitle)
 {
+    if (!m_pChar || !m_pChar->m_pLandMan || m_gateCooldown > 0.0f) return false;
+
+    bool locked = false;
+    if (!GLAutoQuestIndex::CanEnterMap(m_pChar, edge.toMap, locked))
+        return false;
+
+    SetStatus(kAQEnterGate, questTitle ? questTitle : "");
+    ClearNavDirective();
+
+    GLGaeaServer& server = GLGaeaServer::GetInstance();
+    if (!IsDetachedClient(m_pChar))
+    {
+        DxLandGateMan& gateMan = m_pChar->m_pLandMan->GetLandGateMan();
+        PDXLANDGATE pGate = gateMan.FindLandGate(edge.gateID);
+        if (!pGate) return false;
+
+        PDXLANDGATE detected = gateMan.DetectGate(m_pChar->GetPosition());
+        if (detected != pGate)
+        {
+            WalkToward((pGate->GetMin() + pGate->GetMax()) * 0.5f, 0.0f);
+            return false;
+        }
+
+        GLMSG::SNETREQ_GATEOUT_REQ gateReq;
+        gateReq.dwGateID = edge.gateID;
+        gateReq.dwToIndex = edge.toIndex;
+        if (!server.RequestGateOutReq(m_pChar->m_dwClientID, m_pChar->m_dwGaeaID, &gateReq))
+            return false;
+
+        m_gateCooldown = 3.0f;
+        GLBotCombatDriver::Forget(m_pChar->m_dwGaeaID);
+        SendState();
+        CDebugSet::ToFileWithTime("_autoquest.txt",
+            "[AQ-GATE-ONLINE] char=%s(%u) gate=%u idx=%u from=(%u,%u) to=(%u,%u)",
+            m_pChar->m_szName, m_pChar->m_dwCharID, edge.gateID, edge.toIndex,
+            edge.fromMap.wMainID, edge.fromMap.wSubID, edge.toMap.wMainID, edge.toMap.wSubID);
+        return true;
+    }
+    else
+    {
+        if (!server.RequestInvenRecallThisSvr(m_pChar, edge.toMap, edge.toGateID, D3DXVECTOR3(0, 0, 0)))
+            return false;
+
+        for (int i = 0; i < EMBLOW_MULTI; ++i) m_pChar->DISABLEBLOW(i);
+        for (int i = 0; i < SKILLFACT_SIZE; ++i) m_pChar->DISABLESKEFF(i);
+        m_pChar->DISABLEALLLANDEFF();
+        m_pChar->m_sPETSKILLFACT_A.RESET();
+        m_pChar->m_sPETSKILLFACT_B.RESET();
+        m_pChar->ResetAction();
+        GLBotCombatDriver::Forget(m_pChar->m_dwGaeaID);
+
+        if (m_pChar->m_pAutoPilot && m_pChar->m_pAutoPilot->m_bActive)
+        {
+            m_pChar->m_pAutoPilot->m_sMap = m_pChar->m_sMapID;
+            m_pChar->m_pAutoPilot->m_vPos = m_pChar->m_vPos;
+        }
+
+        m_gateCooldown = 1.5f;
+        m_lastMapID = m_pChar->m_sMapID;
+        m_lastMoveGoal = m_pChar->m_vPos;
+        m_lastWalkPos = m_pChar->m_vPos;
+        CDebugSet::ToFileWithTime("_autoquest.txt",
+            "[AQ-GATE-OFFLINE] char=%s(%u) gate=%u->%u from=(%u,%u) to=(%u,%u)",
+            m_pChar->m_szName, m_pChar->m_dwCharID, edge.gateID, edge.toGateID,
+            edge.fromMap.wMainID, edge.fromMap.wSubID, edge.toMap.wMainID, edge.toMap.wSubID);
+        return true;
+    }
+}
+
+GLAutoQuestS::NavResult GLAutoQuestS::NavigateToMapAndPos(SNATIVEID targetMap, const D3DXVECTOR3& targetPos,
+    float arriveRadius, const char* questTitle, const char* onMapStatusFmt, float fElapsedTime)
+{
+    if (!m_pChar || !m_pChar->m_pLandMan) return NAV_NO_PATH;
+
+    if (m_pChar->m_sMapID != targetMap)
+    {
+        std::vector<GLAutoQuestIndex::GateEdge> path;
+        bool locked = false;
+        if (!GLAutoQuestIndex::GetInstance().FindGatePath(m_pChar, m_pChar->m_sMapID, targetMap, path, locked))
+            return locked ? NAV_GATE_LOCKED : NAV_NO_PATH;
+        if (path.empty()) return NAV_NO_PATH;
+
+        const GLAutoQuestIndex::GateEdge& nextGate = path[0];
+        const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+
+        DxLandGateMan& gateMan = m_pChar->m_pLandMan->GetLandGateMan();
+        PDXLANDGATE pGate = gateMan.FindLandGate(nextGate.gateID);
+        const bool insideGate = (pGate && (gateMan.DetectGate(curPos) == pGate || pGate->IsDetectDivision(curPos)));
+
+        if (insideGate || (IsDetachedClient(m_pChar) && DistSq2D(curPos, nextGate.gatePos) <= 2500.0f))
+        {
+            StepThroughGate(nextGate, questTitle);
+            return NAV_WALKING;
+        }
+
+        SetStatus(kAQWalkGate, 1u, static_cast<unsigned>(path.size()), questTitle ? questTitle : "");
+        const D3DXVECTOR3 walkGoal = pGate ? ((pGate->GetMin() + pGate->GetMax()) * 0.5f) : nextGate.gatePos;
+        WalkToward(walkGoal, fElapsedTime);
+        return NAV_WALKING;
+    }
+
+    const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+    if (DistSq2D(curPos, targetPos) <= arriveRadius * arriveRadius)
+    {
+        ClearNavDirective();
+        return NAV_ARRIVED;
+    }
+
+    if (onMapStatusFmt)
+        SetStatus(onMapStatusFmt, questTitle ? questTitle : "");
+    WalkToward(targetPos, fElapsedTime);
+    return NAV_WALKING;
+}
+
+bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElapsedTime,
+    const char* questTitle, DWORD killCur, DWORD killNeed, bool isItemCollect, bool& outLockedByReq)
+{
+    outLockedByReq = false;
     if (mobIDs.empty() || !m_pChar || !m_pChar->m_pLandMan) return false;
 
     const SNATIVEID curMap = m_pChar->m_sMapID;
     const D3DXVECTOR3 curPos = m_pChar->GetPosition();
 
-    // Check if any target mob spawns on the current map; if not, warp to the first mob's map
     SNATIVEID spawnMap(false);
     D3DXVECTOR3 spawnPos(0, 0, 0);
     bool foundAnySpawn = false;
     bool hasSpawnOnCurMap = false;
+    bool anyLocked = false;
 
     for (size_t i = 0; i < mobIDs.size(); ++i)
     {
         SNATIVEID m(false);
         D3DXVECTOR3 p(0, 0, 0);
-        if (GLAutoQuestIndex::GetInstance().FindSpawnLocation(SNATIVEID(mobIDs[i]), curMap, curPos, m, p, m_spawnCycle))
+        bool locked = false;
+        if (GLAutoQuestIndex::GetInstance().FindBestReachableSpawn(m_pChar, SNATIVEID(mobIDs[i]), m, p, m_spawnCycle, locked))
         {
             if (!foundAnySpawn) { spawnMap = m; spawnPos = p; foundAnySpawn = true; }
             if (m == curMap) { spawnMap = m; spawnPos = p; hasSpawnOnCurMap = true; break; }
         }
+        else if (locked)
+        {
+            anyLocked = true;
+        }
     }
 
-    if (!foundAnySpawn) return false;
+    if (!foundAnySpawn)
+    {
+        outLockedByReq = anyLocked;
+        return false;
+    }
 
     if (!hasSpawnOnCurMap)
     {
-        SetStatus(kAQWarping, questTitle ? questTitle : "");
-        SafeWarpTo(spawnMap, spawnPos);
+        NavResult nav = NavigateToMapAndPos(spawnMap, spawnPos, 60.0f, questTitle, kAQWalkMob, fElapsedTime);
+        if (nav == NAV_GATE_LOCKED) { outLockedByReq = true; return false; }
+        if (nav == NAV_NO_PATH) return false;
         return true;
     }
 
@@ -633,6 +800,28 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
     else
         SetStatus(kAQHunting, killCur, killNeed, questTitle ? questTitle : "");
 
+    // Online player: direct Client to walk to spawnPos & fight matching mobIDs visibly!
+    if (!IsDetachedClient(m_pChar))
+    {
+        UpdateNavDirective(GLAQ_NAV_HUNT, curMap, spawnPos, &mobIDs);
+        // Rotate spawn point if standing near empty spawn spot for 8s without attacking
+        if (DistSq2D(curPos, spawnPos) <= 2500.0f && !m_pChar->IsAction(GLAT_ATTACK) && !m_pChar->IsAction(GLAT_SKILL))
+        {
+            m_noMobTimer += fElapsedTime;
+            if (m_noMobTimer >= 8.0f)
+            {
+                m_noMobTimer = 0.0f;
+                m_spawnCycle++;
+            }
+        }
+        else
+        {
+            m_noMobTimer = 0.0f;
+        }
+        return true;
+    }
+
+    // Offline-detached player: run server-side filtered combat & spawn walking
     GLAutoPilotConfig cfg;
     if (m_pChar->m_pAutoPilot) cfg = m_pChar->m_pAutoPilot->m_config;
     if (cfg.huntRadius < 500.0f) cfg.huntRadius = 650.0f;
@@ -645,16 +834,20 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
         return true;
     }
 
-    // No target mob in immediate scan range -> walk toward spawn point & cycle spawns every 5s
-    m_noMobTimer += fElapsedTime;
-    if (DistSq2D(curPos, spawnPos) > 900.0f)
+    SetStatus(kAQWalkMob, questTitle ? questTitle : "");
+    if (DistSq2D(curPos, spawnPos) > 1600.0f)
     {
-        WalkToward(spawnPos);
-    }
-    if (m_noMobTimer >= 5.0f)
-    {
+        WalkToward(spawnPos, fElapsedTime);
         m_noMobTimer = 0.0f;
-        m_spawnCycle++;
+    }
+    else
+    {
+        m_noMobTimer += fElapsedTime;
+        if (m_noMobTimer >= 4.0f)
+        {
+            m_noMobTimer = 0.0f;
+            m_spawnCycle++;
+        }
     }
     return true;
 }
@@ -662,15 +855,15 @@ bool GLAutoQuestS::HuntTargetMobs(const std::vector<DWORD>& mobIDs, float fElaps
 void GLAutoQuestS::AdvanceSlotStatus(BYTE newStatus)
 {
     if (m_currentIndex < m_queue.size())
-    {
         m_queue[m_currentIndex].status = newStatus;
-    }
+
+    ClearNavDirective();
     m_spawnCycle = 0;
     m_noMobTimer = 0.0f;
+    m_walkStuckTimer = 0.0f;
     m_lastQuestID = UINT_MAX;
     m_lastStep = UINT_MAX;
 
-    // Move to next pending slot
     while (m_currentIndex < m_queue.size() &&
            m_queue[m_currentIndex].status != GLAQ_SLOT_PENDING &&
            m_queue[m_currentIndex].status != GLAQ_SLOT_RUNNING)
@@ -685,13 +878,27 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
     if (!m_active || !m_pChar) return;
     if (!std::isfinite(fElapsedTime) || fElapsedTime <= 0.0f) return;
 
-    if (m_warpCooldown > 0.0f)
+    if (m_pChar->m_sMapID != m_lastMapID)
     {
-        m_warpCooldown = (std::max)(0.0f, m_warpCooldown - fElapsedTime);
+        m_lastMapID = m_pChar->m_sMapID;
+        m_gateCooldown = (std::min)(m_gateCooldown, 1.0f);
+        m_lastMoveGoal = m_pChar->GetPosition();
+        m_lastWalkPos = m_pChar->GetPosition();
+        m_walkStuckTimer = 0.0f;
+        ClearNavDirective();
+        if (m_pChar->m_pAutoPilot && m_pChar->m_pAutoPilot->m_bActive)
+        {
+            m_pChar->m_pAutoPilot->m_sMap = m_pChar->m_sMapID;
+            m_pChar->m_pAutoPilot->m_vPos = m_pChar->GetPosition();
+        }
+    }
+
+    if (m_gateCooldown > 0.0f)
+    {
+        m_gateCooldown = (std::max)(0.0f, m_gateCooldown - fElapsedTime);
         return;
     }
 
-    // Safety guards every tick
     if (m_pChar->IsSTATE(EM_ACT_DIE) || !m_pChar->IsValidBody())
     {
         Stop(GLAQ_ERR_DEAD, kAQErrDead);
@@ -708,7 +915,6 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         return;
     }
 
-    // Periodic UI state sync
     m_syncTimer += fElapsedTime;
     if (m_syncTimer >= 1.2f)
     {
@@ -716,7 +922,6 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         SendState();
     }
 
-    // Locate current pending/running queue item
     while (m_currentIndex < m_queue.size() &&
            m_queue[m_currentIndex].status != GLAQ_SLOT_PENDING &&
            m_queue[m_currentIndex].status != GLAQ_SLOT_RUNNING)
@@ -729,6 +934,7 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         SetStatus(kAQAllDone, m_completedCount);
         m_active = false;
         m_errorCode = GLAQ_ERR_ALL_DONE;
+        ClearNavDirective();
         CDebugSet::ToFileWithTime("_autoquest.txt", "[AQ-DONE] char=%s(%u) completed=%u",
             m_pChar->m_szName, m_pChar->m_dwCharID, m_completedCount);
         SendCatalog();
@@ -750,8 +956,55 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
 
     const char* qTitle = pQuest->GetTITLE();
     GLQUESTPROG* pProg = m_pChar->m_cQuestPlay.FindProc(qid);
+
+    // Phase 1: Walk physically to the Quest Giver NPC (through real gates) before accepting!
     if (!pProg)
     {
+        const std::vector<GLAutoQuestIndex::QuestGiverInfo>* givers = GLAutoQuestIndex::GetInstance().GetQuestGivers(qid);
+        if (givers && !givers->empty())
+        {
+            SNATIVEID npcMap(false);
+            D3DXVECTOR3 npcPos(0, 0, 0);
+            bool foundGiver = false;
+            bool anyLocked = false;
+
+            for (size_t g = 0; g < givers->size(); ++g)
+            {
+                if (!(*givers)[g].pTalk || !(*givers)[g].pTalk->DoTEST(m_pChar, (*givers)[g].startSlotIndex))
+                    continue;
+                bool locked = false;
+                if (GLAutoQuestIndex::GetInstance().FindBestReachableSpawn(
+                        m_pChar, (*givers)[g].npcID, npcMap, npcPos, 0, locked))
+                {
+                    foundGiver = true;
+                    break;
+                }
+                if (locked) anyLocked = true;
+            }
+
+            if (!foundGiver)
+            {
+                SetStatus(anyLocked ? kAQGateLocked : kAQSkipped, qTitle);
+                AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
+                return;
+            }
+
+            NavResult nav = NavigateToMapAndPos(npcMap, npcPos, 55.0f, qTitle, kAQWalkAccept, fElapsedTime);
+            if (nav == NAV_WALKING) return;
+            if (nav == NAV_GATE_LOCKED)
+            {
+                SetStatus(kAQGateLocked, qTitle);
+                AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
+                return;
+            }
+            if (nav == NAV_NO_PATH)
+            {
+                SetStatus(kAQNoPath, qTitle);
+                AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
+                return;
+            }
+        }
+
         SetStatus(kAQAccepting, qTitle);
         BYTE err = GLAQ_ERR_OK;
         if (!AcceptQuestAuthoritative(qid, err))
@@ -769,17 +1022,18 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         SendState();
     }
 
-    // Reset cycle counters when quest or step changes
     if (m_lastQuestID != qid || m_lastStep != pProg->m_dwSTEP)
     {
         m_lastQuestID = qid;
         m_lastStep = pProg->m_dwSTEP;
         m_spawnCycle = 0;
         m_noMobTimer = 0.0f;
+        m_walkStuckTimer = 0.0f;
+        ClearNavDirective();
         SendState();
     }
 
-    // 1. Ready to turn in / complete quest?
+    // Phase 2: Complete quest once all steps are finished
     if (pProg->CheckCOMPLETE())
     {
         if (!m_pChar->CheckQuestItemReward(pQuest))
@@ -818,14 +1072,12 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         return;
     }
 
-    // 2. If step conditions are all met, advance to next step
     if (pProg->m_sSTEP_PROG.IsCOMPLETE())
     {
         m_pChar->DoQuestProgress(pProg);
         return;
     }
 
-    // 3. Level step check
     if (pStep->IsNEED_LEVEL() && !pProg->m_sSTEP_PROG.m_bLevel)
     {
         if (m_pChar->m_wLevel >= pStep->m_wLevel)
@@ -838,20 +1090,19 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         return;
     }
 
-    // 4. Mob Kill objective
     if (pStep->IsNEED_MOBKILL() && !pProg->m_sSTEP_PROG.m_bMOBKILL_ALL)
     {
         std::vector<DWORD> mobs;
         mobs.push_back(pStep->m_dwNID_MOBKILL);
-        if (!HuntTargetMobs(mobs, fElapsedTime, qTitle, pProg->m_sSTEP_PROG.m_dwNUM_MOBKILL, pStep->m_dwNUM_MOBKILL, false))
+        bool locked = false;
+        if (!HuntTargetMobs(mobs, fElapsedTime, qTitle, pProg->m_sSTEP_PROG.m_dwNUM_MOBKILL, pStep->m_dwNUM_MOBKILL, false, locked))
         {
-            SetStatus(kAQSkipped, qTitle);
+            SetStatus(locked ? kAQGateLocked : kAQNoPath, qTitle);
             AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
         }
         return;
     }
 
-    // 5. Mob-generated Quest Item collection objective
     if (pStep->IsNEED_QITEM() && !pProg->m_sSTEP_PROG.m_bQITEM)
     {
         std::vector<DWORD> mobs;
@@ -873,20 +1124,19 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
             m_pChar->DoQuestProgress(pProg);
             return;
         }
-        if (!HuntTargetMobs(mobs, fElapsedTime, qTitle, 0, 0, true))
+        bool locked = false;
+        if (!HuntTargetMobs(mobs, fElapsedTime, qTitle, 0, 0, true, locked))
         {
-            SetStatus(kAQSkipped, qTitle);
+            SetStatus(locked ? kAQGateLocked : kAQNoPath, qTitle);
             AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
         }
         return;
     }
 
-    // Throttle non-combat movement / NPC interactions to 0.35s
     m_logicTimer += fElapsedTime;
     if (m_logicTimer < 0.35f) return;
     m_logicTimer = 0.0f;
 
-    // 6. Reach Zone objective
     if (pStep->IsNEED_REACHZONE() && !pProg->m_sSTEP_PROG.m_bREACH_ZONE)
     {
         GLLandMan* targetLand = GLGaeaServer::GetInstance().GetByMapID(pStep->m_sMAPID_REACH);
@@ -899,55 +1149,52 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
 
         D3DXVECTOR3 targetPos(0, 0, 0);
         targetLand->GetMapAxisInfo().MapPos2MiniPos(pStep->m_wPOSX_REACH, pStep->m_wPOSY_REACH, targetPos.x, targetPos.z);
-
-        if (m_pChar->m_sMapID != pStep->m_sMAPID_REACH)
-        {
-            SetStatus(kAQWarping, qTitle);
-            SafeWarpTo(pStep->m_sMAPID_REACH, targetPos);
-            return;
-        }
-
-        SetStatus(kAQMoving, qTitle);
         const float reachRad = (std::max)(static_cast<float>(pStep->m_wRADIUS_REACH), 35.0f);
-        if (DistSq2D(m_pChar->GetPosition(), targetPos) <= reachRad * reachRad)
-        {
+
+        NavResult nav = NavigateToMapAndPos(pStep->m_sMAPID_REACH, targetPos, reachRad, qTitle, kAQMoving, 0.35f);
+        if (nav == NAV_ARRIVED)
             m_pChar->DoQuestReachZone();
-        }
-        else
+        else if (nav == NAV_GATE_LOCKED)
         {
-            WalkToward(targetPos);
+            SetStatus(kAQGateLocked, qTitle);
+            AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
+        }
+        else if (nav == NAV_NO_PATH)
+        {
+            SetStatus(kAQNoPath, qTitle);
+            AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
         }
         return;
     }
 
-    // 7. NPC Talk objective
     if (pStep->IsNEED_NPCTALK() && !pProg->m_sSTEP_PROG.m_bTALK)
     {
         SNATIVEID npcMap(false);
         D3DXVECTOR3 npcPos(0, 0, 0);
-        if (!GLAutoQuestIndex::GetInstance().FindSpawnLocation(
-                SNATIVEID(pStep->m_dwNID_NPCTALK), m_pChar->m_sMapID, m_pChar->GetPosition(), npcMap, npcPos, 0))
+        bool locked = false;
+        if (!GLAutoQuestIndex::GetInstance().FindBestReachableSpawn(
+                m_pChar, SNATIVEID(pStep->m_dwNID_NPCTALK), npcMap, npcPos, 0, locked))
         {
-            SetStatus(kAQSkipped, qTitle);
+            SetStatus(locked ? kAQGateLocked : kAQNoPath, qTitle);
             AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
             return;
         }
 
-        if (m_pChar->m_sMapID != npcMap)
+        NavResult nav = NavigateToMapAndPos(npcMap, npcPos, 50.0f, qTitle, kAQTalking, 0.35f);
+        if (nav == NAV_WALKING) return;
+        if (nav == NAV_GATE_LOCKED)
         {
-            SetStatus(kAQWarping, qTitle);
-            SafeWarpTo(npcMap, npcPos);
+            SetStatus(kAQGateLocked, qTitle);
+            AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
+            return;
+        }
+        if (nav == NAV_NO_PATH)
+        {
+            SetStatus(kAQNoPath, qTitle);
+            AdvanceSlotStatus(GLAQ_SLOT_SKIPPED);
             return;
         }
 
-        SetStatus(kAQTalking, qTitle);
-        if (DistSq2D(m_pChar->GetPosition(), npcPos) > 2500.0f) // > 50 units
-        {
-            WalkToward(npcPos);
-            return;
-        }
-
-        // Arrived at NPC -> complete NPC talk step authoritatively
         pProg->m_sSTEP_PROG.m_bTALK = true;
         if (!IsDetachedClient(m_pChar))
         {

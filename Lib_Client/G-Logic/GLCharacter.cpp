@@ -5476,6 +5476,7 @@ HRESULT GLCharacter::FrameMove ( float fTime, float fElapsedTime )
 
 	GLGameItemShopClient::GetInstance().FrameMove(fTime,fElapsedTime);
 	if (m_pAutoPilot)m_pAutoPilot->FrameMove(fElapsedTime);
+	if (m_pAutoQuest)m_pAutoQuest->FrameMove(fElapsedTime);
 
 	//does not do anything
 	//just update timer for ui
@@ -7873,7 +7874,7 @@ void GLCharacter::ReqSetAutoPotion( float fHP, float fMP, float fSP, BOOL bActiv
 
 BOOL GLCharacter::isAutoPilotActive()
 {
-	if ( m_pAutoPilot && m_pAutoPilot->isActive() == TRUE && !(m_pAutoQuest && m_pAutoQuest->IsActive()) )
+	if ( (m_pAutoQuest && m_pAutoQuest->IsOnlineHunting()) || (m_pAutoPilot && m_pAutoPilot->isActive() == TRUE && !(m_pAutoQuest && m_pAutoQuest->IsActive())) )
 		return TRUE;
 	else
 		return FALSE;
@@ -7896,8 +7897,34 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 	if ( m_pAutoPilot == NULL )
 		return;
 
-	if (m_pAutoPilot->IsFollowing()) return;
+	const bool bQuestHunt = (m_pAutoQuest && m_pAutoQuest->IsOnlineHunting());
+	if (!bQuestHunt && m_pAutoPilot->IsFollowing()) return;
 	if ( IsACTION(GLAT_SKILL) || IsACTION(GLAT_ATTACK) ) return;
+
+	if ( bQuestHunt )
+	{
+		PLANDMANCLIENT pQMap = GLGaeaClient::GetInstance().GetActiveMap();
+		if ( !pQMap || pQMap->GetMapID() != m_pAutoQuest->NavMap() )
+		{
+			m_pAutoPilot->m_bValidTarget = FALSE;
+			return;
+		}
+		if ( m_pAutoPilot->m_bValidTarget )
+		{
+			PGLCROWCLIENT pCurCrow = pQMap->GetCrow( m_pAutoPilot->m_sTargetID.dwID );
+			if ( !pCurCrow || pCurCrow->IsACTION(GLAT_DIE) || pCurCrow->IsACTION(GLAT_FALLING) ||
+				 !m_pAutoQuest->MatchesQuestMob(pCurCrow->m_sNativeID.dwID) )
+			{
+				m_pAutoPilot->m_bValidTarget = FALSE;
+				m_pAutoPilot->m_sTargetID.RESET();
+			}
+			else
+			{
+				m_pAutoPilot->m_sTargetID.vPos = pCurCrow->GetPosition();
+			}
+		}
+		m_pAutoPilot->m_sSkillRun = m_pAutoQuest->SelectedAttackSkill();
+	}
 
 	// If stuck recovery scheduled a lateral detour around a wall/pillar, execute it first
 	D3DXVECTOR3 vDetour(0,0,0);
@@ -7926,7 +7953,9 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 		DxLandMan* pLandGeom = pActiveLand ? pActiveLand->GetLandMan() : NULL;
 		const D3DXVECTOR3 vEyeSelf = GetPosition() + D3DXVECTOR3(0.0f, 15.0f, 0.0f);
 
-		pDetectMap = GLGaeaClient::GetInstance().DetectCrow(emCrow, m_pAutoPilot->m_vPos, m_pAutoPilot->m_fRange );
+		const D3DXVECTOR3 vScanCenter = bQuestHunt ? m_vPos : m_pAutoPilot->m_vPos;
+		const float fScanRange = bQuestHunt ? 550.0f : m_pAutoPilot->m_fRange;
+		pDetectMap = GLGaeaClient::GetInstance().DetectCrow(emCrow, vScanCenter, fScanRange );
 		if (pDetectMap)
 		{
 			pairRange = std::equal_range(pDetectMap->begin(), pDetectMap->end(), CROW_MOB, STAR_ORDER());
@@ -7936,14 +7965,24 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 				if ( m_pAutoPilot->IsTargetBlocked( sCand.dwID ) )
 					continue;
 
+				if ( bQuestHunt )
+				{
+					PGLCROWCLIENT pQCrow = pActiveLand ? pActiveLand->GetCrow( sCand.dwID ) : NULL;
+					if ( !pQCrow || !m_pAutoQuest->MatchesQuestMob( pQCrow->m_sNativeID.dwID ) )
+						continue;
+				}
+
 				GLCOPY* pMob = GLGaeaClient::GetInstance().GetCopyActor( sCand );
 				if ( !pMob || pMob->IsACTION(GLAT_DIE) || pMob->IsACTION(GLAT_FALLING) )
 					continue;
 
 				D3DXVECTOR3 vMobPos = pMob->GetPosition();
-				D3DXVECTOR3 vFromAnchor = vMobPos - m_pAutoPilot->m_vPos;
-				if ( D3DXVec3LengthSq(&vFromAnchor) > m_pAutoPilot->m_fRange * m_pAutoPilot->m_fRange )
-					continue;
+				if ( !bQuestHunt )
+				{
+					D3DXVECTOR3 vFromAnchor = vMobPos - m_pAutoPilot->m_vPos;
+					if ( D3DXVec3LengthSq(&vFromAnchor) > m_pAutoPilot->m_fRange * m_pAutoPilot->m_fRange )
+						continue;
+				}
 
 				D3DXVECTOR3 vDelta = vMobPos - m_vPos;
 				const float fDistSq = D3DXVec3LengthSq(&vDelta);
@@ -7998,15 +8037,27 @@ void GLCharacter::AutoPilotScanTarget(bool bcontinue, BOOL &bMove, D3DXVECTOR3 &
 		}
 		else
 		{
-			if ( IsACTION(GLAT_MOVE) == FALSE  && IsACTION(GLAT_SKILL) == FALSE )
+			if ( IsACTION(GLAT_MOVE) == FALSE && IsACTION(GLAT_SKILL) == FALSE )
 			{
-				//no target was found
-				//lets to back to starting position
-				D3DXVECTOR3 vHome = m_pAutoPilot->m_vPos - m_vPos;
-				if ( D3DXVec3LengthSq(&vHome) > 25.0f * 25.0f )
+				if ( bQuestHunt )
 				{
-					bMove = TRUE;
-					vMoveTo = m_pAutoPilot->m_vPos;
+					D3DXVECTOR3 vSpawn = m_pAutoQuest->NavPos();
+					D3DXVECTOR3 vDeltaSpawn = vSpawn - m_vPos;
+					if ( D3DXVec3LengthSq(&vDeltaSpawn) > 35.0f * 35.0f )
+					{
+						LargeMapMoveTo( &vSpawn );
+					}
+				}
+				else
+				{
+					//no target was found
+					//lets to back to starting position
+					D3DXVECTOR3 vHome = m_pAutoPilot->m_vPos - m_vPos;
+					if ( D3DXVec3LengthSq(&vHome) > 25.0f * 25.0f )
+					{
+						bMove = TRUE;
+						vMoveTo = m_pAutoPilot->m_vPos;
+					}
 				}
 			}
 		}

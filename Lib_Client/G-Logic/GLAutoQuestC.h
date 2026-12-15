@@ -20,6 +20,7 @@ public:
     ~GLAutoQuestC();
 
     void Reset();
+    void FrameMove(float fElapsedTime);
     void MsgProcess(NET_MSG_GENERIC* nmg);
 
     void QueryCatalog();
@@ -35,6 +36,13 @@ public:
     bool IsInQueue(DWORD questID) const;
 
     bool IsActive() const { return m_active; }
+    bool IsOnlineWalking() const { return m_active && m_navMode == GLAQ_NAV_WALK; }
+    bool IsOnlineHunting() const { return m_active && m_navMode == GLAQ_NAV_HUNT && !m_navMobIDs.empty(); }
+    bool MatchesQuestMob(DWORD nativeID) const;
+    SNATIVEID NavMap() const { return m_navMap; }
+    const D3DXVECTOR3& NavPos() const { return m_navPos; }
+    SNATIVEID SelectedAttackSkill() const { return m_selectedSkill; }
+
     BYTE CurrentIndex() const { return m_currentIndex; }
     BYTE LastError() const { return m_errorCode; }
     DWORD CompletedCount() const { return m_completedCount; }
@@ -45,6 +53,9 @@ public:
     ULONGLONG CatalogTick() const { return m_catalogTick; }
 
     std::string GetQuestTitle(DWORD questID) const;
+
+private:
+    void UpdateHuntSkill();
 
 private:
     GLCharacter* m_pChar;
@@ -58,4 +69,16 @@ private:
     std::vector<QueueSlot> m_queue;
     ULONGLONG m_stateTick;
     ULONGLONG m_catalogTick;
+
+    BYTE m_navMode;
+    SNATIVEID m_navMap;
+    D3DXVECTOR3 m_navPos;
+    std::vector<DWORD> m_navMobIDs;
+    SNATIVEID m_selectedSkill;
+
+    float m_walkTimer;
+    float m_stuckTimer;
+    int m_detourSide;
+    D3DXVECTOR3 m_lastSentWalkGoal;
+    D3DXVECTOR3 m_lastCheckPos;
 };

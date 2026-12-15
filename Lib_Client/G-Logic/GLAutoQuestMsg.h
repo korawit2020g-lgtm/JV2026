@@ -4,11 +4,12 @@
 
 enum
 {
-    GLAUTOQUEST_WIRE_VERSION = 1,
+    GLAUTOQUEST_WIRE_VERSION = 2,
     GLAUTOQUEST_MAX_QUEUE = 10,
     GLAUTOQUEST_CATALOG_BATCH = 12,
     GLAUTOQUEST_TITLE_BYTES = 56,
     GLAUTOQUEST_STATUS_BYTES = 128,
+    GLAUTOQUEST_MAX_NAV_MOBS = 4,
 };
 
 enum GLAutoQuestReqAction
@@ -51,6 +52,13 @@ enum GLAutoQuestError
     GLAQ_ERR_ALL_DONE = 6,
     GLAQ_ERR_UNSUPPORTED = 7,
     GLAQ_ERR_NEED_MONEY = 8,
+};
+
+enum GLAutoQuestNavMode
+{
+    GLAQ_NAV_NONE = 0,
+    GLAQ_NAV_WALK = 1,
+    GLAQ_NAV_HUNT = 2,
 };
 
 #pragma pack(push, 4)
@@ -121,8 +129,13 @@ namespace GLMSG
         BYTE queueCount;
         BYTE currentIndex;
         BYTE errorCode;
-        BYTE reserved;
+        BYTE navMode;
+        BYTE navMobCount;
+        BYTE reserved[3];
         DWORD completedCount;
+        SNATIVEID navMap;
+        D3DXVECTOR3 navPos;
+        DWORD navMobIDs[GLAUTOQUEST_MAX_NAV_MOBS];
         DWORD queueIds[GLAUTOQUEST_MAX_QUEUE];
         BYTE queueStatus[GLAUTOQUEST_MAX_QUEUE];
         char statusText[GLAUTOQUEST_STATUS_BYTES];
@@ -134,11 +147,16 @@ namespace GLMSG
             , queueCount(0)
             , currentIndex(0)
             , errorCode(GLAQ_ERR_OK)
-            , reserved(0)
+            , navMode(GLAQ_NAV_NONE)
+            , navMobCount(0)
             , completedCount(0)
+            , navMap(false)
+            , navPos(0, 0, 0)
         {
             nmg.dwSize = sizeof(*this);
             nmg.nType = NET_MSG_GCTRL_AUTOQUEST_STATE;
+            reserved[0] = reserved[1] = reserved[2] = 0;
+            for (int i = 0; i < GLAUTOQUEST_MAX_NAV_MOBS; ++i) navMobIDs[i] = UINT_MAX;
             for (int i = 0; i < GLAUTOQUEST_MAX_QUEUE; ++i)
             {
                 queueIds[i] = UINT_MAX;

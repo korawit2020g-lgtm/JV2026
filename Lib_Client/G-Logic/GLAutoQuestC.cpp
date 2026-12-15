@@ -1,16 +1,28 @@
 #include "stdafx.h"
 #include "./GLAutoQuestC.h"
+#include "./GLAutoPilotC.h"
 #include "./GLCharacter.h"
+#include "./GLGaeaClient.h"
+#include "./GLLandManClient.h"
 #include "./GLQuest.h"
 #include "./GLQuestMan.h"
+#include "./GLSkill.h"
 #include "../DxGlobalStage.h"
 #include "../../Lib_ClientUI/Interface/InnerInterface.h"
 #include "../../Lib_ClientUI/Interface/UITextControl.h"
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
     const char* const kAQClientIdle = "\xBE\xC3\xE9\xCD\xC1\xE3\xAA\xE9\xA7\xD2\xB9\x20\x28\xE0\xC5\xD7\xCD\xA1\x20\x35\x2D\x31\x30\x20\xE0\xA4\xC7\xCA\xE1\xC5\xE9\xC7\xA1\xB4\xE0\xC3\xD4\xE8\xC1\x29";
+
+    float DistSq2D(const D3DXVECTOR3& a, const D3DXVECTOR3& b)
+    {
+        const float dx = a.x - b.x;
+        const float dz = a.z - b.z;
+        return dx * dx + dz * dz;
+    }
 }
 
 GLAutoQuestC::GLAutoQuestC(GLCharacter* pChar)
@@ -22,6 +34,15 @@ GLAutoQuestC::GLAutoQuestC(GLCharacter* pChar)
     , m_statusText(kAQClientIdle)
     , m_stateTick(0)
     , m_catalogTick(0)
+    , m_navMode(GLAQ_NAV_NONE)
+    , m_navMap(false)
+    , m_navPos(0, 0, 0)
+    , m_selectedSkill(false)
+    , m_walkTimer(0.0f)
+    , m_stuckTimer(0.0f)
+    , m_detourSide(1)
+    , m_lastSentWalkGoal(0, 0, 0)
+    , m_lastCheckPos(0, 0, 0)
 {
 }
 
@@ -39,8 +60,122 @@ void GLAutoQuestC::Reset()
     m_catalog.clear();
     m_catalogStaging.clear();
     m_queue.clear();
+    m_navMode = GLAQ_NAV_NONE;
+    m_navMap = SNATIVEID(false);
+    m_navPos = D3DXVECTOR3(0, 0, 0);
+    m_navMobIDs.clear();
+    m_selectedSkill.ResetNativeID();
+    m_walkTimer = 0.0f;
+    m_stuckTimer = 0.0f;
     ++m_stateTick;
     ++m_catalogTick;
+}
+
+bool GLAutoQuestC::MatchesQuestMob(DWORD nativeID) const
+{
+    for (size_t i = 0; i < m_navMobIDs.size(); ++i)
+        if (m_navMobIDs[i] == nativeID) return true;
+    return false;
+}
+
+void GLAutoQuestC::UpdateHuntSkill()
+{
+    m_selectedSkill.ResetNativeID();
+    if (!m_pChar) return;
+    DxSkinChar* skin = m_pChar->GetSkinChar();
+
+    auto isUsable = [&](SNATIVEID id) -> bool {
+        if (!id.IsValidNativeID()) return false;
+        PGLSKILL sk = GLSkillMan::GetInstance().GetData(id);
+        if (!sk || sk->m_sBASIC.emROLE == SKILL::EMROLE_PASSIVE || sk->m_sBASIC.emIMPACT_SIDE != SIDE_ENEMY)
+            return false;
+        if (skin && skin->GETANI(sk->m_sEXT_DATA.emANIMTYPE, sk->m_sEXT_DATA.emANISTYPE) == NULL)
+            return false;
+        return m_pChar->CHECHSKILL(id, 1, m_pChar->IsDefenseSkill(), m_pChar->GetCurRHand(), m_pChar->GetCurLHand()) == EMSKILL_OK;
+    };
+
+    // 1. Prefer skills configured in AutoPilot quickbar
+    if (m_pChar->m_pAutoPilot)
+    {
+        for (int i = 0; i < GLAUTOBOT_SKILL_SLOTS; ++i)
+        {
+            const SNATIVEID id = m_pChar->m_pAutoPilot->m_config.attackSkills[i];
+            if (id == m_pChar->m_sSKILLQUICK[i] && isUsable(id))
+            {
+                m_selectedSkill = id;
+                return;
+            }
+        }
+    }
+
+    // 2. Fallback: first usable enemy skill placed on player's F1-F4 skill quickbar
+    for (int i = 0; i < GLAUTOBOT_SKILL_SLOTS; ++i)
+    {
+        const SNATIVEID id = m_pChar->m_sSKILLQUICK[i];
+        if (isUsable(id))
+        {
+            m_selectedSkill = id;
+            return;
+        }
+    }
+}
+
+void GLAutoQuestC::FrameMove(float fElapsedTime)
+{
+    if (!m_active || !m_pChar || m_pChar->IsDie()) return;
+    GLLandManClient* land = GLGaeaClient::GetInstance().GetActiveMap();
+    if (!land || land->GetMapID() != m_navMap) return;
+
+    if (m_navMode == GLAQ_NAV_HUNT)
+    {
+        UpdateHuntSkill();
+        return;
+    }
+
+    if (m_navMode == GLAQ_NAV_WALK)
+    {
+        const D3DXVECTOR3 curPos = m_pChar->GetPosition();
+        if (DistSq2D(curPos, m_navPos) <= 625.0f) // within 25 units
+        {
+            m_stuckTimer = 0.0f;
+            return;
+        }
+
+        m_walkTimer += fElapsedTime;
+        m_stuckTimer += fElapsedTime;
+
+        const bool goalChanged = DistSq2D(m_lastSentWalkGoal, m_navPos) > 100.0f;
+        const bool stopped = !m_pChar->IsACTION(GLAT_MOVE);
+
+        if (m_stuckTimer >= 1.8f)
+        {
+            if (DistSq2D(curPos, m_lastCheckPos) < 25.0f)
+            {
+                D3DXVECTOR3 dir = m_navPos - curPos;
+                dir.y = 0.0f;
+                if (D3DXVec3LengthSq(&dir) > 1.0f)
+                {
+                    D3DXVec3Normalize(&dir, &dir);
+                    D3DXVECTOR3 perp(-dir.z * static_cast<float>(m_detourSide), 0.0f, dir.x * static_cast<float>(m_detourSide));
+                    m_detourSide = -m_detourSide;
+                    D3DXVECTOR3 detour = curPos + perp * 40.0f + dir * 12.0f;
+                    detour.y = curPos.y;
+                    m_pChar->LargeMapMoveTo(&detour);
+                    m_walkTimer = 0.0f;
+                }
+            }
+            m_lastCheckPos = curPos;
+            m_stuckTimer = 0.0f;
+        }
+
+        if (goalChanged || stopped || m_walkTimer >= 1.2f)
+        {
+            D3DXVECTOR3 target = m_navPos;
+            m_pChar->LargeMapMoveTo(&target);
+            m_lastSentWalkGoal = m_navPos;
+            m_walkTimer = 0.0f;
+        }
+    }
 }
 
 void GLAutoQuestC::QueryCatalog()
@@ -185,6 +320,17 @@ void GLAutoQuestC::MsgProcess(NET_MSG_GENERIC* nmg)
         m_errorCode = msg->errorCode;
         m_completedCount = msg->completedCount;
 
+        m_navMode = m_active ? msg->navMode : GLAQ_NAV_NONE;
+        m_navMap = msg->navMap;
+        m_navPos = msg->navPos;
+        m_navMobIDs.clear();
+        const BYTE mCnt = (std::min<BYTE>)(msg->navMobCount, GLAUTOQUEST_MAX_NAV_MOBS);
+        for (BYTE i = 0; i < mCnt; ++i)
+        {
+            if (msg->navMobIDs[i] != UINT_MAX)
+                m_navMobIDs.push_back(msg->navMobIDs[i]);
+        }
+
         m_queue.clear();
         const BYTE n = (std::min<BYTE>)(msg->queueCount, GLAUTOQUEST_MAX_QUEUE);
         for (BYTE i = 0; i < n; ++i)
@@ -198,7 +344,6 @@ void GLAutoQuestC::MsgProcess(NET_MSG_GENERIC* nmg)
         m_statusText = safeStatus[0] ? safeStatus : kAQClientIdle;
         ++m_stateTick;
 
-        // Print notable notifications to chat box
         if (safeStatus[0] &&
             ((wasActive && !m_active) || (m_errorCode != GLAQ_ERR_OK && m_errorCode != prevErr)))
         {
