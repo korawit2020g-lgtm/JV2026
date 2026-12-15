@@ -5,8 +5,11 @@
 #pragma once
 
 #include "./Search.h"
+#include <d3d9.h>
+#include <string>
 
 class	CsheetWithTab;
+struct	SITEM;
 
 // CEditorItemDlg dialog
 class CEditorItemDlg : public CDialog
@@ -30,6 +33,29 @@ public:
 
 public:
 	std::vector<SSEARCH>	m_vec;
+
+	void			SetPreviewItem( SITEM* pItem );
+	void			ClearPreviewItem();
+
+private:
+	void			InitIconPreviewD3D();
+	void			CleanupIconPreviewD3D();
+	bool			EnsureCachedTextureSurface( const char* szTexFile );
+	void			BuildIconBitmapFromSurface( WORD wIconX, WORD wIconY );
+	void			CalcPreviewRects();
+
+	IDirect3D9*			m_pPreviewD3D;
+	IDirect3DDevice9*	m_pPreviewDevice;
+	IDirect3DSurface9*	m_pCachedSurface;
+	std::string			m_strCachedTexFile;
+	UINT				m_nCachedTexW;
+	UINT				m_nCachedTexH;
+	HBITMAP				m_hIconBitmap;
+	bool				m_bHasIcon;
+	CString				m_strPreviewLine1;
+	CString				m_strPreviewLine2;
+	CRect				m_rcIconSlot;
+	CRect				m_rcIconInfo;
 
 // Implementation
 protected:

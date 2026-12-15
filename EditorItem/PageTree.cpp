@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "./EditorItem.h"
 #include "./PageTree.h"
+#include "./EditorItemDlg.h"
 
 #include "./SheetWithTab.h"
 // CPageTree dialog
@@ -42,6 +43,7 @@ void CPageTree::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CPageTree, CPropertyPage)
 	ON_NOTIFY(NM_RCLICK, IDC_TREE, OnNMRClickTree)
+	ON_NOTIFY(TVN_SELCHANGED, IDC_TREE, OnTvnSelchangedTree)
 END_MESSAGE_MAP()
 
 
@@ -155,6 +157,28 @@ BOOL CPageTree::PreTranslateMessage(MSG* pMsg)
 		break;
 	}
 	return CPropertyPage::PreTranslateMessage(pMsg);
+}
+
+void CPageTree::OnTvnSelchangedTree(NMHDR *pNMHDR, LRESULT *pResult)
+{
+	LPNMTREEVIEW pNMTreeView = reinterpret_cast<LPNMTREEVIEW>(pNMHDR);
+	*pResult = 0;
+
+	CEditorItemDlg* pMainDlg = dynamic_cast<CEditorItemDlg*>( AfxGetMainWnd() );
+	if ( !pMainDlg ) return;
+
+	HTREEITEM hItem = pNMTreeView ? pNMTreeView->itemNew.hItem : m_ctrlTree.GetSelectedItem();
+	if ( !hItem || hItem == m_TreeRoot )
+	{
+		pMainDlg->ClearPreviewItem();
+		return;
+	}
+
+	PITEMNODE pItemNode = (PITEMNODE)m_ctrlTree.GetItemData( hItem );
+	if ( pItemNode )
+		pMainDlg->SetPreviewItem( &pItemNode->m_sItem );
+	else
+		pMainDlg->ClearPreviewItem();
 }
 
 void CPageTree::OnNMRClickTree(NMHDR *pNMHDR, LRESULT *pResult)

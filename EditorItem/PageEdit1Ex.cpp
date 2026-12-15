@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "./EditorItem.h"
+#include "./EditorItemDlg.h"
 #include "./PageEdit1.h"
 
 #include "./SheetWithTab.h"
@@ -153,6 +154,9 @@ BOOL CPageEdit1::DataShow ()
 	SetWin_Num_int( this, IDC_EDIT_INVEN_SIZE_Y, m_pDummyItem->sBasicOp.wInvenSizeY );
 	SetWin_Num_int( this, IDC_EDIT_ICON_MID, m_pDummyItem->sBasicOp.sICONID.wMainID );
 	SetWin_Num_int( this, IDC_EDIT_ICON_SID, m_pDummyItem->sBasicOp.sICONID.wSubID );
+
+	if ( CEditorItemDlg* pMainDlg = dynamic_cast<CEditorItemDlg*>( AfxGetMainWnd() ) )
+		pMainDlg->SetPreviewItem( m_pDummyItem );
 
 	SetWin_Combo_Sel( this, IDC_COMBO_COOLDOWN_TYPE, COMMENT::COOLTYPE[m_pDummyItem->sBasicOp.emCoolType] );
 	SetWin_Num_int( this, IDC_EDIT_COOLDOWN_VALUE, m_pDummyItem->sBasicOp.dwCoolTime );
