@@ -83,10 +83,25 @@ HRESULT GLCharacter::ReqConsumeFood ( WORD wPosX, WORD wPosY )
 		return E_FAIL;
 	}
 
-	if ( emType == ITEM_FOOD || emType == ITEM_BUFF_CARD )
+	if ( emType == ITEM_FOOD )
 	{
 		PGLSKILL pSKILL = GLSkillMan::GetInstance().GetData( pITEM->sSkillBookOp.sSkill_ID );
 		if ( !pSKILL )
+		{
+			CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMCONSUME_FOOD_FB_NONDATA") );
+			return E_FAIL;
+		}
+	}
+
+	if ( emType == ITEM_BUFF_CARD )
+	{
+		if ( m_bVehicle )
+		{
+			CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, "\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xE3\xAA\xE9\xBA\xD1\xB5\xC3\xBA\xD1\xBE\xA2\xB3\xD0\xA2\xD1\xBA\xA2\xD5\xE8\xBE\xD2\xCB\xB9\xD0\xE4\xB4\xE9" );
+			return E_FAIL;
+		}
+		if ( pITEM->sSkillBookOp.sSkill_ID != NATIVEID_NULL() &&
+			 !GLSkillMan::GetInstance().GetData( pITEM->sSkillBookOp.sSkill_ID ) )
 		{
 			CInnerInterface::GetInstance().PrintMsgText ( NS_UITEXTCOLOR::DISABLE, ID2GAMEINTEXT("EMCONSUME_FOOD_FB_NONDATA") );
 			return E_FAIL;

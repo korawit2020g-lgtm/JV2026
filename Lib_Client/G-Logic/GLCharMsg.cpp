@@ -2524,7 +2524,8 @@ inline HRESULT GLChar::MsgReqActionQSet ( NET_MSG_GENERIC* nmg )
 		 pITEM->sBasicOp.emItemType != ITEM_RECALL &&
 		 pITEM->sBasicOp.emItemType != ITEM_TELEPORT_CARD &&
 		 pITEM->sBasicOp.emItemType != ITEM_PET_CARD &&
-		 pITEM->sBasicOp.emItemType != ITEM_QITEM )
+		 pITEM->sBasicOp.emItemType != ITEM_QITEM &&
+		 pITEM->sBasicOp.emItemType != ITEM_BUFF_CARD )
 		return S_FALSE;
 
 	//	Note : 슬롯 행동 정보 설정.

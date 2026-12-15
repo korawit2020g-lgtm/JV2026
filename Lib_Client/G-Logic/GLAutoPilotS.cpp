@@ -19,9 +19,38 @@ SINVENITEM* ExactItem(GLChar* actor,WORD x,WORD y,SNATIVEID id,LONGLONG instance
 }
 bool SkillGroupActive(GLChar* actor,SNATIVEID skill) {
  PGLSKILL data=GLSkillMan::GetInstance().GetData(skill);SNATIVEID sub=data?data->m_sEXT_DATA.idMultiTargetSkill:NATIVEID_NULL();
- for(int i=0;i<SKILLFACT_SIZE;++i)if(actor->m_sSKILLFACT[i].sNATIVEID.IsValidNativeID()&&(actor->m_sSKILLFACT[i].sNATIVEID==skill||(sub.IsValidNativeID()&&actor->m_sSKILLFACT[i].sNATIVEID==sub)))return true;
- for(int i=0;i<FITEMFACT_SIZE;++i)if(actor->m_sFITEMFACT[i].sNATIVEID.IsValidNativeID()&&(actor->m_sFITEMFACT[i].sNATIVEID==skill||(sub.IsValidNativeID()&&actor->m_sFITEMFACT[i].sNATIVEID==sub)))return true;
+ for(int i=0;i<SKILLFACT_SIZE;++i)if(actor->m_sSKILLFACT[i].sNATIVEID.IsValidNativeID()&&actor->m_sSKILLFACT[i].fAGE>0&&(actor->m_sSKILLFACT[i].sNATIVEID==skill||(sub.IsValidNativeID()&&actor->m_sSKILLFACT[i].sNATIVEID==sub)))return true;
+ for(int i=0;i<FITEMFACT_SIZE;++i)if(actor->m_sFITEMFACT[i].sNATIVEID.IsValidNativeID()&&actor->m_sFITEMFACT[i].fAGE>0&&(actor->m_sFITEMFACT[i].sNATIVEID==skill||(sub.IsValidNativeID()&&actor->m_sFITEMFACT[i].sNATIVEID==sub)))return true;
  return false;
+}
+int CollectBuffCardSkills(const SITEM* data,SNATIVEID outSkills[MAX_NPC_SELFBUFF]) {
+ if(!data)return 0;
+ if(data->sBasicOp.emItemType==ITEM_FOOD) {
+  if(data->sSkillBookOp.sSkill_ID.IsValidNativeID()&&GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID)) { outSkills[0]=data->sSkillBookOp.sSkill_ID; return 1; }
+  return 0;
+ }
+ if(data->sBasicOp.emItemType!=ITEM_BUFF_CARD)return 0;
+ if(data->sSkillBookOp.sSkill_ID.IsValidNativeID()) {
+  if(GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID)) { outSkills[0]=data->sSkillBookOp.sSkill_ID; return 1; }
+  return 0;
+ }
+ int n=0;
+ const WORD mode=data->sDrugOp.wCureVolume;
+ if(mode==1) {
+  if(GLCONST_CHAR::m_sSelfBuffBAOnly.sidSkill.IsValidNativeID()&&GLSkillMan::GetInstance().GetData(GLCONST_CHAR::m_sSelfBuffBAOnly.sidSkill))
+   outSkills[n++]=GLCONST_CHAR::m_sSelfBuffBAOnly.sidSkill;
+ } else if(mode==2) {
+  for(int i=0;i<MAX_NPC_SELFBUFF-1;++i) {
+   const SNATIVEID id=GLCONST_CHAR::m_sSelfBuffFullNoBA[i].sidSkill;
+   if(id.IsValidNativeID()&&GLSkillMan::GetInstance().GetData(id)) outSkills[n++]=id;
+  }
+ } else {
+  for(int i=0;i<MAX_NPC_SELFBUFF;++i) {
+   const SNATIVEID id=GLCONST_CHAR::m_sSelfBuffFull[i].sidSkill;
+   if(id.IsValidNativeID()&&GLSkillMan::GetInstance().GetData(id)) outSkills[n++]=id;
+  }
+ }
+ return n;
 }
 }
 GLAutoPilotS::GLAutoPilotS(GLChar* actor):GLAutoPilot(),m_pChar(actor),m_serverControlled(false),m_offlineHunt(false),m_pvp(false),m_lastTick(0),m_notifyMilliseconds(0),m_itemMilliseconds(0){}
@@ -77,7 +106,7 @@ bool GLAutoPilotS::ValidateConfig(const GLAutoPilotConfig& config)const {
   if(config.supportSkills[i].IsValidNativeID()){PGLSKILL skill=GLSkillMan::GetInstance().GetData(config.supportSkills[i]);if(!skill||config.supportSkills[i]!=m_pChar->m_sSKILLQUICK[i]||!m_pChar->ISLEARNED_SKILL(config.supportSkills[i])||(skill->m_sBASIC.emROLE!=SKILL::EMROLE_PASSIVE&&(skill->m_sBASIC.emIMPACT_SIDE!=SIDE_OUR||skill->m_sBASIC.emIMPACT_TAR!=TAR_SELF)))return false;}
  }
  if(config.petFoodX!=0xffff||config.petFoodY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.petFoodX,config.petFoodY,config.petFoodID,config.petFoodInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;if(!data||data->sBasicOp.emItemType!=ITEM_PET_FOOD||data->sDrugOp.emDrug!=ITEM_DRUG_HP||!data->sDrugOp.wCureVolume)return false;}
- if(config.buffCardX!=0xffff||config.buffCardY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.buffCardX,config.buffCardY,config.buffCardID,config.buffCardInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;if(!data||(data->sBasicOp.emItemType!=ITEM_FOOD&&data->sBasicOp.emItemType!=ITEM_BUFF_CARD)||!GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID))return false;}
+ if(config.buffCardX!=0xffff||config.buffCardY!=0xffff){SINVENITEM* item=ExactItem(m_pChar,config.buffCardX,config.buffCardY,config.buffCardID,config.buffCardInstance);SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;SNATIVEID skills[MAX_NPC_SELFBUFF];if(!data||CollectBuffCardSkills(data,skills)<=0)return false;}
  return true;
 }
 void GLAutoPilotS::SendState(DWORD result) {
@@ -117,7 +146,7 @@ void GLAutoPilotS::UpdateItems() {
   }
  }
  SINVENITEM* card=ExactItem(m_pChar,m_config.buffCardX,m_config.buffCardY,m_config.buffCardID,m_config.buffCardInstance);SITEM* item=card?GLItemMan::GetInstance().GetItem(card->sItemCustom.sNativeID):NULL;
- if(item&&(item->sBasicOp.emItemType==ITEM_FOOD||item->sBasicOp.emItemType==ITEM_BUFF_CARD)&&!SkillGroupActive(m_pChar,item->sSkillBookOp.sSkill_ID)){GLMSG::SNET_INVEN_CONSUME_FOOD request;request.wPosX=card->wPosX;request.wPosY=card->wPosY;m_pChar->MsgReqConsumeFood(&request.nmg);}
+ if(item&&!m_pChar->CheckCoolTime(card->sItemCustom.sNativeID)&&!(item->sBasicOp.emItemType==ITEM_BUFF_CARD&&m_pChar->m_bVehicle)){SNATIVEID skills[MAX_NPC_SELFBUFF];const int skillCount=CollectBuffCardSkills(item,skills);bool anyMissing=false;for(int i=0;i<skillCount;++i){if(!SkillGroupActive(m_pChar,skills[i])){anyMissing=true;break;}}if(skillCount>0&&anyMissing){GLMSG::SNET_INVEN_CONSUME_FOOD request;request.wPosX=card->wPosX;request.wPosY=card->wPosY;m_pChar->MsgReqConsumeFood(&request.nmg);}}
 }
 void GLAutoPilotS::FrameMove(float elapsed) {
  if(!m_bActive||!m_pChar)return;

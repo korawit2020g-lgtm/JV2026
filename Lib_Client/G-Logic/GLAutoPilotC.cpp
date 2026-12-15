@@ -89,7 +89,7 @@ void GLAutoPilotC::NextItemSlot(bool pet,GLAutoPilotConfig& config) {
  std::vector<SINVENITEM*> choices;choices.push_back(NULL);
  if(m_pChar){GLInventory::CELL_MAP* items=m_pChar->GetCharData().m_cInventory.GetItemList();for(GLInventory::CELL_MAP::iterator i=items->begin();i!=items->end();++i){
  SINVENITEM* item=i->second;SITEM* data=item?GLItemMan::GetInstance().GetItem(item->sItemCustom.sNativeID):NULL;
- if(data&&(pet?(data->sBasicOp.emItemType==ITEM_PET_FOOD&&data->sDrugOp.emDrug==ITEM_DRUG_HP&&data->sDrugOp.wCureVolume>0):((data->sBasicOp.emItemType==ITEM_FOOD||data->sBasicOp.emItemType==ITEM_BUFF_CARD)&&GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID)!=NULL)))choices.push_back(item);
+ if(data&&(pet?(data->sBasicOp.emItemType==ITEM_PET_FOOD&&data->sDrugOp.emDrug==ITEM_DRUG_HP&&data->sDrugOp.wCureVolume>0):((data->sBasicOp.emItemType==ITEM_FOOD&&GLSkillMan::GetInstance().GetData(data->sSkillBookOp.sSkill_ID)!=NULL)||data->sBasicOp.emItemType==ITEM_BUFF_CARD)))choices.push_back(item);
  }}
  size_t selected=0;for(size_t i=1;i<choices.size();++i)if(choices[i]->wPosX==x&&choices[i]->wPosY==y&&choices[i]->sItemCustom.sNativeID==id&&choices[i]->sItemCustom.lnGenNum==instance){selected=i;break;}
  SINVENITEM* next=choices[(selected+1)%choices.size()];if(next){x=next->wPosX;y=next->wPosY;id=next->sItemCustom.sNativeID;instance=next->sItemCustom.lnGenNum;}else{x=y=0xffff;id.ResetNativeID();instance=0;}

@@ -2310,7 +2310,8 @@ HRESULT GLCharacter::ReqActionQ ( WORD wSLOT )
 				 pITEM->sBasicOp.emItemType != ITEM_TELEPORT_CARD &&		
 				 pITEM->sBasicOp.emItemType != ITEM_RECALL && 
 				 pITEM->sBasicOp.emItemType != ITEM_PET_CARD &&	
-				 pITEM->sBasicOp.emItemType != ITEM_QITEM )		
+				 pITEM->sBasicOp.emItemType != ITEM_QITEM &&
+				 pITEM->sBasicOp.emItemType != ITEM_BUFF_CARD )		
 				return E_FAIL;
 
 			hr = ReqInvenDrug ( pInvenItem->wPosX, pInvenItem->wPosY, FALSE );
@@ -3493,7 +3494,8 @@ HRESULT GLCharacter::ReqItemQuickSet ( const WORD wSLOT ) // Potion Tray Items
 		 pITEM->sBasicOp.emItemType != ITEM_RECALL &&
 		 pITEM->sBasicOp.emItemType != ITEM_TELEPORT_CARD &&
 		 pITEM->sBasicOp.emItemType != ITEM_PET_CARD &&
-		 pITEM->sBasicOp.emItemType != ITEM_QITEM )
+		 pITEM->sBasicOp.emItemType != ITEM_QITEM &&
+		 pITEM->sBasicOp.emItemType != ITEM_BUFF_CARD )
 		 return S_FALSE;
 
 	//	Note : 클라이언트의 슬롯에 바로 넣어줌.

@@ -182,6 +182,121 @@ HRESULT GLChar::MsgReqConsumeFood( NET_MSG_GENERIC* nmg )
 		return S_OK;
 	}
 
+	// 2b. Buff Card (ITEM_BUFF_CARD = 103) - matches srcuf64bit Buff Card conditions:
+	//   - Applies real skill buffs via RECEIVE_SKILLFACT + SNETPC_SKILLHOLD_BRD (no Lunchbox slot needed)
+	//   - Blocked while riding a vehicle (m_bVehicle) or dead (!IsValidBody)
+	//   - If Skill MID/SID is set: applies that specific skill (level = wCureVolume)
+	//   - If Skill MID/SID is NULL: uses default.charclass SELFBUFF preset via wCureVolume:
+	//       0 = Full Buff (SELFBUFF_FULLBUFF_00..04)
+	//       1 = BA Only   (SELFBUFF_BA_ONLY)
+	//       2 = Full NoBA (SELFBUFF_FULLBUFF_NO_BA_00..03)
+	if ( emType == ITEM_BUFF_CARD )
+	{
+		if ( m_bVehicle || !IsValidBody() || IsSTATE(EM_ACT_DIE) ||
+			(pITEM->sDrugOp.bInstance && !pINVENITEM->sItemCustom.wTurnNum) ||
+			pINVENITEM->wPosX != pNetMsg->wPosX || pINVENITEM->wPosY != pNetMsg->wPosY )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_FAIL;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+		if ( CheckCoolTime(pINVENITEM->sItemCustom.sNativeID) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_COOLTIME;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+
+		SNPC_SELFBUFF buffs[MAX_NPC_SELFBUFF];
+		int buffCount = 0;
+		const SNATIVEID customSkill = pITEM->sSkillBookOp.sSkill_ID;
+		if ( customSkill != NATIVEID_NULL() )
+		{
+			PGLSKILL pSk = GLSkillMan::GetInstance().GetData( customSkill );
+			if ( pSk )
+			{
+				WORD wLvl = pITEM->sDrugOp.wCureVolume;
+				if ( pSk->m_sBASIC.dwMAXLEVEL > 0 && wLvl >= pSk->m_sBASIC.dwMAXLEVEL )
+					wLvl = static_cast<WORD>(pSk->m_sBASIC.dwMAXLEVEL - 1);
+				if ( wLvl >= SKILL::MAX_SKILL_LEVEL ) wLvl = SKILL::MAX_SKILL_LEVEL - 1;
+				buffs[0].sidSkill = customSkill;
+				buffs[0].wLevel = wLvl;
+				buffCount = 1;
+			}
+		}
+		else
+		{
+			const WORD mode = pITEM->sDrugOp.wCureVolume;
+			if ( mode == 1 )
+			{
+				if ( GLCONST_CHAR::m_sSelfBuffBAOnly.sidSkill != NATIVEID_NULL() &&
+					 GLSkillMan::GetInstance().GetData( GLCONST_CHAR::m_sSelfBuffBAOnly.sidSkill ) )
+				{
+					buffs[buffCount++] = GLCONST_CHAR::m_sSelfBuffBAOnly;
+				}
+			}
+			else if ( mode == 2 )
+			{
+				for ( int i = 0; i < MAX_NPC_SELFBUFF - 1; ++i )
+				{
+					const SNPC_SELFBUFF& sb = GLCONST_CHAR::m_sSelfBuffFullNoBA[i];
+					if ( sb.sidSkill != NATIVEID_NULL() && GLSkillMan::GetInstance().GetData( sb.sidSkill ) )
+						buffs[buffCount++] = sb;
+				}
+			}
+			else
+			{
+				for ( int i = 0; i < MAX_NPC_SELFBUFF; ++i )
+				{
+					const SNPC_SELFBUFF& sb = GLCONST_CHAR::m_sSelfBuffFull[i];
+					if ( sb.sidSkill != NATIVEID_NULL() && GLSkillMan::GetInstance().GetData( sb.sidSkill ) )
+						buffs[buffCount++] = sb;
+				}
+			}
+		}
+
+		// Refuse before consuming if no configured/valid buff skill exists
+		if ( buffCount <= 0 )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NONDATA;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+
+		if ( !DoDrugInvenItem( pNetMsg->wPosX, pNetMsg->wPosY ) )
+		{
+			NetMsgFB.emFB = EMCONSUME_FOOD_FB_NOITEM;
+			GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+			return E_FAIL;
+		}
+
+		for ( int i = 0; i < buffCount; ++i )
+		{
+			DWORD dwSELSLOT(0);
+			RECEIVE_SKILLFACT( buffs[i].sidSkill, buffs[i].wLevel, dwSELSLOT, GETCROW(), m_dwGaeaID );
+			if ( dwSELSLOT != SKILLFACT_SIZE )
+			{
+				GLMSG::SNETPC_SKILLHOLD_BRD NetMsgBRD;
+				NetMsgBRD.emCrow = GETCROW();
+				NetMsgBRD.dwID = m_dwGaeaID;
+				NetMsgBRD.skill_id = buffs[i].sidSkill;
+				NetMsgBRD.wLEVEL = buffs[i].wLevel;
+				NetMsgBRD.wSELSLOT = static_cast<WORD>(dwSELSLOT);
+				NetMsgBRD.wCasterCrow = GETCROW();
+				NetMsgBRD.dwCasterID = m_dwGaeaID;
+				GLGaeaServer::GetInstance().SENDTOCLIENT( m_dwClientID, &NetMsgBRD );
+				SendMsgViewAround( (NET_MSG_GENERIC*)&NetMsgBRD );
+			}
+		}
+
+		CDebugSet::ToFileWithTime( "_item_cards.txt", "[BUFF_CARD] char=%s(%u) item=(%u,%u) mode=%u skills=%d",
+			m_szName, m_dwCharID, pITEM->sBasicOp.sNativeID.wMainID, pITEM->sBasicOp.sNativeID.wSubID,
+			pITEM->sDrugOp.wCureVolume, buffCount );
+		NetMsgFB.emFB = EMCONSUME_FOOD_FB_OK;
+		GLGaeaServer::GetInstance().SENDTOCLIENT(m_dwClientID,&NetMsgFB);
+		return S_OK;
+	}
+
 	// 3. Bot Time Top-Up Card (ITEM_BOT_TIME_CARD = 105)
 	// sDrugOp.wCureVolume: extra minutes to add (0 defaults to 60 minutes).
 	if ( emType == ITEM_BOT_TIME_CARD )
