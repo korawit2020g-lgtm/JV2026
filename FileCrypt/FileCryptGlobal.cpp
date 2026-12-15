@@ -25,6 +25,7 @@ namespace FILE_CRYPT_GLOBAL
 		"Ran2 CPS->NEW",
 		"TextFiles GS",
 		"TextFiles GS V4",
+		"RCC Entry (Raw <-> .rcc)",
 	};
 
 	std::string file_crypt_bypass_type[EMCRYPT_BYPASSHEADER_SIZE] = 

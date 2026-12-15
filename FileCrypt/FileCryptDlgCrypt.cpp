@@ -170,6 +170,14 @@ void CFileCryptDlg::DoCrypt( BOOL bENCRYPT )
 			else
 				TextDecryptGSV4();
 		}break;
+
+	case EMCRYPT_FILETYPE_RCC_ENTRY:
+		{
+			if ( bENCRYPT )
+				RccEntryEncrypt();
+			else
+				RccEntryDecrypt();
+		}break;
 	};
 
 }
@@ -1240,4 +1248,178 @@ void CFileCryptDlg::TextDecryptGSV4()
 	{
 		InfoAdd( "%d Files Failed", nTotalFiles - nSuccess );
 	}
+}
+
+namespace
+{
+	void CollectRelativeFilesRecursive( const std::string& strRoot, const std::string& strRelDir, std::vector<std::string>& vecOut )
+	{
+		std::string strSearch = strRoot;
+		if ( !strRelDir.empty() )
+			strSearch += "\\" + strRelDir;
+		strSearch += "\\*";
+
+		WIN32_FIND_DATAA fd;
+		HANDLE hFind = FindFirstFileA( strSearch.c_str(), &fd );
+		if ( hFind == INVALID_HANDLE_VALUE )
+			return;
+
+		do
+		{
+			if ( strcmp( fd.cFileName, "." ) == 0 || strcmp( fd.cFileName, ".." ) == 0 )
+				continue;
+
+			std::string strRelPath = strRelDir.empty() ? std::string( fd.cFileName ) : ( strRelDir + "\\" + fd.cFileName );
+			if ( fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+			{
+				CollectRelativeFilesRecursive( strRoot, strRelPath, vecOut );
+			}
+			else
+			{
+				vecOut.push_back( strRelPath );
+			}
+		} while ( FindNextFileA( hFind, &fd ) );
+
+		FindClose( hFind );
+	}
+
+	void EnsureParentDirExists( const std::string& strFilePath )
+	{
+		const size_t pos = strFilePath.find_last_of( "\\/" );
+		if ( pos == std::string::npos )
+			return;
+		std::string strParent = strFilePath.substr( 0, pos );
+		if ( !strParent.empty() )
+		{
+			SHCreateDirectoryExA( NULL, strParent.c_str(), NULL );
+		}
+	}
+}
+
+void CFileCryptDlg::RccEntryEncrypt()
+{
+	InfoAdd( "Start RCC Entry Encrypt (Raw -> .rcc entry)" );
+
+	std::vector<std::string> vecFiles;
+	CollectRelativeFilesRecursive( m_strInputFolder, "", vecFiles );
+
+	const int nTotalFiles = (int)vecFiles.size();
+	int nSuccess = 0;
+	int nSkipped = 0;
+	int nFailed = 0;
+	const bool bVerbose = ( nTotalFiles <= 200 );
+
+	for ( size_t i = 0; i < vecFiles.size(); ++i )
+	{
+		const std::string& strRelPath = vecFiles[i];
+		std::string strInputFilePath = m_strInputFolder + "\\" + strRelPath;
+		std::string strOutputFile = m_strOutputFolder + "\\" + strRelPath;
+
+		std::vector<unsigned char> original;
+		if ( !FileCryptModes::ReadBytes( strInputFilePath.c_str(), original ) )
+		{
+			InfoAdd( "Failed Read: '%s'", strRelPath.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		if ( FileCryptModes::IsRccEntryEnvelope( original ) )
+		{
+			InfoAdd( "Skipped (already RCC Entry): '%s'", strRelPath.c_str() );
+			nSkipped++;
+			continue;
+		}
+
+		std::vector<unsigned char> converted;
+		if ( !FileCryptModes::Transform( FileCryptModes::EncryptRccEntry, original, converted ) )
+		{
+			InfoAdd( "Failed Encrypt: '%s'", strRelPath.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		EnsureParentDirExists( strOutputFile );
+		if ( !FileCryptModes::WriteBytes( strOutputFile.c_str(), converted ) )
+		{
+			InfoAdd( "Failed Write: '%s'", strOutputFile.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		if ( bVerbose )
+		{
+			InfoAdd( "Encrypted: '%s' (%llu -> %llu bytes)", strRelPath.c_str(),
+				static_cast<unsigned long long>( original.size() ),
+				static_cast<unsigned long long>( converted.size() ) );
+		}
+		nSuccess++;
+	}
+
+	InfoAdd( "Done: %d Encrypted, %d Skipped, %d Failed (Total: %d)", nSuccess, nSkipped, nFailed, nTotalFiles );
+	if ( nSuccess > 0 )
+	{
+		InfoAdd( "Ready to pack output files into .rcc (ZIP / Store, no password)." );
+	}
+}
+
+void CFileCryptDlg::RccEntryDecrypt()
+{
+	InfoAdd( "Start RCC Entry Decrypt (.rcc entry -> Raw)" );
+
+	std::vector<std::string> vecFiles;
+	CollectRelativeFilesRecursive( m_strInputFolder, "", vecFiles );
+
+	const int nTotalFiles = (int)vecFiles.size();
+	int nSuccess = 0;
+	int nSkipped = 0;
+	int nFailed = 0;
+	const bool bVerbose = ( nTotalFiles <= 200 );
+
+	for ( size_t i = 0; i < vecFiles.size(); ++i )
+	{
+		const std::string& strRelPath = vecFiles[i];
+		std::string strInputFilePath = m_strInputFolder + "\\" + strRelPath;
+		std::string strOutputFile = m_strOutputFolder + "\\" + strRelPath;
+
+		std::vector<unsigned char> original;
+		if ( !FileCryptModes::ReadBytes( strInputFilePath.c_str(), original ) )
+		{
+			InfoAdd( "Failed Read: '%s'", strRelPath.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		if ( !FileCryptModes::IsRccEntryEnvelope( original ) )
+		{
+			InfoAdd( "Skipped (not RCC Entry): '%s'", strRelPath.c_str() );
+			nSkipped++;
+			continue;
+		}
+
+		std::vector<unsigned char> converted;
+		if ( !FileCryptModes::Transform( FileCryptModes::DecryptRccEntry, original, converted ) )
+		{
+			InfoAdd( "Failed Decrypt (invalid/corrupted RCC Entry): '%s'", strRelPath.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		EnsureParentDirExists( strOutputFile );
+		if ( !FileCryptModes::WriteBytes( strOutputFile.c_str(), converted ) )
+		{
+			InfoAdd( "Failed Write: '%s'", strOutputFile.c_str() );
+			nFailed++;
+			continue;
+		}
+
+		if ( bVerbose )
+		{
+			InfoAdd( "Decrypted: '%s' (%llu -> %llu bytes)", strRelPath.c_str(),
+				static_cast<unsigned long long>( original.size() ),
+				static_cast<unsigned long long>( converted.size() ) );
+		}
+		nSuccess++;
+	}
+
+	InfoAdd( "Done: %d Decrypted, %d Skipped, %d Failed (Total: %d)", nSuccess, nSkipped, nFailed, nTotalFiles );
 }

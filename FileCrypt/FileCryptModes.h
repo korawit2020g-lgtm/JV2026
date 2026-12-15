@@ -12,7 +12,16 @@
 // CPU-only implementations shared by the dialog and native regression tests.
 namespace FileCryptModes
 {
-    enum Mode { EncryptStream, DecryptStream, DecryptRan2, DecryptOriginal, EncryptXml, DecryptXml };
+    enum Mode { EncryptStream, DecryptStream, DecryptRan2, DecryptOriginal, EncryptXml, DecryptXml, EncryptRccEntry, DecryptRccEntry };
+
+    inline bool IsRccEntryEnvelope(const std::vector<unsigned char>& bytes)
+    {
+        if (bytes.size() < AssetKeyEnvelope::HeaderBytes) return false;
+        if (!AssetKeyEnvelope::HasMagic(bytes.data(), bytes.size())) return false;
+        AssetKeyEnvelope::Header header = {};
+        memcpy(&header, bytes.data(), sizeof(header));
+        return header.family == AssetKeyEnvelope::RccEntry;
+    }
 
     inline bool ReadBytes(const char* path, std::vector<unsigned char>& bytes)
     {
@@ -67,6 +76,17 @@ namespace FileCryptModes
         try
         {
             std::vector<unsigned char> bytes;
+            if (mode == EncryptRccEntry)
+            {
+                if (input.size() > static_cast<size_t>(MAXDWORD) - AssetKeyEnvelope::HeaderBytes) return false;
+                if (IsRccEntryEnvelope(input)) return false;
+                return AssetKeyEnvelope::Encode(input.data(), input.size(), AssetKeyEnvelope::RccEntry, output);
+            }
+            if (mode == DecryptRccEntry)
+            {
+                if (!IsRccEntryEnvelope(input)) return false;
+                return AssetKeyEnvelope::Decode(input.data(), input.size(), AssetKeyEnvelope::RccEntry, output);
+            }
             if (mode == EncryptXml)
             {
                 if (input.size() > MAXDWORD) return false;

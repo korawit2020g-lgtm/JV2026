@@ -73,6 +73,9 @@ public:
 	void TextEncryptGSV4();
 	void TextDecryptGSV4();
 
+	void RccEntryEncrypt();
+	void RccEntryDecrypt();
+
 public:
 	afx_msg void OnCbnSelchangeCmbFiletype();
 	afx_msg void OnBnClickedBtnInput();
