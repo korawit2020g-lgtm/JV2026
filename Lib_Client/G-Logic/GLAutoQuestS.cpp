@@ -126,6 +126,20 @@ void GLAutoQuestS::ClearNavDirective()
     m_navMobIDs.clear();
 }
 
+void GLAutoQuestS::OnClientLandIn()
+{
+    if (!m_active || !m_pChar) return;
+    m_lastMapID = m_pChar->m_sMapID;
+    m_gateCooldown = 0.15f;
+    m_logicTimer = 0.35f;
+    m_syncTimer = 0.0f;
+    m_walkStuckTimer = 0.0f;
+    m_lastMoveGoal = m_pChar->GetPosition();
+    m_lastWalkPos = m_pChar->GetPosition();
+    ClearNavDirective();
+    SendState();
+}
+
 void GLAutoQuestS::UpdateNavDirective(BYTE mode, SNATIVEID mapID, const D3DXVECTOR3& pos, const std::vector<DWORD>* mobIDs)
 {
     std::vector<DWORD> nextMobs;
@@ -898,6 +912,10 @@ void GLAutoQuestS::FrameMove(float fElapsedTime)
         m_gateCooldown = (std::max)(0.0f, m_gateCooldown - fElapsedTime);
         return;
     }
+
+    // While an online client is still on the map loading screen, wait until RequestLandIn
+    if (!IsDetachedClient(m_pChar) && m_pChar->IsSTATE(EM_ACT_WAITING))
+        return;
 
     if (m_pChar->IsSTATE(EM_ACT_DIE) || !m_pChar->IsValidBody())
     {

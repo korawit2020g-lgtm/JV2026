@@ -20,6 +20,7 @@ public:
     ~GLAutoQuestC();
 
     void Reset();
+    void OnMapChanged();
     void FrameMove(float fElapsedTime);
     void MsgProcess(NET_MSG_GENERIC* nmg);
 

@@ -16,6 +16,7 @@ public:
     ~GLAutoQuestS();
 
     void Reset();
+    void OnClientLandIn();
     void Stop(BYTE errorCode = GLAQ_ERR_OK, const char* customStatus = NULL);
     void FrameMove(float fElapsedTime);
     void MsgProcess(NET_MSG_GENERIC* nmg);

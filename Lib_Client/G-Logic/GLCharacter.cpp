@@ -1104,7 +1104,7 @@ HRESULT GLCharacter::Create ( NavigationMesh* pNavi, SCHARDATA2 *pCharData2, D3D
 	if ( m_pAutoPilot )
 		m_pAutoPilot->Reset();
 	if ( m_pAutoQuest )
-		m_pAutoQuest->Reset();
+		m_pAutoQuest->OnMapChanged();
 
 	// Admin Auto Invi - Jxyy
 	if ( RPARAM::bAutoInviGM )

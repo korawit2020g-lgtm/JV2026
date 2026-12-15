@@ -71,6 +71,21 @@ void GLAutoQuestC::Reset()
     ++m_catalogTick;
 }
 
+void GLAutoQuestC::OnMapChanged()
+{
+    // Preserve active flag and quest queue across gate map changes;
+    // clear only local walk cache and wait for Server's RequestLandIn state push.
+    m_navMode = GLAQ_NAV_NONE;
+    m_navMap = SNATIVEID(false);
+    m_navPos = D3DXVECTOR3(0, 0, 0);
+    m_navMobIDs.clear();
+    m_selectedSkill.ResetNativeID();
+    m_walkTimer = 1.2f;
+    m_stuckTimer = 0.0f;
+    m_lastSentWalkGoal = D3DXVECTOR3(0, 0, 0);
+    m_lastCheckPos = D3DXVECTOR3(0, 0, 0);
+}
+
 bool GLAutoQuestC::MatchesQuestMob(DWORD nativeID) const
 {
     for (size_t i = 0; i < m_navMobIDs.size(); ++i)

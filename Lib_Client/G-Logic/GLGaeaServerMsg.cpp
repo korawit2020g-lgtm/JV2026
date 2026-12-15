@@ -8,6 +8,7 @@
 #include "Psapi.h"
 #pragma comment( lib, "Psapi.lib" )
 #include "./GLGaeaServer.h"
+#include "./GLAutoQuestS.h"
 #include "./GLItemMan.h"
 #include "./GLBusStation.h"
 #include "./GLBusData.h"
@@ -1350,6 +1351,11 @@ BOOL GLGaeaServer::RequestLandIn ( DWORD dwClientID, DWORD dwGaeaID, GLMSG::SNET
 	{
 		CONSOLEMSG_WRITE ( "GLGaeaServer::RequestLandIn() Call this function after receive view around message already [%s][%d]", pPC->m_szName, pPC->m_dwGaeaID );
 		//DEBUGMSG_WRITE( _T("GLGaeaServer::RequestLandIn() else [%s][%u]"), pPC->m_szName, pPC->m_dwGaeaID );
+	}
+
+	if ( pPC->m_pAutoQuest && pPC->m_pAutoQuest->IsActive() )
+	{
+		pPC->m_pAutoQuest->OnClientLandIn();
 	}
 
 	return TRUE;
