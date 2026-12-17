@@ -22,13 +22,34 @@ CModernPartyStateSkillEffect::~CModernPartyStateSkillEffect ()
 void CModernPartyStateSkillEffect::CreateSubControl ()
 {
 	const CString strKeyword = "MODERN_SKILLEFFECT_SLOT";
+	const int kXmlSlotCount = 16;
+	const int kColsPerRow = 8;
+	const UIRECT rcParentPos = GetGlobalPos ();
 	CString strCombine;
 
 	for ( int i = 0; i < SKILLFACT_SIZE; i++ )
 	{
-		strCombine.Format ( "%s%d", strKeyword, i );
 		CUIControl* pDummyControl = new CUIControl;
-		pDummyControl->CreateSub ( this, strCombine.GetString(), UI_FLAG_DEFAULT, PARTY_STATE_SKILLEFFECT_DUMMY_BASE + i );
+		if ( i < kXmlSlotCount )
+		{
+			strCombine.Format ( "%s%d", strKeyword, i );
+			pDummyControl->CreateSub ( this, strCombine.GetString(), UI_FLAG_DEFAULT, PARTY_STATE_SKILLEFFECT_DUMMY_BASE + i );
+		}
+		else
+		{
+			const int nCol = i % kColsPerRow;
+			const int nRow = i / kColsPerRow;
+			const UIRECT& rcCol0 = m_pSkillUnitDummy[nCol]->GetLocalPos ();
+			const UIRECT& rcRow1 = m_pSkillUnitDummy[kColsPerRow]->GetLocalPos ();
+			const float fRowStepY = ( rcRow1.top > rcCol0.top ) ? ( rcRow1.top - rcCol0.top ) : 18.0f;
+			const UIRECT rcLocal ( rcCol0.left, rcCol0.top + nRow * fRowStepY, rcCol0.sizeX, rcCol0.sizeY );
+			pDummyControl->SetParent ( this );
+			pDummyControl->SetWndID ( PARTY_STATE_SKILLEFFECT_DUMMY_BASE + i );
+			pDummyControl->SetAlignFlag ( UI_FLAG_DEFAULT );
+			pDummyControl->SetUseRender ( FALSE );
+			pDummyControl->SetLocalPos ( rcLocal );
+			pDummyControl->SetGlobalPos ( UIRECT ( rcParentPos.left + rcLocal.left, rcParentPos.top + rcLocal.top, rcLocal.sizeX, rcLocal.sizeY ) );
+		}
 		RegisterControl ( pDummyControl );
 		m_pSkillUnitDummy[i] = pDummyControl;
 	}
@@ -138,6 +159,8 @@ void CModernPartyStateSkillEffect::Update ( int x, int y, BYTE LB, BYTE MB, BYTE
 			}
 
 			const float& fAGE = sSKILLFACT.fAGE;
+
+			if ( nPLAY_SKILL >= SKILLFACT_SIZE ) break;
 
 			pControl->SetGlobalPos ( m_pSkillUnitDummy[nPLAY_SKILL]->GetGlobalPos () );
 			pControl->SetLocalPos ( m_pSkillUnitDummy[nPLAY_SKILL]->GetLocalPos () );

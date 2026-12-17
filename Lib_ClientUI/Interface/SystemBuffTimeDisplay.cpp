@@ -20,13 +20,32 @@ CSystemBuffTimeDisplay::~CSystemBuffTimeDisplay ()
 void CSystemBuffTimeDisplay::CreateSubControl ()
 {	
 	const CString strKeyword = "SYSTEMBUFF_TIME_UNIT";
+	const int kXmlSlotCount = 5;
+	const UIRECT rcParentPos = GetGlobalPos ();
 	CString strCombine;
 
 	for ( int i = 0; i < SYSTEM_BUFF_SIZE; i++ )
 	{
-		strCombine.Format ( "%s%d", strKeyword, i );
 		CUIControl* pDummyControl = new CUIControl;
-		pDummyControl->CreateSub ( this, strCombine.GetString(), UI_FLAG_DEFAULT, SKILLTIME_DUMMY_BASE + i );
+		if ( i < kXmlSlotCount )
+		{
+			strCombine.Format ( "%s%d", strKeyword, i );
+			pDummyControl->CreateSub ( this, strCombine.GetString(), UI_FLAG_DEFAULT, SKILLTIME_DUMMY_BASE + i );
+		}
+		else
+		{
+			const int nBaseIndex = i % kXmlSlotCount;
+			const int nRow = i / kXmlSlotCount;
+			const UIRECT& rcBaseLocal = m_pSkillUnitDummy[nBaseIndex]->GetLocalPos ();
+			const float fRowStepY = ( rcBaseLocal.sizeY > 0.0f ? rcBaseLocal.sizeY : 35.0f );
+			const UIRECT rcLocal ( rcBaseLocal.left, rcBaseLocal.top + nRow * fRowStepY, rcBaseLocal.sizeX, rcBaseLocal.sizeY );
+			pDummyControl->SetParent ( this );
+			pDummyControl->SetWndID ( SKILLTIME_DUMMY_BASE + i );
+			pDummyControl->SetAlignFlag ( UI_FLAG_DEFAULT );
+			pDummyControl->SetUseRender ( FALSE );
+			pDummyControl->SetLocalPos ( rcLocal );
+			pDummyControl->SetGlobalPos ( UIRECT ( rcParentPos.left + rcLocal.left, rcParentPos.top + rcLocal.top, rcLocal.sizeX, rcLocal.sizeY ) );
+		}
 		RegisterControl ( pDummyControl );
 
 		m_pSkillUnitDummy[i] = pDummyControl;
@@ -120,6 +139,8 @@ void CSystemBuffTimeDisplay::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, i
 			GASSERT ( 0 && "스킬 데이타 찾기 실패" );
 			continue;
 		}
+
+		if ( nPLAY_SKILL >= SYSTEM_BUFF_SIZE ) break;
 
 		pControl->SetGlobalPos ( m_pSkillUnitDummy[nPLAY_SKILL]->GetGlobalPos () );
 		pControl->SetLeftTime ( 1.0f );

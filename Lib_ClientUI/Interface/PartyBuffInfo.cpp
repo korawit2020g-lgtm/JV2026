@@ -30,21 +30,41 @@ void CPartyBuffInfo::CreateSubControl ()
 		m_pLineBox = pLineBox;
 
 		m_fBUFF_BACK_SIZE_X = m_pLineBox->GetLocalPos().sizeX;
+		m_fBUFF_BACK_SIZE_Y = m_pLineBox->GetLocalPos().sizeY;
 	}
 
 
 	const CString strKeyword = "PARTYBUFF_UNIT";
+	const int kXmlSlotCount = 14;
+	const UIRECT rcParentPos = GetGlobalPos ();
 	CString strCombine;
 
 	for ( int i = 0; i < SKILLFACT_SIZE; i++ )
 	{
-		strCombine.Format ( "%s%d", strKeyword, i );
 		CUIControl* pDummyControl = new CUIControl;
-		pDummyControl->CreateSub ( this, strCombine.GetString() );
+		if ( i < kXmlSlotCount )
+		{
+			strCombine.Format ( "%s%d", strKeyword, i );
+			pDummyControl->CreateSub ( this, strCombine.GetString() );
+		}
+		else
+		{
+			const int nBaseIndex = i % kXmlSlotCount;
+			const int nRow = i / kXmlSlotCount;
+			const UIRECT& rcBaseLocal = m_pSkillUnitDummy[nBaseIndex]->GetLocalPos ();
+			const float fRowStepY = ( rcBaseLocal.sizeY > 0.0f ? rcBaseLocal.sizeY : 18.0f ) + 2.0f;
+			const UIRECT rcLocal ( rcBaseLocal.left, rcBaseLocal.top + nRow * fRowStepY, rcBaseLocal.sizeX, rcBaseLocal.sizeY );
+			pDummyControl->SetParent ( this );
+			pDummyControl->SetAlignFlag ( UI_FLAG_DEFAULT );
+			pDummyControl->SetUseRender ( FALSE );
+			pDummyControl->SetLocalPos ( rcLocal );
+			pDummyControl->SetGlobalPos ( UIRECT ( rcParentPos.left + rcLocal.left, rcParentPos.top + rcLocal.top, rcLocal.sizeX, rcLocal.sizeY ) );
+		}
 		RegisterControl ( pDummyControl );
 
 		m_pSkillUnitDummy[i] = pDummyControl;
-		m_fBUFF_SIZE_X = pDummyControl->GetLocalPos().sizeX;
+		if ( i == 0 )
+			m_fBUFF_SIZE_X = pDummyControl->GetLocalPos().sizeX;
 	}
 }
 
@@ -181,6 +201,8 @@ void CPartyBuffInfo::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScro
 
 			const float& fAGE = sSKILLFACT.fAGE;
 
+			if ( nPLAY_SKILL >= SKILLFACT_SIZE ) break;
+
 			pControl->SetGlobalPos ( m_pSkillUnitDummy[nPLAY_SKILL]->GetGlobalPos () );
 			pControl->SetLocalPos ( m_pSkillUnitDummy[nPLAY_SKILL]->GetLocalPos () );
 			pControl->SetLeftTime ( fAGE );
@@ -192,13 +214,17 @@ void CPartyBuffInfo::Update ( int x, int y, BYTE LB, BYTE MB, BYTE RB, int nScro
 	CUIGroup::Update ( x, y, LB, MB, RB, nScroll, fElapsedTime, bFirstControl );
 
 	{
+		const int kColsPerRow = 14;
+		const int nCols = ( nPLAY_SKILL > kColsPerRow ) ? kColsPerRow : nPLAY_SKILL;
+		const int nRows = ( nPLAY_SKILL > 0 ) ? ( ( nPLAY_SKILL + kColsPerRow - 1 ) / kColsPerRow ) : 1;
 		float fGAP = m_fBUFF_BACK_SIZE_X - m_fBUFF_SIZE_X;
+		const float fNewHeight = m_fBUFF_BACK_SIZE_Y + ( ( nRows - 1 ) * 20.0f );
 
 		const UIRECT& rcGlboalPosOld = GetLocalPos ();
-		UIRECT rcGlobalPosNew ( 0.0f, 0.0f, (m_fBUFF_SIZE_X+1.0f) * nPLAY_SKILL + fGAP, rcGlboalPosOld.sizeY );
+		UIRECT rcGlobalPosNew ( 0.0f, 0.0f, (m_fBUFF_SIZE_X+1.0f) * nCols + fGAP, fNewHeight );
 
-		SetAlignFlag ( UI_FLAG_XSIZE );
-		m_pLineBox->SetAlignFlag ( UI_FLAG_XSIZE );
+		SetAlignFlag ( UI_FLAG_XSIZE | UI_FLAG_YSIZE );
+		m_pLineBox->SetAlignFlag ( UI_FLAG_XSIZE | UI_FLAG_YSIZE );
 		{
 			AlignSubControl ( rcGlboalPosOld, rcGlobalPosNew );
 			SetLocalPos ( rcGlobalPosNew );

@@ -800,6 +800,31 @@ BOOL SCHARDATA2::SETITEMFOOD_BYBUF( CByteStream &ByteStream )
 		m_sFITEMFACT[i] = sFITEMFACT;
 	}
 
+	// Preserve full unlock for existing characters saved before FITEMFACT_SIZE expansion
+	if ( dwNum > 0 && dwNum < FITEMFACT_SIZE )
+	{
+		bool bAllOldUnlocked = true;
+		for ( DWORD i=0; i<dwNum; ++i )
+		{
+			if ( !m_sFITEMFACT[i].bENABLE )
+			{
+				bAllOldUnlocked = false;
+				break;
+			}
+		}
+		if ( bAllOldUnlocked )
+		{
+			for ( int i=0; i<FITEMFACT_SIZE; ++i )
+				m_sFITEMFACT[i].bENABLE = TRUE;
+		}
+	}
+
+	// Always ensure default slots are enabled for existing characters too
+	for ( int i=0; i<FITEMFACT_DEFAULT_SIZE; ++i )
+	{
+		m_sFITEMFACT[i].bENABLE = TRUE;
+	}
+
 	return TRUE;
 }
 

@@ -57,4 +57,5 @@ private:
 
 	float	m_fBUFF_SIZE_X;
 	float	m_fBUFF_BACK_SIZE_X;
+	float	m_fBUFF_BACK_SIZE_Y;
 };
